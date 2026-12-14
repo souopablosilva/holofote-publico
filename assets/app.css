@@ -17,7 +17,7 @@ a{color:var(--brand)} img{max-width:100%}
 .top{position:sticky;top:0;z-index:20;background:rgba(246,244,240,.9);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:16px;height:56px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;text-decoration:none;color:var(--ink);letter-spacing:-.01em}
-.logo i{width:28px;height:28px;border-radius:8px;background:var(--brand);display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px}
+.logo .marca{width:28px;height:28px;display:block;flex:none}
 .logo small{font-weight:500;color:var(--ink3)}
 .topnav{margin-left:auto;display:none;gap:4px}
 .topnav a{padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--ink2);font-weight:500;font-size:15px}

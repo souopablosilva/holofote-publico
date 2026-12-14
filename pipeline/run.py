@@ -142,6 +142,12 @@ def executar(cfg, raiz=None):
     )
     print(f"  diario.json {diario_path.stat().st_size}", flush=True)
     validar(pagamentos, cfg, totais)
+    try:
+        from .marca import gerar as gerar_marca
+        if gerar_marca(raiz, cfg.get("nome")):
+            print("  og.png", flush=True)
+    except Exception as exc:
+        print(f"  marca: cartão não regenerado ({exc})", flush=True)
     print("Pronto. data/ atualizado.", flush=True)
     return publicados
 
