@@ -64,7 +64,13 @@
     ],
     "regras": {
       "acima_da_regiao": {"multiplicador": 2.5, "min_cidades": 3, "min_centavos": 2000000, "similaridade_minima": 0.25},
-      "fornecedor_exclusivo": {"min_centavos": 500000000}
+      "fornecedor_exclusivo": {
+        "min_centavos": 500000000,
+        "severidade_base": 74,
+        "severidade_consorcio": 44,
+        "consorcio_nomes": ["consorcio"],
+        "consorcio_naturezas": ["consorcio", "2143"]
+      }
     }
   },
   "grafico_areas": {

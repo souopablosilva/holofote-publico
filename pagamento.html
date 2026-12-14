@@ -65,7 +65,7 @@ const rc = RG && RG.habilitada && RG.porPagamento ? RG.porPagamento[String(id)] 
 if(rc){
   document.getElementById('regiaoCard').hidden = false;
   document.getElementById('regiaoTit').textContent = 'Como '+RG.municipio+' se compara';
-  document.getElementById('regiaoTxt').innerHTML = 'Tipo <b>'+esc(rc.rotulo)+'</b>. O maior pagamento desse tipo em <b>'+rc.cidades+'</b> prefeituras da '+esc(RG.rotulo)+' tem mediana '+brl(rc.mediana)+' e vai de '+brl(rc.min)+' a '+brl(rc.max)+'. Semelhança das palavras em volta do objeto: '+Math.round(rc.similaridade*100)+'%. '+(rc.acima?'Merece explicação: este pagamento fica acima do maior valor da região.':'Este pagamento está dentro dessa faixa.');
+  document.getElementById('regiaoTxt').innerHTML = 'Tipo <b>'+esc(rc.rotulo)+'</b>. O maior pagamento desse tipo em <b>'+rc.cidades+'</b> prefeituras da '+esc(RG.rotulo)+' tem mediana '+brl(rc.mediana)+' e vai de '+brl(rc.min)+' a '+brl(rc.max)+'. Semelhança das palavras em volta do objeto: '+Math.round(rc.similaridade*100)+'%. '+(rc.acima?'Merece explicação: este pagamento fica acima do maior valor da região.':'Este pagamento está dentro dessa faixa.')+'<span class="small muted" style="display:block;margin-top:8px">'+esc(RG.avisoComparacao||'')+'</span>';
 }
 document.getElementById('tec').innerHTML=[['Favorecido',p.fav],['CNPJ/CPF',p.docId],['Natureza',p.nat],['Modalidade',p.mod],['Processo',p.proc],['Secretaria',p.org],['Programa',p.prog],['Ação',p.acao],['Fonte',p.fonte],['ID',p.id]].filter(x=>x[1]).map(x=>'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>').join('');
 </script></body></html>

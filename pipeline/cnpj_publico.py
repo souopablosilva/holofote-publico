@@ -40,6 +40,12 @@ def _normalizar(bruto):
         endereco = ", ".join(p for p in (f"{rua}, {num}".strip(", "), mun, uf) if p)
         endereco = " ".join(endereco.lower().split())
     mei = bool(bruto.get("opcao_pelo_mei")) or str(bruto.get("porte") or "").upper() == "MEI"
+    natureza = " ".join(
+        p for p in (
+            str(bruto.get("codigo_natureza_juridica") or ""),
+            bruto.get("descricao_natureza_juridica") or bruto.get("natureza_juridica") or "",
+        ) if p
+    ).strip()
     ident = bruto.get("identificador_matriz_filial")
     return {
         "erro": False,
@@ -52,6 +58,7 @@ def _normalizar(bruto):
         "socios": socios,
         "endereco": endereco,
         "filial": ident in (2, "2", "FILIAL"),
+        "natureza": natureza,
     }
 
 

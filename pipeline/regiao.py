@@ -24,9 +24,17 @@ PADRAO = {
     },
     "fornecedor_exclusivo": {
         "min_centavos": 50000000,
-        "severidade_base": 52,
+        "severidade_base": 74,
+        "severidade_consorcio": 44,
+        "consorcio_nomes": ["consorcio"],
+        "consorcio_naturezas": ["consorcio", "2143"],
     },
 }
+
+AVISO_COMPARACAO = (
+    "A comparação é pelo valor do pagamento, não pelo preço de cada unidade. "
+    "Contratos parecidos podem ter tamanhos diferentes."
+)
 # Começo de texto que não é compra do objeto (devolução, reconhecimento de dívida).
 BLOQUEIO_INICIO = (
     "restituicao",
@@ -114,6 +122,37 @@ def _sim(a, b):
     return len(a & b) / len(a | b)
 
 
+def eh_consorcio(nome, natureza, rc):
+    """Consórcio pelo nome ou pela natureza jurídica. As listas vêm da config."""
+    nomes = [dobrar(p) for p in (rc.get("consorcio_nomes") or []) if dobrar(p)]
+    naturezas = [dobrar(p) for p in (rc.get("consorcio_naturezas") or []) if dobrar(p)]
+    texto_nome = dobrar(nome)
+    texto_nat = dobrar(natureza)
+    if any(p in texto_nome for p in nomes):
+        return True
+    return bool(texto_nat) and any(p in texto_nat for p in naturezas)
+
+
+def alerta_exclusivo(nome, centavos, rotulo, consorcio, rc):
+    """Severidade e frase. Consórcio cai: a exclusividade dele é esperada."""
+    if consorcio:
+        sev = int(rc.get("severidade_consorcio", 44))
+        porque = (
+            f"{nome} recebeu {reais(centavos)} desta prefeitura e não aparece nas outras da {rotulo}. "
+            f"É um consórcio, em geral criado para um contrato específico, então a exclusividade é esperada. "
+            f"Fica registrado como informação, não como o alerta de uma empresa que só recebe daqui."
+        )
+    else:
+        sev = int(rc.get("severidade_base", 74))
+        porque = (
+            f"Merece explicação: {nome} recebeu {reais(centavos)} "
+            f"desta prefeitura no período em que o TCE já publicou as vizinhas, "
+            f"e não aparece em nenhuma outra prefeitura da {rotulo}. "
+            f"Não é um consórcio. Pode ser um contrato local legítimo; o ponto é não haver comparação."
+        )
+    return sev, porque
+
+
 def _cfg_comparacao(cfg, raiz):
     comp = cfg.get("comparacao") or {}
     if not comp.get("fonte"):
@@ -134,7 +173,7 @@ def _cfg_comparacao(cfg, raiz):
     return fn, vista, raiz
 
 
-def comparar(cfg, raiz, pagamentos_locais):
+def comparar(cfg, raiz, pagamentos_locais, mapa_cnpj=None):
     preparado = _cfg_comparacao(cfg, raiz)
     if preparado is None:
         return None, []
@@ -322,17 +361,18 @@ def comparar(cfg, raiz, pagamentos_locais):
         )
     exclusivos = [d for d, a in por_fornecedor.items() if a["exclusivo"]]
     exclusivos.sort(key=lambda d: -por_fornecedor[d]["paulinia"])
+    mapa_cnpj = mapa_cnpj or {}
+    rotulo_regiao = comp.get("rotulo") or "região"
     for doc in exclusivos[:40]:
         atual = por_fornecedor[doc]
+        ficha = mapa_cnpj.get(doc) or {}
+        natureza = ficha.get("natureza") or ""
+        consorcio = eh_consorcio(atual["nome"], natureza, rc_ex)
+        atual["consorcio"] = consorcio
         amostra = next(p for p in pagamentos_locais if p["doc"] == doc and p["bucket"] == "fornecedor" and p["bruto"] > 0)
-        sev = min(90, rc_ex["severidade_base"] + 8)
-        porque = (
-            f"Merece explicação: {atual['nome']} recebeu {reais(atual['paulinia'])} "
-            f"desta prefeitura no período em que o TCE já publicou as vizinhas, "
-            f"e não aparece em nenhuma outra prefeitura da {comp.get('rotulo') or 'região'}. "
-            f"Pode ser um contrato local legítimo; o ponto é não haver comparação."
-        )
+        sev, porque = alerta_exclusivo(atual["nome"], atual["paulinia"], rotulo_regiao, consorcio, rc_ex)
         alerta = _alerta("fornecedor_exclusivo", sev, amostra, porque, valor=atual["paulinia"])
+        alerta["consorcio"] = consorcio
         alertas.append(alerta)
 
     por_area = defaultdict(lambda: {"n": 0, "acima": 0})
@@ -356,6 +396,7 @@ def comparar(cfg, raiz, pagamentos_locais):
         "nComparaveis": n_comparaveis,
         "tipos": resumo_tipos,
         "nCidades": len(comp.get("municipios") or []),
+        "avisoComparacao": AVISO_COMPARACAO,
         "nota": (
             f"O TCE publica o que o município envia ao Audesp, em eventos de empenho, liquidação e pagamento. "
             f"O arquivo de {nome_ref} usado aqui vai até {ate} e foi o 'Despesa Detalhada' do portal. "

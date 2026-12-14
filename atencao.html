@@ -62,7 +62,8 @@ function desenha(){
   box.innerHTML = L.map(a=>{
     const links = (a.pagamentos||[a.pagamento_id]).slice(0,4).map(id=>'<a href="pagamento.html?id='+id+'">pagamento '+int(id)+'</a>').join(' · ');
     const cams = (a.camadas||[a.camada]).filter(Boolean).map(c=>NOME_CAMADA[c]||c).join(' + ');
-    return '<article class="achado alerta"><div class="topo"><div><div class="eyebrow" style="color:var(--warn)">'+esc(nomeRegra[a.regra]||a.regra)+'</div><div style="font-weight:700;margin-top:4px">'+esc(titulo(a.nome))+'</div><div class="small muted">'+dataCurta(a.data)+' · severidade '+a.severidade+' · '+esc(cams)+'</div></div><div class="valor">'+brlShort(a.valor)+'</div></div><p>'+esc(a.porque)+'</p><p class="small">'+links+'</p></article>';
+    const extra = a.consorcio ? ' · consórcio, exclusividade esperada' : '';
+    return '<article class="achado alerta"><div class="topo"><div><div class="eyebrow" style="color:var(--warn)">'+esc(nomeRegra[a.regra]||a.regra)+esc(extra)+'</div><div style="font-weight:700;margin-top:4px">'+esc(titulo(a.nome))+'</div><div class="small muted">'+dataCurta(a.data)+' · severidade '+a.severidade+' · '+esc(cams)+'</div></div><div class="valor">'+brlShort(a.valor)+'</div></div><p>'+esc(a.porque)+'</p><p class="small">'+links+'</p></article>';
   }).join('');
   const tot = (A.itens||[]).length;
   document.getElementById('resumo').textContent = int(L.length)+' de '+int(tot)+' achados neste filtro. Ordenados do mais chamativo para o mais discreto.';

@@ -134,6 +134,11 @@ class Site(unittest.TestCase):
                     if nome == "busca":
                         page.fill("#q", "merenda")
                         page.wait_for_timeout(300)
+                    if nome == "area" and ler(RAIZ / "data" / "regiao.json").get("habilitada"):
+                        bloco = page.locator("#regiaoTxt")
+                        bloco.wait_for(timeout=5000)
+                        self.assertIn("valor do pagamento", bloco.inner_text())
+                        self.assertIn("preço de cada unidade", bloco.inner_text())
                     self.assertEqual(erros, [], erros)
                     verdes = self._cores(page)
                     self.assertEqual(verdes, [], f"cor verde na paleta: {verdes}")

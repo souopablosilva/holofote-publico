@@ -63,7 +63,7 @@ if(rf){
   document.getElementById('regiaoCard').hidden = false;
   document.getElementById('regiaoTit').textContent = 'Como '+RG.municipio+' se compara';
   const lista = rf.outros.length ? rf.outros.map(o=>'<div class="mrow" style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+esc(o.municipio)+'</span><b>'+brlShort(o.bruto)+'</b></div>').join('') : '<p>Não aparece em nenhuma outra prefeitura da '+esc(RG.rotulo)+' no recorte do TCE (pago até '+esc(RG.ate)+').</p>';
-  document.getElementById('regiaoLead').textContent = rf.nCidades ? 'Recebeu em '+rf.nCidades+' outras prefeituras da '+RG.rotulo+', no período publicado pelo TCE.' : 'Neste recorte regional, o fornecedor só aparece aqui.';
+  document.getElementById('regiaoLead').textContent = (rf.nCidades ? 'Recebeu em '+rf.nCidades+' outras prefeituras da '+RG.rotulo+', no período publicado pelo TCE.' : 'Neste recorte regional, o fornecedor só aparece aqui.')+' '+(RG.avisoComparacao||'');
   document.getElementById('regiaoCorpo').innerHTML = lista;
 }
 // processos

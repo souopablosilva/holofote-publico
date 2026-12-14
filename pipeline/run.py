@@ -110,7 +110,7 @@ def executar(cfg, raiz=None):
         else:
             raise SystemExit("ia.modo deve ser \"arquivo\" ou \"api\".")
         base_alertas = aplicar_ia(base_alertas, pagamentos, rotulos, cfg)
-    regiao_doc, alertas_regiao = comparar_regiao(cfg, raiz, pagamentos)
+    regiao_doc, alertas_regiao = comparar_regiao(cfg, raiz, pagamentos, mapa)
     if alertas_regiao:
         base_alertas = base_alertas + alertas_regiao
     publicados, resumo = publicar(base_alertas, cfg)

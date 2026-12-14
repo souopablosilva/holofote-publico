@@ -163,7 +163,7 @@ REGRAS_TEXTO = {
     "mesmo_endereco": ("Mesmo endereço", "Fornecedores diferentes, com valores altos, estão no mesmo endereço na Receita."),
     "ia_objeto": ("Leitura da descrição", "Uma leitura da descrição, feita por modelo de linguagem, achou o objeto pouco essencial para uma prefeitura ou o valor destoante do que o texto descreve."),
     "acima_da_regiao": ("Acima da faixa da região", "O pagamento fica acima da mediana e do maior valor de um objeto parecido nas prefeituras vizinhas, no recorte do TCE-SP."),
-    "fornecedor_exclusivo": ("Fornecedor só desta prefeitura", "O fornecedor recebe um valor alto aqui e não aparece nas outras prefeituras da região no mesmo recorte."),
+    "fornecedor_exclusivo": ("Fornecedor só desta prefeitura", "O fornecedor recebe um valor alto aqui e não aparece nas outras prefeituras da região. Consórcio criado para um contrato entra com severidade menor: a exclusividade é esperada."),
 }
 
 # Cada regra pertence a uma camada. A estatística compara o pagamento com outros parecidos.
