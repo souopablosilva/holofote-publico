@@ -5,8 +5,9 @@ from pathlib import Path
 
 from .adaptadores.registro import descobrir
 from .adaptadores.smarapd import sondar
-from .agregar import montar
+from .agregar import _pncp, montar
 from .contrato import rodar as rodar_contrato
+from .cruzamentos import cruzar
 from .regiao import comparar as comparar_regiao
 from .alertas import documentos_para_consulta, publicar, regras_cnpj, sem_cnpj
 from .cnpj_publico import enriquecer
@@ -113,6 +114,15 @@ def executar(cfg, raiz=None):
     regiao_doc, alertas_regiao = comparar_regiao(cfg, raiz, pagamentos, mapa)
     if alertas_regiao:
         base_alertas = base_alertas + alertas_regiao
+    ids_pncp = set()
+    try:
+        ligacoes = _pncp((cfg.get("fonte") or {}).get("pncp"))["proc"].get("porPag") or {}
+        ids_pncp = {int(k) for k in ligacoes if str(k).isdigit()}
+    except Exception:
+        ids_pncp = set()
+    alertas_cruz, diario_doc = cruzar(cfg, raiz, pagamentos, mapa, ids_pncp)
+    if alertas_cruz:
+        base_alertas = base_alertas + alertas_cruz
     publicados, resumo = publicar(base_alertas, cfg)
     print(f"  {len(publicados)} alertas publicados em {len(resumo)} regras", flush=True)
     for r in resumo:
@@ -125,6 +135,12 @@ def executar(cfg, raiz=None):
         encoding="utf-8",
     )
     print(f"  regiao.json {regiao_path.stat().st_size}", flush=True)
+    diario_path = raiz / "data" / "diario.json"
+    diario_path.write_text(
+        json.dumps(diario_doc or {"habilitada": False, "porPagamento": {}}, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    print(f"  diario.json {diario_path.stat().st_size}", flush=True)
     validar(pagamentos, cfg, totais)
     print("Pronto. data/ atualizado.", flush=True)
     return publicados
