@@ -21,6 +21,7 @@
   <div class="big num" id="valor"></div>
   <div id="sub" class="muted"></div>
 </div>
+<div class="card" id="regiaoCard" hidden style="margin-bottom:16px"><h3 id="regiaoTit">Como se compara</h3><p class="small" id="regiaoTxt"></p></div>
 <div class="card"><h3 style="margin-bottom:4px">Como esse dinheiro se divide</h3><div class="stack" id="stack" style="height:18px;margin-top:10px"></div><div class="legend" id="leg"></div><p class="small muted" style="margin:10px 0 0" id="tipoTxt"></p></div>
 <div class="filtro">
   <div class="small muted" style="margin-bottom:6px">Filtrar por tipo de serviço</div>
@@ -38,9 +39,15 @@
 import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, dataCurta, municipio } from './assets/lib.js';
 await boot('explorar');
 const slug=qs('a')||'educacao';
-const [b,P]=await Promise.all([load('base'),pagamentos()]);
+const [b,P,RG]=await Promise.all([load('base'),pagamentos(),load('regiao')]);
 const A=b.areas.find(a=>a.slug===slug); const cor=corArea(slug); const orc=b.orc.bruto;
 document.title=A.nome+' — '+municipio.nome+' '+municipio.exercicio;
+const ra = RG && RG.habilitada && RG.porArea ? RG.porArea[slug] : null;
+if(ra && ra.n){
+  document.getElementById('regiaoCard').hidden = false;
+  document.getElementById('regiaoTit').textContent = 'Como '+RG.municipio+' se compara';
+  document.getElementById('regiaoTxt').textContent = ra.n+' pagamentos desta área têm um objeto parecido na '+RG.rotulo+' (TCE, até '+RG.ate+'). '+(ra.acima?ra.acima+' ficam acima da faixa das vizinhas.':'Nenhum ficou acima da faixa das vizinhas.');
+}
 const rows0=P.filter(p=>p.areaSlug===slug&&p.bucket!=='extra');
 document.getElementById('cNome').textContent=A.nome; document.getElementById('nome').textContent=A.nome; document.getElementById('desc').textContent=DESC[slug]||'';
 document.getElementById('ey').innerHTML='<span class="dot" style="background:'+cor+'"></span> '+'R$ '+(A.bruto/orc*100).toFixed(0)+' de cada R$ 100 da prefeitura';

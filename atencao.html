@@ -34,8 +34,9 @@ tituloPagina('Pagamentos que merecem explicação');
 const A = await load('alertas');
 const faixas = A.faixas || {alta:70, media:45};
 const nomeRegra = Object.fromEntries((A.regras||[]).map(r=>[r.id, r.titulo]));
-const NOME_CAMADA = {regra:'Regra', estatistica:'Estatística', ia:'IA'};
-let faixa = 'todas', regra = 'todas', camada = 'todas';
+const NOME_CAMADA = {regra:'Regra', estatistica:'Estatística', regiao:'Região', ia:'IA'};
+const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+let faixa = 'todas', regra = hash.get('regra') || 'todas', camada = hash.get('camada') || 'todas';
 const ordem = {todas:0, alta:1, media:2};
 function nivel(s){ return s>=faixas.alta ? 'alta' : s>=faixas.media ? 'media' : 'baixa'; }
 function passa(a){
@@ -52,7 +53,7 @@ function chips(el, itens, atual, set){
 }
 function desenha(){
   chips(document.getElementById('faixas'), [['todas','Todas'],['alta','Mais chamativas'],['media','Chama atenção']], faixa, v=>{faixa=v;});
-  chips(document.getElementById('camadas'), [['todas','Todas as camadas'],['regra','Regra'],['estatistica','Estatística'],['ia','IA']], camada, v=>{camada=v;});
+  chips(document.getElementById('camadas'), [['todas','Todas as camadas'],['regra','Regra'],['estatistica','Estatística'],['regiao','Região'],['ia','IA']], camada, v=>{camada=v;});
   const regs = [['todas','Todas as regras']].concat((A.regras||[]).map(r=>[r.id, r.titulo+' ('+int(r.n)+')']));
   chips(document.getElementById('regras'), regs, regra, v=>{regra=v;});
   const L = (A.itens||[]).filter(passa);

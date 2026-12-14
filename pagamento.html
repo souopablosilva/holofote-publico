@@ -21,6 +21,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}dt{co
 <main id="main" class="wrap">
 <nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="busca.html">Buscar</a><span class="sep">›</span><b id="cId"></b></nav>
 <div class="hero"><div class="eyebrow" id="ey"></div><h1 class="display" id="h1"></h1><div class="big num" id="valor"></div><div class="chips" id="pills" style="margin-top:8px"></div></div>
+<div class="card" style="margin-top:16px" id="regiaoCard" hidden><h3 id="regiaoTit">Como se compara</h3><p id="regiaoTxt"></p></div>
 <div class="grid g-side" style="margin-top:12px">
   <div class="card"><div class="eyebrow">Por que foi gasto</div><h2 style="margin:6px 0 2px;font-size:24px">3 perguntas, 3 respostas</h2><div id="porque"></div></div>
   <div class="grid">
@@ -35,7 +36,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}dt{co
 import { boot, tituloPagina, load, pagamentos, qs, brl, brlShort, int, pct, corArea, FAM, TIPO, esc, titulo, frase, dataBR, dataCurta } from './assets/lib.js';
 await boot('buscar');
 tituloPagina('Pagamento');
-const [P,PR]=await Promise.all([pagamentos(),load('proc')]);
+const [P,PR,RG]=await Promise.all([pagamentos(),load('proc'),load('regiao')]);
 const id=+(qs('id')||170700); const p=P.find(x=>x.id===id);
 document.getElementById('cId').textContent='Pagamento '+int(id);
 const fav=titulo(p.fav); const itens=(p.desc||'').split(' | ');
@@ -60,5 +61,11 @@ document.getElementById('path').innerHTML=[p.area,p.sub,p.org,p.prog,p.acao].fil
 document.getElementById('fonte').textContent=p.fonte?'Dinheiro saiu da fonte: '+p.fonte.split(' — ')[1]+(p.fonte.startsWith('01')?' (caixa da própria prefeitura)':p.fonte.startsWith('02')?' (repasse do Estado)':p.fonte.startsWith('05')?' (repasse da União)':''):'';
 const outros=P.filter(x=>x.docId===p.docId&&x.id!==id).sort((a,b)=>b.data-a.data);
 document.getElementById('outros').innerHTML=(isFolha?'<p class="small muted">Folha: a prefeitura aparece como favorecida. São '+int(outros.length)+' outros lançamentos de folha.</p>':outros.slice(0,5).map(x=>'<a class="pay" href="pagamento.html?id='+x.id+'"><span>'+dataCurta(x.data)+' · '+esc(frase(x.desc).slice(0,60))+'</span><b class="num">'+brlShort(x.bruto)+'</b></a>').join('')+'<p><a href="empresa.html?id='+p.docId+'">Ver os '+int(outros.length+1)+' pagamentos de '+esc(fav)+' →</a></p>');
+const rc = RG && RG.habilitada && RG.porPagamento ? RG.porPagamento[String(id)] : null;
+if(rc){
+  document.getElementById('regiaoCard').hidden = false;
+  document.getElementById('regiaoTit').textContent = 'Como '+RG.municipio+' se compara';
+  document.getElementById('regiaoTxt').innerHTML = 'Tipo <b>'+esc(rc.rotulo)+'</b>. O maior pagamento desse tipo em <b>'+rc.cidades+'</b> prefeituras da '+esc(RG.rotulo)+' tem mediana '+brl(rc.mediana)+' e vai de '+brl(rc.min)+' a '+brl(rc.max)+'. Semelhança das palavras em volta do objeto: '+Math.round(rc.similaridade*100)+'%. '+(rc.acima?'Merece explicação: este pagamento fica acima do maior valor da região.':'Este pagamento está dentro dessa faixa.');
+}
 document.getElementById('tec').innerHTML=[['Favorecido',p.fav],['CNPJ/CPF',p.docId],['Natureza',p.nat],['Modalidade',p.mod],['Processo',p.proc],['Secretaria',p.org],['Programa',p.prog],['Ação',p.acao],['Fonte',p.fonte],['ID',p.id]].filter(x=>x[1]).map(x=>'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>').join('');
 </script></body></html>

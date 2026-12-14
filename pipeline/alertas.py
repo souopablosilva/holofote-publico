@@ -162,6 +162,8 @@ REGRAS_TEXTO = {
     "socios_em_comum": ("Sócio em comum", "Dois fornecedores que receberam valores altos têm o mesmo sócio na Receita."),
     "mesmo_endereco": ("Mesmo endereço", "Fornecedores diferentes, com valores altos, estão no mesmo endereço na Receita."),
     "ia_objeto": ("Leitura da descrição", "Uma leitura da descrição, feita por modelo de linguagem, achou o objeto pouco essencial para uma prefeitura ou o valor destoante do que o texto descreve."),
+    "acima_da_regiao": ("Acima da faixa da região", "O pagamento fica acima da mediana e do maior valor de um objeto parecido nas prefeituras vizinhas, no recorte do TCE-SP."),
+    "fornecedor_exclusivo": ("Fornecedor só desta prefeitura", "O fornecedor recebe um valor alto aqui e não aparece nas outras prefeituras da região no mesmo recorte."),
 }
 
 # Cada regra pertence a uma camada. A estatística compara o pagamento com outros parecidos.
@@ -182,6 +184,8 @@ CAMADA = {
     "valor_repetido": "estatistica",
     "fornecedor_repentino": "estatistica",
     "ia_objeto": "ia",
+    "acima_da_regiao": "regiao",
+    "fornecedor_exclusivo": "regiao",
 }
 
 
