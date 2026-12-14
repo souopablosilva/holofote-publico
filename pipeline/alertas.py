@@ -164,6 +164,9 @@ REGRAS_TEXTO = {
     "ia_objeto": ("Leitura da descrição", "Uma leitura da descrição, feita por modelo de linguagem, achou o objeto pouco essencial para uma prefeitura ou o valor destoante do que o texto descreve."),
     "acima_da_regiao": ("Acima da faixa da região", "O pagamento fica acima da mediana e do maior valor de um objeto parecido nas prefeituras vizinhas, no recorte do TCE-SP."),
     "fornecedor_exclusivo": ("Fornecedor só desta prefeitura", "O fornecedor recebe um valor alto aqui e não aparece nas outras prefeituras da região. Consórcio criado para um contrato entra com severidade menor: a exclusividade é esperada."),
+    "doou_para_campanha": ("Doou para campanha", "Quem doou para uma campanha no município também recebeu da prefeitura, ou é sócio de quem recebeu. O texto diz a confiança do cruzamento."),
+    "servidor_socio": ("Servidor é sócio de fornecedor", "O nome completo de um servidor da folha é o mesmo de um sócio de fornecedor, e a empresa fica neste município."),
+    "empresa_punida": ("Empresa punida recebeu", "O fornecedor consta no CEIS ou no CNEP com sanção vigente na data do pagamento."),
 }
 
 # Cada regra pertence a uma camada. A estatística compara o pagamento com outros parecidos.
@@ -193,6 +196,9 @@ CAMADA = {
     "ia_objeto": "ia",
     "acima_da_regiao": "regiao",
     "fornecedor_exclusivo": "regiao",
+    "doou_para_campanha": "regra",
+    "servidor_socio": "regra",
+    "empresa_punida": "regra",
 }
 
 
@@ -717,7 +723,8 @@ def _socios(por_doc, mapa, rc):
         a = por_doc.get(doc)
         if not a or not info or a["bruto"] < rc["min_centavos_cada"]:
             continue
-        for nome in info.get("socios") or []:
+        for item in info.get("socios") or []:
+            nome = item.get("nome") if isinstance(item, dict) else item
             chave = dobrar(nome)
             if len(chave) < 8:
                 continue

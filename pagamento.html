@@ -37,6 +37,8 @@ import { boot, tituloPagina, load, pagamentos, qs, brl, brlShort, int, pct, corA
 await boot('buscar');
 tituloPagina('Pagamento');
 const [P,PR,RG]=await Promise.all([pagamentos(),load('proc'),load('regiao')]);
+let DI = {porPagamento:{}};
+try { DI = await load('diario'); } catch (e) { DI = {porPagamento:{}}; }
 const id=+(qs('id')||170700); const p=P.find(x=>x.id===id);
 document.getElementById('cId').textContent='Pagamento '+int(id);
 const fav=titulo(p.fav); const itens=(p.desc||'').split(' | ');
@@ -54,6 +56,8 @@ let q3='<div class="q"><div class="n">3</div><div><h3>Qual foi a justificativa?<
 if(proc){ q3+='<p><b>'+esc(proc.amparo)+'</b></p><p>Objeto do contrato: '+esc((proc.objeto||'').slice(0,260).toLowerCase())+'</p>'+(proc.just?'<blockquote>“'+esc(proc.just.slice(0,420))+'…”<br><span class="small">Trecho lido do documento publicado no PNCP</span></blockquote>':'<p class="small muted">O documento não traz um texto de justificativa que a leitura automática conseguisse separar.</p>')+'<p><a class="btn ghost" href="'+proc.url+'" rel="noopener">Ver o processo no PNCP</a></p><p class="small muted">Ligação '+(link[1]==='alta'?'<span class="pill ok">confiança alta</span>':'<span class="pill info">confiança média</span>')+' · '+esc(link[2])+'</p>'; }
 else if(isFolha||p.fam==='nao_se_aplica'){ q3+='<p>Este tipo de pagamento não passa por licitação, então não há justificativa de contratação. É uma obrigação: salário, imposto, conta ou dívida.</p>'; }
 else { q3+='<p class="note warn">Não achamos este processo publicado no PNCP. A justificativa pode estar no Diário Oficial ou no processo físico da prefeitura.</p>'+(p.proc?'<p class="small">Para pedir: processo <b>'+esc(p.proc)+'</b> via Lei de Acesso à Informação.</p>':''); }
+const diario = DI && DI.porPagamento ? DI.porPagamento[String(id)] : null;
+if(diario && diario.url){ q3+='<p>No diário oficial de '+esc(diario.data||'')+' há um trecho com este processo.</p><blockquote>'+esc((diario.trecho||'').slice(0,320))+'</blockquote><p><a class="btn ghost" href="'+esc(diario.url)+'" rel="noopener">Abrir a edição no diário</a></p><p class="small muted">Fonte: '+esc(diario.fonte||'Diário oficial')+'. É um trecho da publicação, não a justificativa inteira.</p>'; }
 q3+='</div></div>';
 document.getElementById('porque').innerHTML=q1+q2+q3;
 document.getElementById('flow').innerHTML='<div><span>Valor do pagamento</span><b class="num">'+brl(p.bruto)+'</b></div><div><span>− Descontos e impostos</span><b class="num">'+brl(p.descontos)+'</b></div><div class="liq"><span>Chegou na conta</span><b class="num">'+brl(p.liquido)+'</b></div>';

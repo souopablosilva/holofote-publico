@@ -26,7 +26,10 @@ def _normalizar(bruto):
     for s in qsa:
         nome = (s.get("nome_socio") or s.get("nome") or "").strip()
         if nome:
-            socios.append(nome)
+            socios.append({
+                "nome": nome,
+                "cpf": (s.get("cnpj_cpf_do_socio") or "").strip(),
+            })
     tipo_log = (bruto.get("descricao_tipo_de_logradouro") or "").strip()
     log = (bruto.get("logradouro") or "").strip()
     num = (bruto.get("numero") or "").strip()

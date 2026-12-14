@@ -107,6 +107,42 @@
     "fonte": "SICONFI, RREO 4º bimestre 2026 (jan–ago)"
   },
   "cnpj": {"habilitado": true, "min_centavos": 5000000, "max_consultas": 180},
+  "cruzamentos": {
+    "municipio": "Paulínia",
+    "tse": {
+      "habilitado": true,
+      "anos": [2024, 2020],
+      "url": "https://cdn.tse.jus.br/estatistica/sead/odsele/prestacao_contas/prestacao_de_contas_eleitorais_candidatos_{ano}.zip",
+      "arquivo": "receitas_candidatos_{ano}_SP.csv",
+      "municipio": "PAULINIA",
+      "uf": "SP",
+      "cargos": ["prefeito", "vice-prefeito", "vereador"],
+      "min_centavos_doacao": 20000,
+      "min_centavos_recebido": 1000000,
+      "severidade_base": 70
+    },
+    "servidores": {
+      "habilitado": true,
+      "chave": "servidor",
+      "visao": "pagamentoaservidores",
+      "min_centavos": 5000000,
+      "severidade_base": 66
+    },
+    "sancoes": {
+      "habilitado": true,
+      "ceis_url": "https://portaldatransparencia.gov.br/download-de-dados/ceis/20261214",
+      "cnep_url": "https://portaldatransparencia.gov.br/download-de-dados/cnep/20261214",
+      "min_centavos": 100,
+      "severidade_base": 76
+    },
+    "diario": {
+      "habilitado": true,
+      "rotulo": "Querido Diário",
+      "url": "https://api.queridodiario.org.br",
+      "territorio": "3536505",
+      "max_consultas": 25
+    }
+  },
   "ia": {
     "habilitada": true,
     "modo": "arquivo",

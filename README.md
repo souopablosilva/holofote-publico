@@ -225,3 +225,7 @@ python3 -m unittest discover -s testes -t . -v
 ```
 
 O mesmo comando roda no GitHub Actions (`.github/workflows/testes.yml`) em cada push e pull request. Sem o cache local de Paulínia, os dois testes que relêem esse cache são pulados; o JSON já publicado em `data/` continua sendo conferido. O cache não entra no git e o teste não tenta baixá-lo.
+
+## Cruzamentos
+
+`cruzamentos` na config liga o TSE (doação de campanha), a folha de servidores do portal, o CEIS/CNEP e o diário oficial. Cada um tem URL, ano e limiar. Nome de pessoa só entra com um segundo elemento (trecho de CPF ou município). O texto do alerta diz a confiança. O diário, quando acha o número do processo, aparece na pergunta da justificativa do pagamento.
