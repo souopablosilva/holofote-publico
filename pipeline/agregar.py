@@ -494,13 +494,18 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz):
     gravar("emp.json", _empresas(pagamentos, cfg))
     gravar("proc.json", pncp["proc"])
     from .alertas import faixas
+    from .novos import diferenca, gravar as gravar_novos, ids_de
     from .paginas import catalogo_camadas, gerar as gerar_paginas
+    anteriores = ids_de(saida / "alertas.json")
     gravar("alertas.json", {
         "faixas": faixas(cfg),
         "regras": resumo_regras,
         "camadas": catalogo_camadas(resumo_regras),
         "itens": alertas_pub,
     })
+    novos_ids = diferenca(anteriores, [a["id"] for a in alertas_pub])
+    gravar_novos(raiz, novos_ids, sinc)
+    print(f"  novos desta semana {len(novos_ids)}", flush=True)
     n_paginas = gerar_paginas(raiz, cfg)
     print(f"  páginas de alerta {n_paginas}", flush=True)
     return {"orc": orc, "extra": extra, "n": len(pagamentos), "inicio": inicio, "fim": fim, "areas": areas}

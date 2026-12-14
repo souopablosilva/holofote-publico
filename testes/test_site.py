@@ -127,6 +127,9 @@ class Site(unittest.TestCase):
                     del erros[:]
                     page.goto(base + caminho, wait_until="networkidle")
                     page.get_by_text(texto, exact=False).first.wait_for(timeout=15000)
+                    if nome == "home":
+                        page.get_by_text("Novos desta semana").first.wait_for(timeout=5000)
+                        page.get_by_text("Atualizado em").first.wait_for(timeout=5000)
                     if nome == "alertas":
                         botoes = page.locator("#camadas button")
                         for i in range(botoes.count()):
@@ -136,6 +139,9 @@ class Site(unittest.TestCase):
                         page.get_by_text("Nenhum pagamento neste filtro.").wait_for(timeout=5000)
                         page.locator("#status button", has_text="Em aberto").click()
                         page.locator("a[href='alertas/objeto_chamativo-163153.html']").first.wait_for(timeout=5000)
+                        page.get_by_text("Atualizado em").first.wait_for(timeout=5000)
+                        page.locator("#novos button", has_text="Novos desta semana").click()
+                        page.get_by_text("Nenhum pagamento neste filtro.").wait_for(timeout=5000)
                     if nome == "alerta":
                         self.assertIn("3.210.362,70", page.content())
                         self.assertIn("og:title", page.content())
