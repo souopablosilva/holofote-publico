@@ -32,7 +32,7 @@ A comparação com outras cidades não troca a fonte do município. Vai em `comp
 
 ## Config nova
 
-O mínimo é `id`, `nome`, `exercicio`, `fonte.tipo` e `fonte` com o que o adaptador lê (URL ou arquivo). `grafico_areas.incluir` lista slugs que o gráfico da home precisa mostrar mesmo fora das maiores. `esperado` é opcional no site e obrigatório para saber que o adaptador acabou.
+O mínimo é `id`, `nome`, `exercicio`, `fonte.tipo` e `fonte` com o que o adaptador lê (URL ou arquivo). `grafico_areas.incluir` lista slugs que o gráfico da home precisa mostrar mesmo fora das maiores. `esperado` é opcional no site e obrigatório para saber que o adaptador acabou. `lai.canal` e `lai.url` são o e-SIC ou a ouvidoria: o botão "Pedir explicação" abre essa URL. Sem `lai.url`, a página ainda gera o texto e avisa que o canal não está na config. `site.url`, se existir, vira o endereço absoluto das meta tags Open Graph.
 
 ## Como saber que acabou
 
@@ -51,3 +51,39 @@ python3 -m unittest discover -s testes -t . -v
 ```
 
 Não usa rede. Fixture e cidade fictícia escrevem `data/` numa pasta temporária. O replay do cache de Paulínia só roda se `cache/paulinia/` já estiver na máquina. O smoke abre o site estático em 390px e 1440px.
+
+## Status de um alerta
+
+A tela não decide se a prefeitura respondeu. Isso fica em `municipios/<cidade>/status-alertas.json`, versionado no repo. Cada item é um alerta que saiu do padrão "em aberto". O id é o da página (`regra-pagamento`) e não muda entre atualizações.
+
+Status:
+
+- `em_aberto` — ainda sem manifestação registrada aqui. É o padrão quando o id não está no arquivo.
+- `prefeitura_explicou` — a prefeitura publicou uma resposta. Exige `data`, `nota` e `fonte` (URL http ou https).
+- `confirmado` — a explicação, ou a falta dela, sustenta o problema. Exige `data` e `nota`. `fonte` é opcional.
+- `descartado` — a pergunta foi respondida e o caso sai do foco. Exige `data` e `nota`.
+
+`data` é `AAAA-MM-DD`. `nota` é uma frase curta, até 280 caracteres. `fonte` é o link da explicação (Diário Oficial, resposta do e-SIC, página oficial).
+
+```json
+{
+  "versao": 1,
+  "itens": [
+    {
+      "id": "objeto_chamativo-163153",
+      "status": "prefeitura_explicou",
+      "data": "2026-12-20",
+      "nota": "A prefeitura publicou a justificativa do pregão.",
+      "fonte": "https://exemplo.invalid/resposta"
+    }
+  ]
+}
+```
+
+Depois de editar, sem baixar a fonte de novo:
+
+```bash
+python3 -m pipeline.paginas municipios/<cidade>.json
+```
+
+O comando regrava `data/status-alertas.json` e as páginas `alertas/<id>.html`. A lista filtra pelo status e a página mostra o selo. Os dois leem o JSON gerado. Regra nova entra na lista e ganha página na próxima geração, sem mudar o HTML da tela. O pipeline completo (`python3 -m pipeline municipios/<cidade>.json`) também regenera as páginas.

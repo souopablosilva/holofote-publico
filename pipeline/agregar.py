@@ -144,8 +144,9 @@ def _empacotar(pagamentos):
             cols["acao"].por(p["acao"]),
             cols["nat"].por(p["natureza"]),
             cols["fonte"].por(p["fonte"]),
+            int(p.get("empenho") or 0),
         ])
-    campos = ["id", "data", "desc", "areaSlug", "sub", "fav", "docId", "org", "bruto", "descontos", "liquido", "mod", "fam", "proc", "bucket", "prog", "acao", "nat", "fonte"]
+    campos = ["id", "data", "desc", "areaSlug", "sub", "fav", "docId", "org", "bruto", "descontos", "liquido", "mod", "fam", "proc", "bucket", "prog", "acao", "nat", "fonte", "empenho"]
     dicionarios = {k: c.valores for k, c in cols.items()}
     dicionarios["areaSlug"] = areas.valores
     dicionarios["area"] = nomes
@@ -493,5 +494,13 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz):
     gravar("emp.json", _empresas(pagamentos, cfg))
     gravar("proc.json", pncp["proc"])
     from .alertas import faixas
-    gravar("alertas.json", {"faixas": faixas(cfg), "regras": resumo_regras, "itens": alertas_pub})
+    from .paginas import catalogo_camadas, gerar as gerar_paginas
+    gravar("alertas.json", {
+        "faixas": faixas(cfg),
+        "regras": resumo_regras,
+        "camadas": catalogo_camadas(resumo_regras),
+        "itens": alertas_pub,
+    })
+    n_paginas = gerar_paginas(raiz, cfg)
+    print(f"  páginas de alerta {n_paginas}", flush=True)
     return {"orc": orc, "extra": extra, "n": len(pagamentos), "inicio": inicio, "fim": fim, "areas": areas}

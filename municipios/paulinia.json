@@ -16,6 +16,10 @@
     "nome": "Portal da Transparência de Paulínia",
     "url": "https://transparencia-paulinia.smarapd.com.br"
   },
+  "lai": {
+    "canal": "e-SIC da Prefeitura de Paulínia",
+    "url": "https://www.paulinia.sp.gov.br/portal/sic"
+  },
   "fonte": {
     "tipo": "smarapd",
     "url": "https://transparencia-paulinia.smarapd.com.br",

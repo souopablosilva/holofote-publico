@@ -82,6 +82,7 @@ class Site(unittest.TestCase):
             ("empresa", f"/empresa.html?id={self.emp_id}", "Como foi contratada"),
             ("pagamento", f"/pagamento.html?id={self.pag_id}", "Por que foi gasto"),
             ("alertas", "/atencao.html", "O que chama atenção no gasto"),
+            ("alerta", "/alertas/objeto_chamativo-163153.html", "Pedir explicação"),
             ("busca", "/busca.html", "Quanto a prefeitura gastou"),
         ]
 
@@ -131,6 +132,18 @@ class Site(unittest.TestCase):
                         for i in range(botoes.count()):
                             botoes.nth(i).click()
                         page.locator("#faixas button").nth(1).click()
+                        page.locator("#status button", has_text="Descartado").click()
+                        page.get_by_text("Nenhum pagamento neste filtro.").wait_for(timeout=5000)
+                        page.locator("#status button", has_text="Em aberto").click()
+                        page.locator("a[href='alertas/objeto_chamativo-163153.html']").first.wait_for(timeout=5000)
+                    if nome == "alerta":
+                        self.assertIn("3.210.362,70", page.content())
+                        self.assertIn("og:title", page.content())
+                        page.locator("#copiar").click()
+                        page.locator("#aviso-copia").wait_for(timeout=5000)
+                        page.locator("#compartilhar").click()
+                        page.locator("#aviso-link").wait_for(timeout=5000)
+                        self.assertIn("12.527", page.locator("#pedido").input_value())
                     if nome == "busca":
                         page.fill("#q", "merenda")
                         page.wait_for_timeout(300)

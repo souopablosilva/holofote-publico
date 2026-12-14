@@ -167,6 +167,13 @@ REGRAS_TEXTO = {
 }
 
 # Cada regra pertence a uma camada. A estatística compara o pagamento com outros parecidos.
+# Rótulos da tela. Camada nova sem rótulo aparece com o próprio id.
+CAMADA_ROTULO = {
+    "regra": "Regra",
+    "estatistica": "Estatística",
+    "regiao": "Região",
+    "ia": "IA",
+}
 CAMADA = {
     "objeto_chamativo": "regra",
     "fracionamento": "regra",

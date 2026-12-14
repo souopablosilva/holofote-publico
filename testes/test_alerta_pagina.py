@@ -1,0 +1,427 @@
+"""Página de alerta, pedido de LAI e status. Sem rede."""
+import json
+import shutil
+import tempfile
+import threading
+import unittest
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from pipeline.lai import PRAZO, pedido
+from pipeline.paginas import gerar, render_alerta
+from pipeline.run import carregar_config, executar
+from pipeline.status_alertas import ler
+
+from testes.apoio import RAIZ, ler as ler_json
+
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:
+    sync_playwright = None
+
+from testes.test_site import _verde
+
+
+def _cfg(**extra):
+    cfg = {
+        "id": "vila",
+        "nome": "Vila Teste",
+        "exercicio": 2026,
+        "portal": {"nome": "Portal de Vila Teste", "url": "https://exemplo.invalid/portal"},
+        "lai": {"canal": "e-SIC de Vila Teste", "url": "https://exemplo.invalid/esic"},
+    }
+    cfg.update(extra)
+    return cfg
+
+
+def _alerta(**troca):
+    base = {
+        "id": "regra_inventada-9",
+        "regra": "regra_inventada",
+        "severidade": 80,
+        "pagamento_id": 9,
+        "pagamentos": [9, 10],
+        "valor": 321036270,
+        "data": 20260323,
+        "doc": "05313061000122",
+        "nome": "ESTELAR ILUMINACAO LTDA",
+        "descricao": "Decoração natalina de teste",
+        "porque": "Merece explicação: a descrição fala de decoração de Natal e o pagamento foi de R$ 3.210.362,70.",
+        "camada": "cruzamento",
+        "camadas": ["cruzamento", "regra"],
+    }
+    base.update(troca)
+    return base
+
+
+def _regras():
+    return [
+        {
+            "id": "regra_inventada",
+            "titulo": "Regra inventada",
+            "explicacao": "Uma regra que a tela não conhece de antemão.",
+            "camada": "cruzamento",
+        },
+        {
+            "id": "objeto_chamativo",
+            "titulo": "Objeto que chama atenção",
+            "explicacao": "A descrição fala de festa, show ou decoração.",
+            "camada": "regra",
+        },
+    ]
+
+
+class PedidoLai(unittest.TestCase):
+    def test_pedido_traz_os_fatos_e_o_prazo(self):
+        alerta = _alerta()
+        pag = {
+            "id": 9,
+            "proc": "33267/2025",
+            "mod": "Pregão 168/2025",
+            "org": "Departamento de Turismo",
+            "desc": "Contratação de decoração natalina",
+            "empenho": 4521,
+        }
+        texto = pedido(alerta, pag, _cfg())
+        self.assertIn("Lei nº 12.527/2011", texto)
+        self.assertIn("20 dias", texto)
+        self.assertIn("prorrogáveis por mais 10", texto)
+        self.assertIn(PRAZO, texto)
+        self.assertIn("R$ 3.210.362,70", texto)
+        self.assertIn("23/03/2026", texto)
+        self.assertIn("33267/2025", texto)
+        self.assertIn("4521", texto)
+        self.assertIn("ESTELAR ILUMINACAO LTDA", texto)
+        self.assertIn("05.313.061/0001-22", texto)
+        self.assertIn("Vila Teste", texto)
+        self.assertIn("https://exemplo.invalid/portal", texto)
+        self.assertNotIn("fraude", texto.lower())
+        self.assertNotIn("por morador", texto.lower())
+        self.assertNotIn("e-mail", texto.lower())
+        self.assertNotIn("seu cpf", texto.lower())
+
+    def test_sem_empenho_o_pedido_pede_o_numero(self):
+        texto = pedido(_alerta(), {"proc": "33267/2025"}, _cfg())
+        self.assertIn("número do empenho", texto)
+        self.assertIn("33267/2025", texto)
+        self.assertNotIn("Empenho:", texto)
+
+
+class StatusArquivo(unittest.TestCase):
+    def test_status_desconhecido_falha(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            caminho = Path(tmp) / "status-alertas.json"
+            caminho.write_text(json.dumps({
+                "versao": 1,
+                "itens": [{"id": "regra-1", "status": "absolvido"}],
+            }), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                ler(caminho)
+
+    def test_prefeitura_explicou_exige_fonte(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            caminho = Path(tmp) / "status-alertas.json"
+            caminho.write_text(json.dumps({
+                "versao": 1,
+                "itens": [{
+                    "id": "regra-1",
+                    "status": "prefeitura_explicou",
+                    "data": "2026-12-14",
+                    "nota": "Resposta publicada.",
+                }],
+            }), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                ler(caminho)
+
+    def test_em_aberto_e_o_padrao(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(ler(Path(tmp) / "nao-existe.json"), {})
+
+
+class PaginaEstatica(unittest.TestCase):
+    def _html(self, **status):
+        alerta = _alerta()
+        ctx = {
+            "cfg": _cfg(),
+            "regras": _regras(),
+            "camadas": [{"id": "cruzamento", "titulo": "Cruzamento"}, {"id": "regra", "titulo": "Regra"}],
+            "pag": {"id": 9, "proc": "33267/2025", "mod": "Pregão 168/2025", "desc": "Decoração natalina", "fav": alerta["nome"], "docId": alerta["doc"]},
+            "irmaos": [],
+            "status": {"status": "em_aberto", "data": "", "nota": "", "fonte": "", **status},
+            "pedido": pedido(alerta, {"proc": "33267/2025"}, _cfg()),
+        }
+        return render_alerta(alerta, ctx)
+
+    def test_regra_nova_entra_sem_modelo_proprio(self):
+        html = self._html()
+        self.assertIn("Regra inventada", html)
+        self.assertIn("Cruzamento", html)
+        self.assertIn('property="og:title"', html)
+        self.assertIn('property="og:description"', html)
+        self.assertIn('name="twitter:title"', html)
+        self.assertIn("alertas/regra_inventada-9.html", html)
+        self.assertIn("data-alerta=\"regra_inventada-9\"", html)
+        self.assertNotIn("fraude", html.lower())
+        self.assertNotIn("por morador", html.lower())
+        self.assertNotIn('type="email"', html)
+        self.assertNotIn('type="password"', html)
+
+    def test_selo_e_canal(self):
+        html = self._html(status="descartado", data="2026-12-01", nota="Caso encerrado na origem.", fonte="")
+        self.assertIn("Descartado", html)
+        self.assertIn("data-status=\"descartado\"", html)
+        self.assertIn("Caso encerrado na origem.", html)
+        self.assertIn("https://exemplo.invalid/esic", html)
+        self.assertIn("e-SIC de Vila Teste", html)
+        self.assertIn("20 dias", html)
+
+    def test_sem_canal_ainda_gera_o_texto(self):
+        alerta = _alerta()
+        ctx = {
+            "cfg": _cfg(lai={}),
+            "regras": _regras(),
+            "camadas": [],
+            "pag": {},
+            "irmaos": [],
+            "status": {"status": "em_aberto"},
+            "pedido": "pedido de teste",
+        }
+        html = render_alerta(alerta, ctx)
+        self.assertIn("não está na configuração", html)
+        self.assertIn("pedido de teste", html)
+        self.assertNotIn("exemplo.invalid/esic", html)
+
+
+class GeracaoNoDisco(unittest.TestCase):
+    def test_grava_pagina_e_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            (raiz / "data").mkdir()
+            (raiz / "municipios" / "vila").mkdir(parents=True)
+            (raiz / "municipios" / "vila" / "status-alertas.json").write_text(json.dumps({
+                "versao": 1,
+                "itens": [{
+                    "id": "regra_inventada-9",
+                    "status": "confirmado",
+                    "data": "2026-12-14",
+                    "nota": "A nota pública confirma o problema.",
+                }],
+            }), encoding="utf-8")
+            doc = {
+                "faixas": {"alta": 70, "media": 45},
+                "regras": _regras(),
+                "camadas": [{"id": "cruzamento", "titulo": "Cruzamento"}],
+                "itens": [_alerta()],
+            }
+            (raiz / "data" / "alertas.json").write_text(json.dumps(doc), encoding="utf-8")
+            (raiz / "data" / "pag.json").write_text(json.dumps({
+                "fields": ["id", "data", "desc", "proc", "fav", "docId"],
+                "dicts": {
+                    "desc": ["Decoração natalina"],
+                    "proc": ["33267/2025"],
+                    "fav": ["ESTELAR ILUMINACAO LTDA"],
+                    "docId": ["05313061000122"],
+                },
+                "rows": [[9, 20260323, 0, 0, 0, 0]],
+            }), encoding="utf-8")
+            n = gerar(raiz, _cfg())
+            self.assertEqual(n, 1)
+            html = (raiz / "alertas" / "regra_inventada-9.html").read_text(encoding="utf-8")
+            self.assertIn("Confirmado como problema", html)
+            self.assertIn("33267/2025", html)
+            status = ler_json(raiz / "data" / "status-alertas.json")
+            self.assertEqual(status["itens"]["regra_inventada-9"]["status"], "confirmado")
+            self.assertIn("Em aberto", json.dumps(status["legenda"]))
+            (raiz / "alertas" / "velho.html").write_text("x", encoding="utf-8")
+            gerar(raiz, _cfg())
+            self.assertFalse((raiz / "alertas" / "velho.html").exists())
+
+
+class PaginaPublicada(unittest.TestCase):
+    def test_decoracao_de_natal(self):
+        html = (RAIZ / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")
+        self.assertIn('property="og:title"', html)
+        self.assertIn('property="og:description"', html)
+        self.assertIn("R$ 3.210.362,70", html)
+        self.assertIn("23/03/2026", html)
+        self.assertIn("33267/2025", html)
+        self.assertIn("163153", html)
+        self.assertIn("ESTELAR ILUMINACAO LTDA", html)
+        self.assertIn("05.313.061/0001-22", html)
+        self.assertIn("12.527", html)
+        self.assertIn("20 dias", html)
+        self.assertIn("prorrogáveis por mais 10", html)
+        self.assertIn("https://www.paulinia.sp.gov.br/portal/sic", html)
+        self.assertIn("Em aberto", html)
+        self.assertIn("Pedir explicação", html)
+        self.assertIn("não pede nem guarda", html)
+        self.assertIn("alertas/ia_objeto-163153.html", html)
+        self.assertNotIn("por morador", html.lower())
+        self.assertNotIn("fraude", html.lower())
+        self.assertNotIn('type="email"', html)
+
+    def test_lista_nao_grava_regra_no_html(self):
+        tela = (RAIZ / "atencao.html").read_text(encoding="utf-8")
+        self.assertIn("A.regras", tela)
+        self.assertIn("status-alertas.json", tela)
+        self.assertNotIn("objeto_chamativo", tela)
+
+    def test_pagina_publicada_bate_com_o_gerador(self):
+        cfg = carregar_config(RAIZ / "municipios" / "paulinia.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            (raiz / "data").mkdir()
+            for nome in ("alertas.json", "pag.json"):
+                shutil.copy(RAIZ / "data" / nome, raiz / "data" / nome)
+            mun = raiz / "municipios" / "paulinia"
+            mun.mkdir(parents=True)
+            shutil.copy(RAIZ / "municipios" / "paulinia" / "status-alertas.json", mun / "status-alertas.json")
+            gerar(raiz, cfg)
+            gerado = (raiz / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")
+            publicado = (RAIZ / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")
+            self.assertEqual(publicado, gerado)
+
+
+def _municipio_minimo():
+    return {
+        "id": "vila",
+        "nome": "Vila Teste",
+        "exercicio": 2026,
+        "portal": {"nome": "Portal de Vila Teste", "url": "https://exemplo.invalid/portal"},
+        "textos": {
+            "titulo": "Onde foi o dinheiro de Vila Teste",
+            "marca": "Onde foi",
+            "marcaSufixo": "Vila Teste 2026",
+            "disclaimer": "Projeto independente, não oficial",
+            "rodape": "Dados de teste.",
+        },
+    }
+
+
+@unittest.skipUnless(sync_playwright, "playwright não instalado")
+class TelaGenerica(unittest.TestCase):
+    def test_regra_nova_e_status_nos_dois_viewports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            (raiz / "data").mkdir()
+            (raiz / "municipios" / "vila").mkdir(parents=True)
+            (raiz / "municipios" / "vila" / "status-alertas.json").write_text(json.dumps({
+                "versao": 1,
+                "itens": [{
+                    "id": "regra_inventada-9",
+                    "status": "descartado",
+                    "data": "2026-12-10",
+                    "nota": "A pergunta foi respondida.",
+                }],
+            }), encoding="utf-8")
+            (raiz / "data" / "municipio.json").write_text(json.dumps(_municipio_minimo()), encoding="utf-8")
+            (raiz / "data" / "alertas.json").write_text(json.dumps({
+                "faixas": {"alta": 70, "media": 45},
+                "regras": _regras(),
+                "camadas": [{"id": "cruzamento", "titulo": "Cruzamento"}],
+                "itens": [_alerta()],
+            }), encoding="utf-8")
+            (raiz / "data" / "pag.json").write_text(json.dumps({
+                "fields": ["id", "data", "desc", "proc", "fav", "docId"],
+                "dicts": {
+                    "desc": ["Decoração natalina"],
+                    "proc": ["99/2026"],
+                    "fav": ["EMPRESA NOVA LTDA"],
+                    "docId": ["11222333000181"],
+                },
+                "rows": [[9, 20260323, 0, 0, 0, 0]],
+            }), encoding="utf-8")
+            # o nome no alerta é o que a página mostra; o pagamento só completa processo
+            gerar(raiz, _cfg())
+            shutil.copy(RAIZ / "atencao.html", raiz / "atencao.html")
+            shutil.copytree(RAIZ / "assets", raiz / "assets")
+
+            class Handler(SimpleHTTPRequestHandler):
+                def __init__(self, *args, **kwargs):
+                    super().__init__(*args, directory=str(raiz), **kwargs)
+
+                def log_message(self, fmt, *args):
+                    return
+
+            httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+            porta = httpd.server_address[1]
+            thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+            thread.start()
+            play = sync_playwright().start()
+            browser = play.chromium.launch(headless=True)
+            try:
+                for largura in (390, 1440):
+                    page = browser.new_page(viewport={"width": largura, "height": 844})
+                    erros = []
+                    page.on("pageerror", lambda exc: erros.append(str(exc)))
+                    page.on("console", lambda msg: erros.append(msg.text) if msg.type == "error" else None)
+                    base = f"http://127.0.0.1:{porta}"
+                    page.goto(base + "/atencao.html", wait_until="networkidle")
+                    page.get_by_text("Regra inventada").first.wait_for(timeout=10000)
+                    page.get_by_text("Cruzamento").first.wait_for(timeout=5000)
+                    page.get_by_text("Descartado").first.wait_for(timeout=5000)
+                    page.locator("#status button", has_text="Em aberto").click()
+                    page.get_by_text("Nenhum pagamento neste filtro.").wait_for(timeout=5000)
+                    page.locator("#status button", has_text="Descartado").click()
+                    page.get_by_text("ESTELAR ILUMINACAO LTDA").first.wait_for(timeout=5000)
+                    page.goto(base + "/alertas/regra_inventada-9.html", wait_until="networkidle")
+                    page.get_by_text("Pedir explicação").first.wait_for(timeout=10000)
+                    self.assertIn("99/2026", page.locator("#pedido").input_value())
+                    page.locator("#copiar").click()
+                    page.locator("#aviso-copia").wait_for(timeout=5000)
+                    page.locator("#compartilhar").click()
+                    page.locator("#aviso-link").wait_for(timeout=5000)
+                    self.assertEqual(erros, [], erros)
+                    verdes = page.evaluate(
+                        """() => {
+                          const achou = [];
+                          const vars = getComputedStyle(document.documentElement);
+                          for (const nome of vars) {
+                            if (nome.startsWith('--')) achou.push(vars.getPropertyValue(nome).trim());
+                          }
+                          for (const folha of document.styleSheets) {
+                            let regras;
+                            try { regras = folha.cssRules; } catch (e) { continue; }
+                            for (const r of regras) achou.push(r.cssText || '');
+                          }
+                          document.querySelectorAll('[style]').forEach(el => achou.push(el.getAttribute('style')));
+                          return achou.join('\\n');
+                        }"""
+                    )
+                    import re
+                    cores = set(re.findall(r"#[0-9a-fA-F]{6}", verdes))
+                    cores.update(re.findall(r"rgba?\([^)]*\)", verdes))
+                    self.assertEqual([c for c in cores if _verde(c)], [])
+                    page.close()
+            finally:
+                browser.close()
+                play.stop()
+                httpd.shutdown()
+                httpd.server_close()
+
+
+class PipelineGeraStatus(unittest.TestCase):
+    def test_fixture_nao_quebra(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            csv = pasta / "pagamentos.csv"
+            csv.write_text(
+                "id,data,valor,descontos,liquido,documento,nome,descricao,funcao,subfuncao,orgao,natureza,elemento,fonte,modalidade,processo,empenho,exercicio,programa,acao,tipo,banco\n"
+                "1,2026-01-15,1000.00,0,1000.00,11222333000181,Mercearia,Merenda,Educação,Alimentação,Secretaria,339030,,01,Pregão,1/2026,10,2026,Ensino,Merenda,orcamentaria,\n",
+                encoding="utf-8",
+            )
+            cfg = {
+                "id": "vila",
+                "nome": "Vila Teste",
+                "uf": "SP",
+                "exercicio": 2026,
+                "populacao": 1000,
+                "documentos": {"prefeitura": "00000000000191", "folha": ["00000000000191"], "previdencia": []},
+                "portal": {"nome": "Portal", "url": "https://exemplo.invalid"},
+                "fonte": {"tipo": "csv", "arquivo": str(csv)},
+                "cnpj": {"habilitado": False},
+                "ia": {"habilitada": False},
+                "textos": {"marca": "Onde foi", "marca_sufixo": "Vila", "disclaimer": "Teste", "rodape": "Teste de {nome}."},
+            }
+            executar(cfg, pasta)
+            self.assertTrue((pasta / "data" / "status-alertas.json").is_file())
