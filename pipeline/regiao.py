@@ -11,6 +11,7 @@ from pipeline.adaptadores.registro import descobrir
 from pipeline.adaptadores.tce_sp import resumo_mensal
 from pipeline.alertas import _alerta, _excluir_nome, reais
 from pipeline.funcoes import dobrar
+from pipeline.unidade import faixa_unidade, ler_rotulos, medida, preco_efetivo
 
 PADRAO = {
     "acima_da_regiao": {
@@ -21,6 +22,12 @@ PADRAO = {
         "similaridade_minima": 0.25,
         "max_pagamentos_vizinhos": 80,
         "severidade_base": 58,
+    },
+    "preco_unitario_regiao": {
+        "multiplicador": 2.5,
+        "min_cidades": 3,
+        "confianca_minima": "media",
+        "severidade_base": 62,
     },
     "fornecedor_exclusivo": {
         "min_centavos": 50000000,
@@ -324,6 +331,104 @@ def comparar(cfg, raiz, pagamentos_locais, mapa_cnpj=None):
         )
         alertas.append(_alerta("acima_da_regiao", sev, principal, porque))
 
+    rc_un = regras["preco_unitario_regiao"]
+    bloco_un = comp.get("unidades") or {}
+    caminho_rotulos = bloco_un.get("rotulos") if isinstance(bloco_un, dict) else bloco_un
+    rotulos_un = ler_rotulos(caminho_rotulos)
+    resumo_unidades = []
+
+    def _itens_unidade(pagamentos, local):
+        achados = []
+        for p in pagamentos:
+            if p.get("bruto", 0) <= 0:
+                continue
+            if local and (p.get("bucket") != "fornecedor" or not no_recorte(p)):
+                continue
+            desc = p.get("descricao_busca") or p.get("descricao") or ""
+            for tipo in tipos:
+                padroes = tipo.get("padroes") or []
+                if not padroes or not _bate(desc, padroes):
+                    continue
+                info = medida(desc, rotulos_un)
+                preco = preco_efetivo(info, p["bruto"])
+                if not info or not preco:
+                    continue
+                achados.append({
+                    "local": local,
+                    "cidade": nome_ref if local else p.get("municipio"),
+                    "preco": preco,
+                    "confianca": info.get("confianca"),
+                    "unidade": info.get("unidade"),
+                    "rotuloUnidade": info.get("rotulo") or info.get("unidade"),
+                    "quantidade": info.get("quantidade"),
+                    "origem": info.get("origem"),
+                    "tipo": tipo.get("id"),
+                    "rotulo": tipo.get("rotulo") or tipo.get("id"),
+                    "pagamento": p,
+                })
+                break
+        return achados
+
+    itens_un = _itens_unidade(outros, False) + _itens_unidade(pagamentos_locais, True)
+    chaves = {(i["tipo"], i["unidade"]) for i in itens_un}
+    for tipo_id, unidade in sorted(chaves):
+        grupo = [i for i in itens_un if i["tipo"] == tipo_id and i["unidade"] == unidade]
+        faixa = faixa_unidade(grupo, rc_un)
+        rotulo = grupo[0]["rotulo"]
+        rotulo_un = grupo[0]["rotuloUnidade"]
+        resumo_unidades.append({
+            "tipo": tipo_id,
+            "rotulo": rotulo,
+            "unidade": unidade,
+            "rotuloUnidade": rotulo_un,
+            "cidades": faixa["cidades"],
+            "mediana": faixa["mediana"],
+            "min": faixa["min"],
+            "max": faixa["max"],
+            "local": faixa["local"],
+            "n": len(grupo),
+            "acima": faixa["acima"],
+        })
+        locais_grupo = [i for i in grupo if i["local"]]
+        for item in locais_grupo:
+            pid = str(item["pagamento"]["id"])
+            entrada = por_pagamento.get(pid)
+            if entrada is None:
+                entrada = {"tipo": tipo_id, "rotulo": rotulo}
+                por_pagamento[pid] = entrada
+            acima_item = bool(
+                faixa["acima"]
+                and faixa["max"] is not None
+                and item["preco"] > faixa["max"]
+                and faixa["mediana"]
+                and item["preco"] >= float(rc_un["multiplicador"]) * faixa["mediana"]
+            )
+            entrada.update({
+                "precoUnitario": item["preco"],
+                "unidade": unidade,
+                "unidadeRotulo": rotulo_un,
+                "unidadeCidades": faixa["cidades"],
+                "unidadeMediana": faixa["mediana"],
+                "unidadeMin": faixa["min"],
+                "unidadeMax": faixa["max"],
+                "unidadeAcima": acima_item,
+            })
+        if not faixa["acima"] or not locais_grupo:
+            continue
+        escolhido = max(locais_grupo, key=lambda i: i["preco"])
+        vezes = (escolhido["preco"] / faixa["mediana"]) if faixa["mediana"] else 1
+        sev = min(96, int(rc_un["severidade_base"]) + int(min(vezes, 12)) * 3)
+        porque = (
+            f"Merece explicação: o preço por {rotulo_un} de {rotulo} foi {reais(escolhido['preco'])}. "
+            f"Nas prefeituras vizinhas com o mesmo objeto e a mesma unidade, o preço fica entre "
+            f"{reais(faixa['min'])} e {reais(faixa['max'])}, mediana {reais(faixa['mediana'])}, "
+            f"em {faixa['cidades']} cidades. "
+            f"A comparação só entra quando a unidade e o objeto são os mesmos."
+        )
+        alertas.append(_alerta(
+            "preco_unitario_regiao", sev, escolhido["pagamento"], porque, valor=escolhido["preco"],
+        ))
+
     # fornecedores
     por_mun = defaultdict(lambda: defaultdict(int))
     nomes = {}
@@ -382,8 +487,10 @@ def comparar(cfg, raiz, pagamentos_locais, mapa_cnpj=None):
             continue
         bloco = por_area[pag["area_slug"]]
         bloco["n"] += 1
-        if info["acima"]:
+        if info.get("acima"):
             bloco["acima"] += 1
+        if info.get("unidadeAcima"):
+            bloco["acimaUnidade"] = bloco.get("acimaUnidade", 0) + 1
 
     ate = f"{ate_mes:02d}/{ate_ano}" if ate_mes else ""
     doc = {
@@ -397,6 +504,7 @@ def comparar(cfg, raiz, pagamentos_locais, mapa_cnpj=None):
         "tipos": resumo_tipos,
         "nCidades": len(comp.get("municipios") or []),
         "avisoComparacao": AVISO_COMPARACAO,
+        "precosUnitarios": resumo_unidades,
         "nota": (
             f"O TCE publica o que o município envia ao Audesp, em eventos de empenho, liquidação e pagamento. "
             f"O arquivo de {nome_ref} usado aqui vai até {ate} e foi o 'Despesa Detalhada' do portal. "
@@ -412,6 +520,7 @@ def comparar(cfg, raiz, pagamentos_locais, mapa_cnpj=None):
     }
     print(
         f"  comparáveis {n_comparaveis} · acima da região {sum(1 for a in alertas if a['regra']=='acima_da_regiao')} · "
+        f"preço unitário {sum(1 for a in alertas if a['regra']=='preco_unitario_regiao')} · "
         f"exclusivos {len(exclusivos)}",
         flush=True,
     )

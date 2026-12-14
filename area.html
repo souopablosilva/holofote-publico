@@ -46,7 +46,7 @@ const ra = RG && RG.habilitada && RG.porArea ? RG.porArea[slug] : null;
 if(ra && ra.n){
   document.getElementById('regiaoCard').hidden = false;
   document.getElementById('regiaoTit').textContent = 'Como '+RG.municipio+' se compara';
-  document.getElementById('regiaoTxt').textContent = ra.n+' pagamentos desta área têm um objeto parecido na '+RG.rotulo+' (TCE, até '+RG.ate+'). '+(ra.acima?ra.acima+' ficam acima da faixa das vizinhas.':'Nenhum ficou acima da faixa das vizinhas.')+' '+(RG.avisoComparacao||'');
+  document.getElementById('regiaoTxt').textContent = ra.n+' pagamentos desta área têm um objeto parecido na '+RG.rotulo+' (TCE, até '+RG.ate+'). '+(ra.acima?ra.acima+' ficam acima da faixa das vizinhas.':'Nenhum ficou acima da faixa das vizinhas.')+(ra.acimaUnidade?' '+ra.acimaUnidade+' têm preço por unidade acima da região.':'')+' '+(RG.avisoComparacao||'');
 }
 const rows0=P.filter(p=>p.areaSlug===slug&&p.bucket!=='extra');
 document.getElementById('cNome').textContent=A.nome; document.getElementById('nome').textContent=A.nome; document.getElementById('desc').textContent=DESC[slug]||'';
