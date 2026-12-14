@@ -1,5 +1,3 @@
-from .csv_fonte import ler_csv
-from .smarapd import buscar as buscar_smarapd
-from .smarapd import sondar
+from .registro import descobrir
 
-__all__ = ["buscar_smarapd", "ler_csv", "sondar"]
+__all__ = ["descobrir"]

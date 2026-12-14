@@ -64,7 +64,7 @@ Quem não usa SMARAPD exporta um CSV no esquema de `exemplos/pagamentos.csv` e a
 
 ### Adaptador novo
 
-Um adaptador entrega a lista normalizada de pagamentos (o dicionário descrito abaixo). Os dois que existem estão em `pipeline/adaptadores/`. O gancho é `pipeline/run.py`: um `if` para `fonte.tipo`. Não há classe base. Funções e subfunções de governo ficam em `pipeline/funcoes.py` (tabela nacional, não da cidade).
+O passo a passo para um agente de código está em `AGENTS.md`. Copie `pipeline/adaptadores/_modelo.py`, defina `TIPO` e `pagamentos(cfg, raiz)`. A pasta é lida sozinha: não se edita `run.py`. Confira com `python3 -m pipeline contrato municipios/<cidade>.json` antes de gerar o site. As fontes deste repositório são SMARAPD e CSV. O TCE-SP, que publica os municípios paulistas num só lugar, seria um bom adaptador futuro para outras cidades.
 
 ## Contrato do pagamento normalizado
 

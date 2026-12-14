@@ -106,7 +106,7 @@ document.getElementById('subQuem').textContent = 'As 10 empresas e consórcios q
 const b = await load('base');
 const orc = b.orc.bruto;
 const areas = b.areas.filter(a=>a.bruto>0);
-const fmt = (v) => v>=10 ? String(Math.round(v)) : v.toFixed(2).replace('.',',');
+const fmt = (v) => String(Math.round(v));
 function inteiros100(vals){ const t=vals.reduce((s,x)=>s+x,0); const q=vals.map(v=>Math.floor(v/t*100)); const r=vals.map((v,i)=>v/t*100-q[i]); let k=100-q.reduce((s,x)=>s+x,0); [...r.keys()].sort((i,j)=>r[j]-r[i]).slice(0,k).forEach(i=>q[i]++); return q; }
 document.getElementById('tot').textContent = brlShort(orc);
 const g = b.grafico;

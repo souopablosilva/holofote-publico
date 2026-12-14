@@ -3,16 +3,15 @@ import json
 import sys
 from pathlib import Path
 
-from .adaptadores.csv_fonte import ler_csv
-from .adaptadores.smarapd import buscar as buscar_smarapd
+from .adaptadores.registro import descobrir
 from .adaptadores.smarapd import sondar
 from .agregar import montar
+from .contrato import rodar as rodar_contrato
 from .alertas import documentos_para_consulta, publicar, regras_cnpj, sem_cnpj
 from .cnpj_publico import enriquecer
 from .ia import aplicar as aplicar_ia
 from .ia import candidatos as candidatos_ia
 from .ia import config_ia, gravar_candidatos, ler_rotulos, rotulos_da_api
-from .normalizar import de_csv, de_smarapd
 
 RAIZ = Path(__file__).resolve().parents[1]
 
@@ -75,21 +74,14 @@ def validar(pagamentos, cfg, totais):
 def executar(cfg):
     fonte = cfg.get("fonte") or {}
     tipo = fonte.get("tipo")
+    adaptadores = descobrir()
+    fn = adaptadores.get(tipo)
+    if fn is None:
+        nomes = ", ".join(sorted(adaptadores)) or "(nenhum)"
+        raise SystemExit(f"Adaptador \"{tipo}\" não está na pasta. Encontrei: {nomes}")
     print(f"Município {cfg['nome']} · fonte {tipo}", flush=True)
-    if tipo == "smarapd":
-        if not fonte.get("url"):
-            raise SystemExit("fonte.url é obrigatória para o adaptador smarapd.")
-        print("Buscando no portal…", flush=True)
-        bruto = buscar_smarapd(cfg, RAIZ)
-        print("Normalizando…", flush=True)
-        pagamentos = de_smarapd(bruto, cfg)
-    elif tipo == "csv":
-        if not fonte.get("arquivo"):
-            raise SystemExit("fonte.arquivo é obrigatória para o adaptador csv.")
-        print("Lendo CSV…", flush=True)
-        pagamentos = de_csv(ler_csv(fonte["arquivo"]), cfg)
-    else:
-        raise SystemExit("fonte.tipo deve ser \"smarapd\" ou \"csv\".")
+    print("Buscando e normalizando…", flush=True)
+    pagamentos = fn(cfg, RAIZ)
     if cfg.get("ano_eleitoral"):
         pass
     datas = [p["data"] for p in pagamentos if p["data"]]
@@ -132,8 +124,20 @@ def main(argv=None):
         raise SystemExit(
             "Uso:\n"
             "  python3 -m pipeline municipios/paulinia.json\n"
+            "  python3 -m pipeline contrato municipios/paulinia.json\n"
+            "  python3 -m pipeline contrato municipios/paulinia.json --modulo testes/adaptador_quebrado.py\n"
             "  python3 -m pipeline probe https://transparencia-cidade.smarapd.com.br [ano]\n"
         )
+    if argv[0] == "contrato":
+        modulo = None
+        args = argv[1:]
+        if "--modulo" in args:
+            i = args.index("--modulo")
+            modulo = args[i + 1]
+            del args[i:i + 2]
+        if len(args) != 1:
+            raise SystemExit("Uso: python3 -m pipeline contrato CONFIG [--modulo ARQUIVO.py]")
+        raise SystemExit(rodar_contrato(carregar_config(args[0]), RAIZ, modulo))
     if argv[0] == "probe":
         if len(argv) < 2:
             raise SystemExit("Uso: python3 -m pipeline probe URL [ano]")

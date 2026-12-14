@@ -12,6 +12,9 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+# Nome em fonte.tipo. O registro acha este módulo sozinho.
+TIPO = "smarapd"
+
 # Títulos variam de prefeitura para prefeitura. São sinônimos do mesmo módulo, não um município.
 ALVOS = (
     ("pagamentos", ("despesas de pagamento", "despesa por fornecedor")),
@@ -192,3 +195,11 @@ def buscar(cfg, raiz):
         "empenho": {y: cache / f"empenho-{y}.json" for y in anos_mov},
         "textos": fonte.get("textos"),
     }
+
+
+def pagamentos(cfg, raiz):
+    """Lista normalizada. É o que o registro chama."""
+    from pipeline.normalizar import de_smarapd
+    if not (cfg.get("fonte") or {}).get("url"):
+        raise SystemExit("fonte.url é obrigatória para o adaptador smarapd.")
+    return de_smarapd(buscar(cfg, raiz), cfg)
