@@ -1,0 +1,97 @@
+{
+  "id": "paulinia",
+  "nome": "Paulínia",
+  "uf": "SP",
+  "ibge": "3536505",
+  "exercicio": 2026,
+  "populacao": 117554,
+  "ano_eleitoral": true,
+  "lista_areas": 8,
+  "documentos": {
+    "prefeitura": "45751435000106",
+    "folha": ["45751435000106"],
+    "previdencia": ["04882772000155"]
+  },
+  "portal": {
+    "nome": "Portal da Transparência de Paulínia",
+    "url": "https://transparencia-paulinia.smarapd.com.br"
+  },
+  "fonte": {
+    "tipo": "smarapd",
+    "url": "https://transparencia-paulinia.smarapd.com.br",
+    "anos_anteriores": 2,
+    "textos": "municipios/paulinia/textos.json",
+    "pncp": "municipios/paulinia/pncp.json"
+  },
+  "grafico_areas": {
+    "max_nomeadas": 7,
+    "incluir": ["seguranca-publica"]
+  },
+  "descricoes_area": {
+    "seguranca-publica": "Guarda civil e defesa civil."
+  },
+  "textos": {
+    "titulo": "Onde foi o dinheiro de Paulínia — gastos da prefeitura em 2026",
+    "marca": "Onde foi",
+    "marca_sufixo": "Paulínia 2026",
+    "disclaimer": "Projeto independente, não oficial",
+    "rodape": "Dados: {portal} (sincronizado em {sinc}), PNCP e SICONFI. Pagamentos de {periodo}. Projeto cidadão independente, sem vínculo com a Prefeitura de {nome}."
+  },
+  "buscas": [
+    ["Merenda e alimentação", "merenda|alimentacao escolar|generos alimenticios|hortifruti"],
+    ["Remédios", "medicament|farmac"],
+    ["Asfalto e ruas", "asfalt|pavimenta|recape|tapa-buraco|tapa buraco"],
+    ["Lixo e limpeza", "coleta|residuos|lixo|varricao|limpeza urbana"],
+    ["Festas e eventos", "show|palco|festa|sonoriza|produtora de eventos|apresentacao artistica"],
+    ["Combustível", "combust|gasolina|diesel|etanol|abastecimento"],
+    ["Transporte escolar", "transporte escolar"],
+    ["Luz e água", "energia eletrica|cpfl|sabesp|agua e esgoto"]
+  ],
+  "receita": {
+    "arrecadadoJanAgo": 200555209083,
+    "previsto": 314110000000,
+    "fonte": "SICONFI, RREO 4º bimestre 2026 (jan–ago)"
+  },
+  "cnpj": {"habilitado": true, "min_centavos": 5000000, "max_consultas": 180},
+  "ia": {
+    "habilitada": true,
+    "modo": "arquivo",
+    "candidatos": "municipios/paulinia/ia/candidatos.json",
+    "rotulos": "municipios/paulinia/ia/rotulos.json",
+    "lote": 40,
+    "min_centavos": 500000,
+    "nota_minima": 60,
+    "peso": 0.35
+  },
+  "regras": {
+    "publicar_acima_de": 40,
+    "max_por_regra": 30,
+    "fracionamento": {
+      "limites_centavos": [6549211, 13098420],
+      "margem": 0.2,
+      "min_pagamentos": 3,
+      "janela_dias": 120,
+      "severidade_base": 64
+    },
+    "dispensa_concentrada": {"valor_minimo_centavos": 500000000, "participacao_minima": 0.75, "min_pagamentos": 3},
+    "concentracao": {"participacao_minima": 0.05, "sem_disputa_minima": 0.7, "valor_minimo_centavos": 300000000},
+    "sem_processo": {"min_centavos": 4000000},
+    "fim_de_semana": {"min_centavos": 1000000},
+    "pico_dezembro": {"min_centavos": 15000000, "fator_diaria": 4, "ano_eleitoral_extra": 8},
+    "valor_repetido": {"min_centavos": 1500000, "min_pagamentos": 4, "janela_dias": 45},
+    "fornecedor_repentino": {"dias": 45, "min_centavos": 8000000},
+    "empresa_recente": {"meses": 18, "min_centavos": 10000000},
+    "mei_valor_alto": {"min_centavos": 8100000},
+    "cnae_incompativel": {"min_centavos": 5000000},
+    "socios_em_comum": {"min_centavos_cada": 8000000, "max_empresas_por_socio": 4},
+    "mesmo_endereco": {"min_centavos_cada": 8000000, "min_empresas": 2, "max_empresas": 4}
+  },
+  "esperado": {
+    "pagamentos": 28093,
+    "orcamentario_centavos": 256436261380,
+    "extraorcamentario_centavos": 32424433108,
+    "inicio": 20260102,
+    "fim": 20261210,
+    "seguranca_centavos": 12721928778
+  }
+}

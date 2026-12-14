@@ -74,7 +74,10 @@ async function run(tag,w,h){
   await step('pagamento',async()=>{await go('pagamento.html?id=170700'); await shot('06-pagamento'); await shot('06-pagamento-full',true);
     await go('pagamento.html?id=162948'); await shot('06-pagamento-semPNCP'); });
   await step('atencao',async()=>{await go('atencao.html'); await shot('07-atencao');
-    for(const k of ['semdoc','conc','semdisp']){ await p.click('[data-k='+k+']'); await p.waitForTimeout(700);} await p.click('[data-k=semdoc]'); await p.waitForTimeout(700); await p.$eval('#det',e=>e.scrollIntoView()); await shot('07-atencao-motivos'); });
+    await p.waitForSelector('#alertas .alerta');
+    const chip=p.locator('#regras .chip').nth(1);
+    if(await chip.count()){ await chip.click(); await p.waitForTimeout(400); }
+    await shot('07-atencao-filtro'); });
   await step('busca',async()=>{await go('busca.html'); await shot('08-busca');
     await p.click('#prontas [data-i="4"]'); await p.waitForTimeout(400); log('   festas:',(await p.textContent('#res .big'))); 
     await p.fill('#q','merenda'); await p.waitForTimeout(600); log('   merenda:',await p.textContent('#res .big'));

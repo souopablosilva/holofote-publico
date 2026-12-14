@@ -1,25 +1,12 @@
-# Onde foi — Paulínia 2026
+# Onde foi o dinheiro
 
-Portal estático para ver para onde foi o dinheiro da Prefeitura de Paulínia em 2026. É um projeto cidadão e independente, sem vínculo com a Prefeitura. O site não tem backend: HTML, CSS e JavaScript, com os números em JSON.
+Portal estático para ver para onde vai o gasto de uma prefeitura. O projeto é cidadão e independente: não é o site oficial. Paulínia-SP em 2026 é o município de exemplo. Trocar de cidade é trocar um arquivo de configuração e rodar o pipeline de novo.
 
-A home (`index.html`) é o resumo do ano. As outras telas estão na raiz, com os mesmos nomes de arquivo.
+O site não tem backend. O Docker sobe um nginx com HTML, CSS, JavaScript e os JSON de `data/`.
 
-## Requisitos
+## Rodar o site
 
-Para rodar o site:
-
-- Docker Engine
-- plugin Docker Compose v2 (o comando é `docker compose`, com espaço)
-- a porta 8080 livre
-
-Para regenerar os JSON com `tools/prep.py`:
-
-- Python 3
-- só a biblioteca padrão (`json`, `re`, `collections`, `os`, `sys`); não há `pip install`
-
-## Rodar
-
-Na raiz do repositório:
+Na raiz do repositório, com Docker e o plugin Compose v2:
 
 ```bash
 docker compose up -d --build
@@ -27,105 +14,186 @@ docker compose up -d --build
 
 Abra http://localhost:8080
 
-O Compose sobe o serviço `portal`, constrói a imagem `onde-foi-paulinia` e publica a porta 80 do nginx em `8080`.
+Para parar: `docker compose down`. Depois de mudar HTML, CSS, JS ou JSON, suba de novo com o mesmo `up -d --build`.
 
-### Sem o Compose
+A paleta é neutra (fundo `#F6F4F0`, grafite `#1D2025`, slate `#34445A`, terracota `#A13A2E` para alerta, ocre `#B7791F` para foco). Não há verde. A narrativa usa “de cada R$ 100”, não “por morador”.
 
-```bash
-docker build -t onde-foi-paulinia .
-docker run -d --name onde-foi-paulinia -p 8080:80 onde-foi-paulinia
-```
+## Um comando para os dados
 
-## Parar
-
-Com Compose:
+O pipeline usa só a biblioteca padrão do Python 3.
 
 ```bash
-docker compose down
+python3 -m pipeline municipios/paulinia.json
 ```
 
-Se subiu com `docker run`:
+Ele faz, nesta ordem: busca na fonte, normaliza para o contrato abaixo, confere os totais declarados em `esperado`, calcula agregados e alertas, e grava `data/*.json`. Respostas já baixadas ficam em `cache/` (não vai para o git). Apagar `cache/` obriga a buscar de novo.
+
+Os totais de Paulínia que a config exige, e que o comando reproduz:
+
+- gasto orçamentário R$ 2.564.362.613,80
+- extraorçamentário R$ 324.244.331,08
+- 28.093 pagamentos, de 02/01 a 10/12/2026
+
+## Trocar de município
+
+1. Copie `municipios/paulinia.json` para `municipios/sua-cidade.json`.
+2. Troque nome, UF, código IBGE, CNPJ da prefeitura, população, exercício, URL do portal e os textos. Nada disso fica no HTML.
+3. Em `grafico_areas`, `max_nomeadas` é quantas fatias o gráfico da home nomeia. `incluir` é a lista de slugs que precisam aparecer mesmo fora das maiores (em Paulínia, `seguranca-publica`). O resto vira “Outras N áreas”.
+4. Se a fonte for SMARAPD, `"fonte": { "tipo": "smarapd", "url": "https://transparencia-cidade.smarapd.com.br" }`. O pipeline acha as visões pelo título do menu (pagamentos, movimentação da despesa, empenho analítico). Se o menu usar outro nome, force em `fonte.visoes` sem mexer no código:
+
+```json
+"visoes": {
+  "pagamentos": {"chave": "despesas_de_pagamentos", "visao": "despesaporfornecedor"},
+  "movimentacao": {"chave": "despesas", "visao": "movimentacaodadespesa"},
+  "empenho": {"chave": "empenho_analitico", "visao": "EmpenhoAnalitico"}
+}
+```
+
+5. Aponte `documentos.folha` para o CNPJ em que a folha é paga (muitas prefeituras usam o próprio CNPJ) e `documentos.previdencia` para o instituto de previdência. `folha_naturezas` é a alternativa quando a folha sai no CPF de cada servidor.
+6. Rode `python3 -m pipeline municipios/sua-cidade.json` e suba o Docker de novo.
+
+Para ver se outra prefeitura responde, sem baixar o ano:
 
 ```bash
-docker stop onde-foi-paulinia
-docker rm onde-foi-paulinia
+python3 -m pipeline probe https://transparencia-bauru.smarapd.com.br 2026
 ```
 
-Depois de mudar HTML, CSS, JS ou JSON, suba de novo com `docker compose up -d --build` (ou repita o `docker build` e o `docker run`).
+Bauru-SP responde no mesmo protocolo. O menu de lá chama o pagamento de “Despesa Por Fornecedor” e o empenho de “Empenho Analítico”; a movimentação da despesa não aparece com o título usual, então um build completo de Bauru precisa do bloco `fonte.visoes` acima. Isso é config, não código.
 
-## Atualizar os dados
+Quem não usa SMARAPD exporta um CSV no esquema de `exemplos/pagamentos.csv` e aponta `"fonte": { "tipo": "csv", "arquivo": "caminho.csv" }`. Colunas: `id,data,valor,descontos,liquido,documento,nome,descricao,funcao,subfuncao,orgao,natureza,elemento,fonte,modalidade,processo,empenho,exercicio,programa,acao,tipo,banco`. Valores em reais. `tipo` é `orcamentaria` ou `extraorcamentaria`.
 
-Os arquivos que o site lê já estão em `data/`. O `tools/prep.py` regenera esses quatro JSON a partir de uma pasta de extratos brutos, que **não** vem neste repositório.
+### Adaptador novo
 
-A pasta precisa ter estes arquivos, com o formato que o script já espera:
+Um adaptador entrega a lista normalizada de pagamentos (o dicionário descrito abaixo). Os dois que existem estão em `pipeline/adaptadores/`. O gancho é `pipeline/run.py`: um `if` para `fonte.tipo`. Não há classe base. Funções e subfunções de governo ficam em `pipeline/funcoes.py` (tabela nacional, não da cidade).
 
-| Arquivo | Conteúdo |
+## Contrato do pagamento normalizado
+
+Cada pagamento, em centavos, antes de virar o JSON colunar do site:
+
+| Campo | Significado |
 | --- | --- |
-| `meta.json` | cidade, período, totais, meses, concentração, qualidade |
-| `areas.json` | lista `areas` |
-| `payments.json` | `dicts`, `fields` e `rows` dos pagamentos |
-| `processos.json` | processos do PNCP e o vínculo com cada pagamento |
-| `companies.json` | quem recebeu |
+| `id`, `data` | Identificador no portal e data `AAAAMMDD` |
+| `bruto`, `descontos`, `liquido` | Valores em centavos |
+| `doc`, `nome` | Favorecido |
+| `descricao`, `descricao_busca` | Texto curto e texto usado nas regras |
+| `area`, `area_slug`, `sub`, `orgao` | Função de governo, subfunção, unidade |
+| `natureza`, `elemento`, `fonte`, `programa`, `acao` | Classificação orçamentária |
+| `modalidade`, `familia`, `processo`, `empenho`, `exercicio` | Licitação e empenho |
+| `bucket` | `fornecedor`, `folha`, `iprev` ou `extra` |
+| `tipo` | `orcamentaria` ou `extraorcamentaria` |
 
-```bash
-python3 tools/prep.py /caminho/da/pasta/com-os-json-brutos
-docker compose up -d --build
+O site lê `data/municipio.json` (identidade e textos), `data/base.json` (agregados e fatias do gráfico), `data/pag.json`, `data/emp.json`, `data/proc.json` (PNCP, se a config apontar um arquivo) e `data/alertas.json`.
+
+`esperado` na config é opcional. Se existir, o pipeline para quando os totais não batem.
+
+## Alertas
+
+A tela `atencao.html` lista pagamentos que merecem explicação. A linguagem é de pergunta, nunca de fraude. Cada alerta diz a camada que disparou:
+
+- **Regra** — palavra-chave, dispensa, processo, CNPJ, sócio, endereço.
+- **Estatística** — o pagamento comparado com outros parecidos. A regra `acima_da_mediana` olha a mediana dos pagamentos do mesmo fornecedor com a mesma descrição e só marca quando um valor é várias vezes essa mediana e não se repete como parcela de contrato. Também entram pico de dezembro, valor idêntico repetido em janela curta, fornecedor que surge no fim do período e concentração sem disputa.
+- **IA** — leitura opcional da descrição. Desligada por padrão. Em Paulínia está ligada no modo arquivo, com rótulos ainda vazios, então nenhum alerta de IA entra na lista até o arquivo de rótulos ser preenchido.
+
+Limiares ficam em `regras` dentro do JSON do município. O que não estiver lá usa o padrão de `pipeline/alertas.py` (`PADRAO`). Os principais:
+
+| Regra | Camada | Limiar que a config de Paulínia usa |
+| --- | --- | --- |
+| `objeto_chamativo` | regra | grupos de Natal, show, festa, estrutura de evento e hospedagem, cada um com valor mínimo |
+| `acima_da_mediana` | estatística | 6 pares, 8 vezes a mediana, mediana do grupo até R$ 30 mil, valor mínimo R$ 20 mil |
+| `fracionamento` | regra | logo abaixo de R$ 65.492,11 e R$ 130.984,20 (art. 75, I e II, Decreto 12.807/2025), 3 pagamentos, janela de 120 dias |
+| `dispensa_concentrada` | regra | a partir de R$ 5 milhões, 75% sem disputa |
+| `concentracao` | estatística | 5% do pago a empresas e 70% sem disputa |
+| `sem_processo` | regra | a partir de R$ 40 mil, contratação direta sem número de processo |
+| `fim_de_semana` | regra | a partir de R$ 10 mil em sábado, domingo ou feriado nacional |
+| `pico_dezembro` | estatística | dezembro com média diária 4 vezes a dos outros meses, a partir de R$ 150 mil |
+| `valor_repetido` | estatística | o mesmo valor, 4 vezes, em 45 dias, por dispensa |
+| `fornecedor_repentino` | estatística | primeira aparição nos últimos 45 dias e pelo menos R$ 80 mil |
+| `empresa_recente` | regra | CNPJ aberto há até 18 meses e pelo menos R$ 100 mil |
+| `mei_valor_alto` | regra | MEI acima de R$ 81 mil |
+| `cnae_incompativel` | regra | CNAE principal distante do objeto, a partir de R$ 50 mil |
+| `socios_em_comum` | regra | mesmo sócio, cada empresa a partir de R$ 80 mil |
+| `mesmo_endereco` | regra | mesmo endereço, de 2 a 4 empresas, cada uma a partir de R$ 80 mil |
+| `ia_objeto` | IA | nota mínima 60, peso 0,35 na severidade das outras camadas |
+
+Órgãos públicos óbvios (luz, água, telefone, tribunal, fundo) saem das regras em que seriam ruído. A lista está em `excluir_nome`, dentro do padrão da regra de dispensa.
+
+CNPJ público (BrasilAPI e, se ela falhar, Minha Receita) só entra nas regras de empresa, MEI, CNAE, sócio e endereço. O cache fica em `cache/cnpj/`. Dá para desligar com `"cnpj": { "habilitado": false }`.
+
+## Camada de IA
+
+Na config, `ia.habilitada` liga a camada. O padrão do código, se a chave não existir, é desligada.
+
+### Modo `arquivo`
+
+O pipeline grava candidatos deduplicados (descrições iguais ou quase iguais: sem acento, sem dígito, mesmas palavras) e lê rótulos se o arquivo existir. Paulínia gera:
+
+- candidatos: `municipios/paulinia/ia/candidatos.json`
+- rótulos (vazio, para preencher fora): `municipios/paulinia/ia/rotulos.json`
+
+Esquema dos candidatos (saída do pipeline, entrada de quem classifica):
+
+```json
+{
+  "versao": 1,
+  "prompt_versao": "classificacao-objeto-v1",
+  "municipio": "paulinia",
+  "exercicio": 2026,
+  "lote_tamanho": 40,
+  "n_itens": 0,
+  "lotes": [
+    {
+      "lote": 1,
+      "itens": [
+        {
+          "chave": "16 hex",
+          "descricao": "texto completo do grupo",
+          "valor_centavos": 0,
+          "valor_maximo_centavos": 0,
+          "n": 1,
+          "ids": [123],
+          "fornecedores": [{"documento": "", "nome": "", "cnae": null, "cnae_descricao": null}],
+          "areas": [{"slug": "", "nome": ""}]
+        }
+      ]
+    }
+  ]
+}
 ```
 
-O script grava, na pasta `data/` deste repositório:
+Esquema dos rótulos (entrada do pipeline na próxima rodada):
 
-- `base.json` — resumo, áreas, meses, concentração, receita e totais do PNCP
-- `pag.json` — todos os pagamentos (campos, dicionários e linhas)
-- `emp.json` — empresas e demais favorecidos
-- `proc.json` — processos e a ligação com cada pagamento
-
-Os valores em dinheiro estão em centavos.
-
-## Estrutura
-
-```
-index.html                 home, o resumo do ano
-home-b-mapa.html           Explorar
-home-a-historia.html       a história em 6 passos
-home-c-sua-parte.html      calculadora
-area.html                  uma área (?a=educacao, saude, …)
-empresa.html               quem recebeu (?id=cnpj)
-pagamento.html             um pagamento (?id=…)
-atencao.html               pontos de atenção
-busca.html                 busca
-prototipos.html            página antiga de protótipos; o menu não aponta para ela
-assets/app.css             estilo
-assets/lib.js              formatação, carregamento dos JSON e o chrome das páginas
-data/                      JSON publicados
-vendor/echarts.min.js      gráficos
-tools/prep.py              gera data/*.json
-tools/test.mjs             percorre as telas no Chrome (Playwright)
-tools/check-verde.py       conta pixels verdes nos prints de test.mjs
-Dockerfile                 nginx:alpine com os arquivos estáticos
-docker-compose.yml         porta 8080
-nginx.conf                 gzip e cache
+```json
+{
+  "versao": 1,
+  "prompt_versao": "classificacao-objeto-v1",
+  "rotulos": [
+    {
+      "chave": "a mesma chave do candidato",
+      "essencial": false,
+      "valor_compativel": false,
+      "nota": 80,
+      "justificativa": "Uma ou duas frases em português simples."
+    }
+  ]
+}
 ```
 
-O nginx comprime JSON, JavaScript e CSS quando o navegador manda `Accept-Encoding: gzip`. O cache é de 5 minutos para HTML, 1 hora para `data/`, 1 dia para `assets/` e 7 dias para `vendor/`.
+`essencial` diz se o objeto cabe no serviço de uma prefeitura. `valor_compativel` diz se o valor cabe na descrição. `nota` vai de 0 a 100. A partir de `ia.nota_minima` (60) nasce um alerta da camada IA, e a mesma nota entra na severidade dos alertas de regra e de estatística do mesmo pagamento, com peso `ia.peso` (0,35).
 
-`tools/test.mjs` é opcional. Com o site no ar:
+O prompt versionado está em `pipeline/prompts/classificacao-objeto-v1.txt`. Não altere o texto sem mudar `prompt_versao` nos dois arquivos e no código (`PROMPT_VERSAO` em `pipeline/ia.py`).
 
-```bash
-cd tools
-npm install
-node test.mjs
-```
+### Modo `api`
 
-Ele usa `playwright-core` e o Chrome em `/usr/bin/google-chrome`. A base padrão é `http://127.0.0.1:8080/`; outra URL entra em `BASE_URL`. Os prints caem em `shots/`, que o git ignora. `tools/check-verde.py` lê esses prints e precisa de `numpy` e `Pillow`.
+`"modo": "api"` chama um endpoint compatível com a API da OpenAI (`POST /chat/completions`). Variáveis de ambiente, nunca no repositório:
 
-`tools/dbg.mjs`, `tools/dbg2.mjs` e `tools/overlap.mjs` são checagens soltas da mesma origem. `tools/shoot-current.mjs` fotografa outro servidor, o portal anterior na porta 8787.
+| Variável | Uso |
+| --- | --- |
+| `ONDEFOI_IA_API_KEY` ou `OPENAI_API_KEY` | chave |
+| `ONDEFOI_IA_BASE_URL` | padrão `https://api.openai.com/v1` |
+| `ONDEFOI_IA_MODELO` | padrão `gpt-4o-mini` |
 
-## Fontes dos dados
+O cache é `cache/ia/<hash>.json`, hash da descrição normalizada mais a versão do prompt. Sem chave, o pipeline avisa e segue sem rótulos novos.
 
-Os números publicados saem de três bases públicas, com sincronização em 13/12/2026:
+## O que o site publica
 
-- **Pagamentos, áreas e favorecidos:** [Portal da Transparência de Paulínia](https://transparencia-paulinia.smarapd.com.br). O período coberto é de 2/1/2026 a 10/12/2026.
-- **Processos e contratações ligados a esses pagamentos:** [PNCP](https://pncp.gov.br).
-- **Receita usada na comparação** (arrecadado e previsto, janeiro a agosto): SICONFI, RREO do 4º bimestre de 2026.
-
-O rodapé de cada tela repete isso. O link para o portal da Prefeitura é só a fonte dos dados.
+`index.html` é a home. O gráfico nomeia as maiores áreas e as que `grafico_areas.incluir` pede. Segurança Pública entra por essa lista, não por um corte fixo no JavaScript. `atencao.html` é a lista de pagamentos estranhos, com filtro por severidade, camada e regra.

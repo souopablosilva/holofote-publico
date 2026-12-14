@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quem recebeu — Paulínia 2026</title><link rel="stylesheet" href="assets/app.css">
+<title>Quem recebeu</title><link rel="stylesheet" href="assets/app.css">
 <style>
 .hero{padding:20px 0 8px}
 .hero .big{font-size:clamp(40px,10vw,68px);margin:12px 0 4px}
@@ -31,15 +31,17 @@
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { chrome, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, FAM, MESES, MESES_LONGO, esc, titulo, frase, dataCurta, dataBR } from './assets/lib.js';
-chrome('explorar');
-const id=qs('id')||'54531556000133';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, FAM, MESES, MESES_LONGO, esc, titulo, frase, dataCurta, dataBR } from './assets/lib.js';
+const mun = await boot('explorar');
+let id=qs('id')||'';
 const [b,E,P,PR]=await Promise.all([load('base'),load('emp'),pagamentos(),load('proc')]);
+if(!id){ const fora0=new Set(mun.excluirRanking||[]); id=(E.find(x=>!fora0.has(x.id)&&x.blocos.fornecedor>0)||E[0]).id; }
 const c=E.find(x=>x.id===id); const R=P.filter(p=>p.docId===id).sort((a,b)=>b.bruto-a.bruto);
-const nome=titulo(c.nome); document.title=nome+' — Paulínia 2026';
+const nome=titulo(c.nome); document.title=nome+' — '+mun.nome+' '+mun.exercicio;
 document.getElementById('cNome').textContent=nome; document.getElementById('nome').textContent=nome;
 document.getElementById('doc').textContent=(c.pessoa==='pj'?'CNPJ ':'CPF ')+c.doc;
-const forn=E.filter(x=>!['45751435000106','04882772000155'].includes(x.id)&&x.blocos.fornecedor>0).sort((a,b)=>b.blocos.fornecedor-a.blocos.fornecedor);
+const fora=new Set(mun.excluirRanking||[]);
+const forn=E.filter(x=>!fora.has(x.id)&&x.blocos.fornecedor>0).sort((a,b)=>b.blocos.fornecedor-a.blocos.fornecedor);
 const rank=forn.findIndex(x=>x.id===id)+1;
 document.getElementById('ey').textContent= rank? 'Nº '+rank+' entre '+int(b.concentracao.nFornecedores)+' fornecedores':'Favorecido';
 document.getElementById('valor').textContent=brlExtenso(c.bruto);

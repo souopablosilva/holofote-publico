@@ -1,0 +1,194 @@
+"""Adaptador do portal PAI / SMARAPD.
+
+Muitas prefeituras paulistas publicam no mesmo software. A URL muda; o contrato
+do POST modulovisao/filter não. As visões (pagamentos, movimentação, empenho)
+são descobertas no MenuPortal pelo título, e a config pode forçar a chave.
+"""
+import json
+import re
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+# Títulos variam de prefeitura para prefeitura. São sinônimos do mesmo módulo, não um município.
+ALVOS = (
+    ("pagamentos", ("despesas de pagamento", "despesa por fornecedor")),
+    ("movimentacao", ("movimentacao da despesa", "movimento da despesa")),
+    ("empenho", ("empenho analitico",)),
+)
+
+
+def _dobrar(s):
+    import unicodedata
+    s = unicodedata.normalize("NFKD", s or "")
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def _abrir(url, origem, dados=None, timeout=300):
+    headers = {
+        "Origin": origem,
+        "Referer": origem.rstrip("/") + "/",
+        "User-Agent": "OndeFoi/1.0 (portal cidadao; +https://github.com)",
+        "Accept": "application/json",
+    }
+    body = None
+    if dados is not None:
+        body = json.dumps(dados).encode()
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=body, headers=headers)
+    ultimo = None
+    for tentativa in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.load(resp)
+        except Exception as exc:
+            ultimo = exc
+            time.sleep(2 ** tentativa)
+    raise RuntimeError(f"Falha ao consultar {url}: {ultimo}")
+
+
+def _origem(url):
+    # https://host/... → https://host
+    m = re.match(r"https?://[^/]+", url.strip())
+    if not m:
+        raise SystemExit(f"URL do portal inválida: {url}")
+    return m.group(0)
+
+
+def _andar(no, saida):
+    if isinstance(no, dict):
+        uri = no.get("URI") or ""
+        m = re.search(r"/dinamico/([^/]+)/([^/?#]+)", uri)
+        if m:
+            saida.append({
+                "titulo": (no.get("Titulo") or "").strip(),
+                "chave": m.group(1),
+                "visao": m.group(2),
+                "uri": uri,
+            })
+        for v in no.values():
+            if isinstance(v, (dict, list)):
+                _andar(v, saida)
+    elif isinstance(no, list):
+        for item in no:
+            _andar(item, saida)
+
+
+def descobrir(url):
+    origem = _origem(url)
+    menu = _abrir(origem + "/paiportalserver/MenuPortal", origem, timeout=60)
+    itens = []
+    _andar(menu, itens)
+    achados = {}
+    for chave, pistas in ALVOS:
+        for item in itens:
+            titulo = _dobrar(item["titulo"])
+            if any(p in titulo for p in pistas):
+                achados[chave] = item
+                break
+    return origem, achados, itens
+
+
+def sondar(url, exercicio):
+    """Uma página de cada visão, para testar outro município sem baixar o ano."""
+    origem, achados, itens = descobrir(url)
+    print(f"Portal {origem}")
+    print(f"Itens de menu com visão dinâmica: {len(itens)}")
+    for chave, _ in ALVOS:
+        item = achados.get(chave)
+        if not item:
+            print(f"  {chave}: não achei pelo título")
+            continue
+        corpo = {
+            "ChaveModulo": item["chave"],
+            "NomeVisao": item["visao"],
+            "Filtros": [],
+            "Exercicio": int(exercicio),
+            "Pagina": 1,
+            "QuantidadeRegistros": 1,
+            "Ordenacao": [],
+        }
+        dados = _abrir(origem + "/paiportalserver/modulovisao/filter", origem, corpo, timeout=90)
+        n = dados.get("QuantidadeRegistros")
+        cols = list((dados.get("Valores") or [{}])[0].keys())[:8]
+        print(f"  {chave}: {item['chave']}/{item['visao']} · {n} registros · {item['titulo']}")
+        print(f"    colunas: {', '.join(cols)}")
+    return achados
+
+
+def _baixar_um(origem, item, exercicio, destino):
+    destino = Path(destino)
+    if destino.exists() and destino.stat().st_size > 100:
+        try:
+            pronto = json.loads(destino.read_text())
+            vals = pronto.get("Valores") or []
+            if vals and pronto.get("QuantidadeRegistros") == len(vals):
+                print(f"  cache {destino.name} ({len(vals)} registros)", flush=True)
+                return destino
+        except json.JSONDecodeError:
+            pass
+    corpo = {
+        "ChaveModulo": item["chave"],
+        "NomeVisao": item["visao"],
+        "Filtros": [],
+        "Exercicio": int(exercicio),
+        "Pagina": 1,
+        "QuantidadeRegistros": 200000,
+        "Ordenacao": [],
+    }
+    print(f"  baixando {item['chave']}/{item['visao']} {exercicio}…", flush=True)
+    dados = _abrir(origem + "/paiportalserver/modulovisao/filter", origem, corpo, timeout=300)
+    vals = dados.get("Valores") or []
+    total = dados.get("QuantidadeRegistros")
+    if total and len(vals) < total:
+        raise RuntimeError(
+            f"{item['visao']} {exercicio} veio incompleto: {len(vals)} de {total}. "
+            "Aumente a página ou rode de novo."
+        )
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(json.dumps(dados, ensure_ascii=False))
+    print(f"  ok {destino.name} ({len(vals)} registros)", flush=True)
+    return destino
+
+
+def buscar(cfg, raiz):
+    """Baixa (ou reusa o cache) e devolve os caminhos dos JSON brutos."""
+    fonte = cfg["fonte"]
+    url = fonte["url"]
+    origem, achados, _ = descobrir(url)
+    visoes = dict(achados)
+    for chave, forcar in (fonte.get("visoes") or {}).items():
+        visoes[chave] = {"chave": forcar["chave"], "visao": forcar["visao"], "titulo": chave}
+    faltando = [k for k, _ in ALVOS if k not in visoes]
+    if faltando:
+        raise SystemExit(
+            "Não achei estas visões no menu do portal: "
+            + ", ".join(faltando)
+            + ". Informe fonte.visoes na config do município."
+        )
+    ano = int(cfg["exercicio"])
+    anteriores = int(fonte.get("anos_anteriores", 2))
+    anos_mov = list(range(ano - anteriores, ano + 1))
+    cache = Path(raiz) / "cache" / cfg["id"]
+    cache.mkdir(parents=True, exist_ok=True)
+    tarefas = [("pagamentos", ano, cache / f"pagamentos-{ano}.json")]
+    for y in anos_mov:
+        tarefas.append(("movimentacao", y, cache / f"movimentacao-{y}.json"))
+        tarefas.append(("empenho", y, cache / f"empenho-{y}.json"))
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futuros = [
+            pool.submit(_baixar_um, origem, visoes[tipo], y, dest)
+            for tipo, y, dest in tarefas
+        ]
+        for fut in as_completed(futuros):
+            fut.result()
+    return {
+        "origem": origem,
+        "pagamentos": cache / f"pagamentos-{ano}.json",
+        "movimentacao": {y: cache / f"movimentacao-{y}.json" for y in anos_mov},
+        "empenho": {y: cache / f"empenho-{y}.json" for y in anos_mov},
+        "textos": fonte.get("textos"),
+    }

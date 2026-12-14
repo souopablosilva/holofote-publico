@@ -1,68 +1,70 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pontos de atenção — Paulínia 2026</title><link rel="stylesheet" href="assets/app.css">
+<title>Pagamentos que merecem explicação</title><link rel="stylesheet" href="assets/app.css">
 <style>
 .hero{padding:24px 0 8px}
-.alertas{display:grid;gap:12px}
-@media(min-width:760px){.alertas{grid-template-columns:repeat(4,1fr)}}
-.alerta{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;min-height:150px}
-.alerta[aria-pressed=true]{outline:3px solid var(--warn);}
-.alerta b{font-family:var(--display);font-size:30px;letter-spacing:-.02em;color:var(--warn)}
-.alerta span{font-size:14px;color:var(--ink2)}
-.funil div{margin:10px 0}
-.funil .barra{height:38px;border-radius:10px;background:#34445A;color:#fff;display:flex;align-items:center;padding:0 12px;font-weight:700;font-size:14px;white-space:nowrap;min-width:fit-content}
-#amparo{height:380px}
-.proc{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.proc .small{grid-column:1/-1}
-.disc{border-left:4px solid var(--accent);padding:10px 14px;background:#F4EFE4;border-radius:0 12px 12px 0;font-size:14px}
+.hero h1{font-size:clamp(28px,6vw,44px)}
+.filtros{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px}
+.lista{display:grid;gap:12px;margin-top:16px}
+.achado{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+.achado .topo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.achado .valor{font-family:var(--display);font-size:clamp(22px,6.2vw,32px);letter-spacing:-.02em;color:var(--warn);white-space:nowrap;flex:none}
+.achado p{margin:0;color:var(--ink2)}
+.vazio{padding:8px 0 24px}
+@media(min-width:900px){.achado .valor{font-size:32px}}
 </style></head><body>
 <main id="main" class="wrap">
-<div class="hero"><div class="eyebrow">Pontos de atenção</div><h1 class="display" style="font-size:clamp(28px,6vw,44px)">O que vale perguntar à prefeitura</h1>
-<p class="lead">Números calculados a partir dos dados públicos. São perguntas, não acusações: contratar sem licitação é permitido em vários casos.</p></div>
-<div class="alertas" id="alertas"></div>
-<section id="det"></section>
-<section><div class="card"><h2 style="font-size:22px">De onde vem a resposta “por que foi gasto”</h2><p class="small muted">Quantos pagamentos têm o processo publicado e quantos têm a justificativa por escrito.</p><div class="funil" id="funil"></div></div></section>
+<div class="hero">
+  <div class="eyebrow">Pagamentos que merecem explicação</div>
+  <h1 class="display">O que chama atenção no gasto</h1>
+  <p class="lead">Não é acusação. Cada item é uma pergunta: o objeto, o valor ou o jeito de contratar pede uma frase da prefeitura. Os números saem dos dados públicos.</p>
+</div>
+<p class="small muted" id="resumo"></p>
+<div class="filtros">
+  <div class="chips scroll" id="faixas" role="group" aria-label="Severidade"></div>
+  <div class="chips scroll" id="camadas" role="group" aria-label="Camada"></div>
+  <div class="chips scroll" id="regras" role="group" aria-label="Regra"></div>
+</div>
+<div class="lista" id="alertas"></div>
+<p class="vazio muted" id="vazio" hidden>Nenhum pagamento neste filtro.</p>
 </main>
-<script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { chrome, load, brl, brlShort, brlInt, int, pct, esc, titulo } from './assets/lib.js';
-chrome('atencao');
-const [b,PR]=await Promise.all([load('base'),load('proc')]);
-const cob=b.pncp.cobertura, em=b.pncp.porAmparo.find(x=>x.nome.includes('75, VIII')), sd=b.semDisputa, c=b.concentracao;
-const A=[
- {k:'emerg',v:brlShort(em.bruto),t:'em contratos de emergência, sem licitação ('+em.processos+' processos)'},
- {k:'semdoc',v:brlShort(cob.diretaSemMaterial.bruto),t:'em contratações diretas sem nenhum documento no PNCP'},
- {k:'conc',v:c.metade.n+' empresas',t:'ficaram com metade do que foi pago a fornecedores'},
- {k:'semdisp',v:pct(sd.bruto/(sd.bruto+sd.comDisputa+sd.outro),0),t:'do pago a empresas foi sem disputa ('+brlShort(sd.bruto)+')'}
-];
-let sel='emerg';
-const al=document.getElementById('alertas');
-function cards(){ al.innerHTML=A.map(a=>'<button class="alerta" aria-pressed="'+(a.k===sel)+'" data-k="'+a.k+'"><b>'+a.v+'</b><span>'+a.t+'</span><span class="small" style="color:var(--brand);font-weight:600;margin-top:auto">Ver detalhe ↓</span></button>').join(''); }
-al.onclick=e=>{const x=e.target.closest('[data-k]'); if(!x) return; sel=x.dataset.k; cards(); det(); document.getElementById('det').scrollIntoView({behavior:'smooth'});};
-const D=document.getElementById('det'); let ch;
-function det(){
-  ch?.dispose(); ch=null;
-  if(sel==='emerg'){
-    const L=Object.entries(PR.proc).filter(([k,q])=>(q.amparoLei||'').includes('75, VIII')).map(([k,q])=>({k,...q})).sort((a,b)=>b.pag.bruto-a.pag.bruto);
-    D.innerHTML='<div class="card"><h2 style="font-size:22px">Contratos de emergência</h2><p class="small muted">A lei 14.133 (art. 75, VIII) permite contratar sem licitação em emergência ou calamidade, por até 1 ano. Pergunta útil: qual era a emergência e por que não deu para licitar antes?</p>'+
-    L.slice(0,12).map(q=>'<div class="proc"><b>'+esc(q.objeto.slice(0,140).toLowerCase())+'</b><b class="num">'+brlShort(q.pag.bruto)+'</b><div class="small muted">'+esc(q.pag.favorecidos.map(f=>titulo(f.nome)).join(', '))+' · processo '+esc(q.proc)+' · <a href="'+q.url+'" rel="noopener">PNCP</a></div></div>').join('')+'<p class="small muted">Mostrando 12 de '+L.length+' processos ligados a pagamentos de 2026.</p></div>';
-  } else if(sel==='semdoc'){
-    D.innerHTML='<div class="card"><h2 style="font-size:22px">Contratações diretas, por motivo</h2><p class="small muted">Dispensa e inexigibilidade ligadas ao PNCP, somadas pelo artigo da lei usado. Toque numa barra para ler o que o artigo permite.</p><div id="amparo"></div><p id="amp" class="note"></p><p class="disc">Além disso, <b>'+int(cob.diretaSemMaterial.n)+' pagamentos</b> ('+brl(cob.diretaSemMaterial.bruto)+') foram de contratação direta e não acharam nenhum processo no PNCP. Pode estar no Diário Oficial; vale pedir via Lei de Acesso à Informação.</p></div>';
-    ch=echarts.init(document.getElementById('amparo')); const L=[...b.pncp.porAmparo].reverse();
-    const nome=s=>(s.match(/Art\. \d+, [IVXL]+/)||[s])[0];
-    ch.setOption({grid:{left:110,right:70,top:6,bottom:6},xAxis:{show:false},yAxis:{type:'category',data:L.map(x=>nome(x.nome)),axisTick:{show:false},axisLine:{show:false}},tooltip:{formatter:i=>esc(L[i.dataIndex].nome)+'<br><b>'+brlShort(i.value)+'</b>'},
-      series:[{type:'bar',data:L.map(x=>({value:x.bruto,itemStyle:{color:x.nome.includes('75, VIII')?'#A13A2E':'#34445A',borderRadius:[0,6,6,0]}})),label:{show:true,position:'right',formatter:i=>brlShort(i.value)},barWidth:'62%'}]});
-    const show=i=>{const x=L[i]; document.getElementById('amp').innerHTML='<b>'+esc(x.nome)+'</b><br>'+brl(x.bruto)+' em '+x.n+' pagamentos e '+x.processos+' processos.';}; show(L.length-1);
-    ch.on('click',e=>show(e.dataIndex));
-  } else if(sel==='conc'){
-    const T=c.topEmpresas; const mx=T[0].bruto;
-    D.innerHTML='<div class="card"><h2 style="font-size:22px">Quem mais recebeu</h2><p class="small muted">As 10 maiores levaram '+brlShort(c.top10.bruto)+' ('+pct(c.top10.bruto/c.brutoFornecedores,0)+' do pago a fornecedores). Concentração alta não é irregular, mas aumenta a dependência de poucos contratos.</p><ul class="rows">'+T.map((t,i)=>'<li><a class="row" href="empresa.html?id='+t.id+'"><span class="t">'+(i+1)+'. '+esc(titulo(t.nome))+'</span><span class="v">'+brlShort(t.bruto)+'</span><span class="bar"><i style="width:'+(t.bruto/mx*100)+'%"></i></span></a></li>').join('')+'</ul></div>';
-  } else {
-    const R=sd.ranking; const mx=R[0].brutoTotal;
-    D.innerHTML='<div class="card"><h2 style="font-size:22px">Quem mais recebeu sem disputa</h2><p class="small muted">Parte laranja: recebido por dispensa ou inexigibilidade. Cinza: o resto do que a empresa recebeu. Algumas são concessionárias (luz, água), onde não há concorrência.</p><ul class="rows">'+R.map(r=>'<li><a class="row" href="empresa.html?id='+r.id+'"><span class="t">'+esc(titulo(r.nome))+'</span><span class="v">'+brlShort(r.brutoSemDisputa)+'</span><span class="s">'+esc(r.area)+' · '+pct(r.brutoSemDisputa/r.brutoTotal,0)+' do que recebeu</span><span class="bar" style="display:flex"><i style="width:'+(r.brutoSemDisputa/mx*100)+'%;background:#A13A2E;border-radius:0"></i><i style="width:'+((r.brutoTotal-r.brutoSemDisputa)/mx*100)+'%;background:#CFCBC0;border-radius:0"></i></span></a></li>').join('')+'</ul></div>';
-  }
+import { boot, tituloPagina, load, brl, brlShort, int, esc, titulo, dataCurta } from './assets/lib.js';
+const mun = await boot('atencao');
+tituloPagina('Pagamentos que merecem explicação');
+const A = await load('alertas');
+const faixas = A.faixas || {alta:70, media:45};
+const nomeRegra = Object.fromEntries((A.regras||[]).map(r=>[r.id, r.titulo]));
+const NOME_CAMADA = {regra:'Regra', estatistica:'Estatística', ia:'IA'};
+let faixa = 'todas', regra = 'todas', camada = 'todas';
+const ordem = {todas:0, alta:1, media:2};
+function nivel(s){ return s>=faixas.alta ? 'alta' : s>=faixas.media ? 'media' : 'baixa'; }
+function passa(a){
+  if(regra!=='todas' && a.regra!==regra) return false;
+  if(faixa==='alta' && nivel(a.severidade)!=='alta') return false;
+  if(faixa==='media' && nivel(a.severidade)!=='media') return false;
+  const cams = a.camadas || [a.camada];
+  if(camada!=='todas' && !cams.includes(camada)) return false;
+  return true;
 }
-const F=[['Pagamentos publicados',b.totais.n,b.totais.bruto],['Ligados a um processo no PNCP',cob.ligados.n,cob.ligados.bruto],['Com o texto da justificativa',cob.comTexto.n,cob.comTexto.bruto]];
-document.getElementById('funil').innerHTML=F.map(f=>'<div><div class="small" style="margin-bottom:4px"><b>'+esc(f[0])+'</b> · '+brlShort(f[2])+'</div><div class="barra" style="width:'+Math.max(f[1]/F[0][1]*100,22)+'%">'+int(f[1])+'</div></div>').join('')+'<p class="small muted">Só '+pct(cob.comTexto.n/b.totais.n,1)+' dos pagamentos têm a justificativa por escrito encontrada. O portal da prefeitura não publica esse texto.</p>';
-cards(); det();
-addEventListener('resize',()=>ch?.resize());
+function chips(el, itens, atual, set){
+  el.innerHTML = itens.map(([id,rotulo])=>'<button class="chip" data-k="'+id+'" aria-pressed="'+(id===atual)+'">'+rotulo+'</button>').join('');
+  el.onclick = e=>{ const b=e.target.closest('[data-k]'); if(!b) return; set(b.dataset.k); desenha(); };
+}
+function desenha(){
+  chips(document.getElementById('faixas'), [['todas','Todas'],['alta','Mais chamativas'],['media','Chama atenção']], faixa, v=>{faixa=v;});
+  chips(document.getElementById('camadas'), [['todas','Todas as camadas'],['regra','Regra'],['estatistica','Estatística'],['ia','IA']], camada, v=>{camada=v;});
+  const regs = [['todas','Todas as regras']].concat((A.regras||[]).map(r=>[r.id, r.titulo+' ('+int(r.n)+')']));
+  chips(document.getElementById('regras'), regs, regra, v=>{regra=v;});
+  const L = (A.itens||[]).filter(passa);
+  const box = document.getElementById('alertas');
+  document.getElementById('vazio').hidden = L.length>0;
+  box.innerHTML = L.map(a=>{
+    const links = (a.pagamentos||[a.pagamento_id]).slice(0,4).map(id=>'<a href="pagamento.html?id='+id+'">pagamento '+int(id)+'</a>').join(' · ');
+    const cams = (a.camadas||[a.camada]).filter(Boolean).map(c=>NOME_CAMADA[c]||c).join(' + ');
+    return '<article class="achado alerta"><div class="topo"><div><div class="eyebrow" style="color:var(--warn)">'+esc(nomeRegra[a.regra]||a.regra)+'</div><div style="font-weight:700;margin-top:4px">'+esc(titulo(a.nome))+'</div><div class="small muted">'+dataCurta(a.data)+' · severidade '+a.severidade+' · '+esc(cams)+'</div></div><div class="valor">'+brlShort(a.valor)+'</div></div><p>'+esc(a.porque)+'</p><p class="small">'+links+'</p></article>';
+  }).join('');
+  const tot = (A.itens||[]).length;
+  document.getElementById('resumo').textContent = int(L.length)+' de '+int(tot)+' achados neste filtro. Ordenados do mais chamativo para o mais discreto.';
+}
+desenha();
 </script></body></html>

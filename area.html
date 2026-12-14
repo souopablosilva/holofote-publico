@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Área — Paulínia 2026</title><link rel="stylesheet" href="assets/app.css">
+<title>Área</title><link rel="stylesheet" href="assets/app.css">
 <style>
 .hero{padding:20px 0 8px}
 .hero .big{font-size:clamp(40px,10vw,68px);margin:10px 0 4px}
@@ -35,12 +35,12 @@
 <div class="sheet-bg" id="sbg"></div><aside class="sheet" id="sheet" aria-label="Pagamentos"><div class="grab"></div><button class="chip" id="fecha" style="float:right">Fechar</button><div id="sheetBody"></div></aside>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { chrome, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, dataCurta } from './assets/lib.js';
-chrome('explorar');
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, dataCurta, municipio } from './assets/lib.js';
+await boot('explorar');
 const slug=qs('a')||'educacao';
 const [b,P]=await Promise.all([load('base'),pagamentos()]);
 const A=b.areas.find(a=>a.slug===slug); const cor=corArea(slug); const orc=b.orc.bruto;
-document.title=A.nome+' — Paulínia 2026';
+document.title=A.nome+' — '+municipio.nome+' '+municipio.exercicio;
 const rows0=P.filter(p=>p.areaSlug===slug&&p.bucket!=='extra');
 document.getElementById('cNome').textContent=A.nome; document.getElementById('nome').textContent=A.nome; document.getElementById('desc').textContent=DESC[slug]||'';
 document.getElementById('ey').innerHTML='<span class="dot" style="background:'+cor+'"></span> '+'R$ '+(A.bruto/orc*100).toFixed(0)+' de cada R$ 100 da prefeitura';
@@ -52,7 +52,7 @@ function filtrados(ignoraMes){ return rows0.filter(p=>(!sub||(p.sub||'Não infor
 function render(){
   const R=filtrados(); const tot=R.reduce((s,p)=>s+p.bruto,0);
   document.getElementById('valor').textContent=brlExtenso(tot);
-  document.getElementById('sub').textContent=brl(tot)+' · '+(sub?sub+' · ':'')+(mes!==null?MESES_LONGO[mes]+' · ':'2026 · ')+int(R.length)+' pagamentos · R$ '+(tot/b.orc.bruto*100).toFixed(1).replace('.',',')+' de cada R$ 100 gastos pela prefeitura';
+  document.getElementById('sub').textContent=brl(tot)+' · '+(sub?sub+' · ':'')+(mes!==null?MESES_LONGO[mes]+' · ':municipio.exercicio+' · ')+int(R.length)+' pagamentos · R$ '+(tot/b.orc.bruto*100).toFixed(1).replace('.',',')+' de cada R$ 100 gastos pela prefeitura';
   document.getElementById('subs').innerHTML=[{s:null,v:A.bruto},...subs].map(x=>'<button class="chip" aria-pressed="'+(sub===x.s)+'" data-s="'+esc(x.s??'')+'">'+esc(x.s??'Tudo')+' <span class="muted small">'+brlShort(x.v)+'</span></button>').join('');
   const bt={fornecedor:0,folha:0,iprev:0}; R.forEach(p=>bt[p.bucket]+=p.bruto);
   document.getElementById('stack').innerHTML=Object.keys(bt).map(k=>'<span style="width:'+(tot?bt[k]/tot*100:0)+'%;background:'+TIPO[k][2]+'"></span>').join('');
@@ -78,7 +78,7 @@ document.getElementById('mesInfo').onclick=e=>{if(e.target.id==='limpa'){mes=nul
 document.getElementById('mais').onclick=()=>{limite+=15;render();};
 document.getElementById('quem').onclick=e=>{const c=e.target.closest('[data-id]'); if(!c) return; abrir(c.dataset.id);};
 function abrir(id){ const R=filtrados().filter(p=>who(p)[0]===id).sort((a,b)=>b.bruto-a.bruto); const n=who(R[0])[1];
-  document.getElementById('sheetBody').innerHTML='<div class="eyebrow">'+esc(A.nome)+(sub?' › '+esc(sub):'')+'</div><h2 style="margin:6px 0">'+esc(n)+'</h2><div class="kpi"><b>'+brl(R.reduce((s,p)=>s+p.bruto,0))+'</b><span>'+int(R.length)+' pagamentos'+(mes!==null?' em '+MESES_LONGO[mes]:' em 2026')+'</span></div>'+
+  document.getElementById('sheetBody').innerHTML='<div class="eyebrow">'+esc(A.nome)+(sub?' › '+esc(sub):'')+'</div><h2 style="margin:6px 0">'+esc(n)+'</h2><div class="kpi"><b>'+brl(R.reduce((s,p)=>s+p.bruto,0))+'</b><span>'+int(R.length)+' pagamentos'+(mes!==null?' em '+MESES_LONGO[mes]:' em '+municipio.exercicio)+'</span></div>'+
   (id.length>6?'<p><a class="btn ghost" href="empresa.html?id='+id+'">Ver a ficha completa</a></p>':'<p class="note">A folha aparece somada. Este site não mostra salários por servidor.</p>')+
   R.slice(0,30).map(p=>'<a class="pay" href="pagamento.html?id='+p.id+'"><span style="grid-column:auto">'+esc(frase(p.desc))+'</span><b>'+brlShort(p.bruto)+'</b><span class="small muted">'+dataCurta(p.data)+(p.sub?' · '+esc(p.sub):'')+'</span></a>').join('');
   sheet(true); }

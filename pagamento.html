@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pagamento — Paulínia 2026</title><link rel="stylesheet" href="assets/app.css">
+<title>Pagamento</title><link rel="stylesheet" href="assets/app.css">
 <style>
 .hero{padding:20px 0 8px}
 .hero h1{font-size:clamp(24px,5.6vw,36px);line-height:1.15;max-width:28ch}
@@ -32,8 +32,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}dt{co
 <details class="card" style="margin-top:16px"><summary>Dados técnicos (como no portal oficial)</summary><dl id="tec"></dl></details>
 </main>
 <script type="module">
-import { chrome, load, pagamentos, qs, brl, brlShort, int, pct, corArea, FAM, TIPO, esc, titulo, frase, dataBR, dataCurta } from './assets/lib.js';
-chrome('buscar');
+import { boot, tituloPagina, load, pagamentos, qs, brl, brlShort, int, pct, corArea, FAM, TIPO, esc, titulo, frase, dataBR, dataCurta } from './assets/lib.js';
+await boot('buscar');
+tituloPagina('Pagamento');
 const [P,PR]=await Promise.all([pagamentos(),load('proc')]);
 const id=+(qs('id')||170700); const p=P.find(x=>x.id===id);
 document.getElementById('cId').textContent='Pagamento '+int(id);
