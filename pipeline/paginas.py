@@ -180,11 +180,19 @@ def _fatos(alerta, pag):
     return saida
 
 
+MARCA = "Holofote Público"
+
+
+def titulo_marca(cfg):
+    nome = (cfg or {}).get("nome") or ""
+    return f"{MARCA} · {nome}".strip(" ·")
+
+
 def titulo_pagina(alerta, regras, cfg):
     por_regra = {r.get("id"): r for r in regras or []}
     reg = por_regra.get(alerta.get("regra")) or {}
     nome = reg.get("titulo") or alerta.get("regra") or "Alerta"
-    return f"{nome}: {reais(alerta.get('valor'))} — {cfg.get('nome') or ''}".strip(" —")
+    return f"{nome}: {reais(alerta.get('valor'))} — {titulo_marca(cfg)}"
 
 
 def render_alerta(alerta, ctx):

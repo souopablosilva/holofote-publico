@@ -28,8 +28,8 @@ def _config_fixture(pasta, csv_path):
         "cnpj": {"habilitado": False},
         "ia": {"habilitada": False},
         "textos": {
-            "titulo": "Onde foi o dinheiro de Vila Teste",
-            "marca": "Onde foi",
+            "titulo": "Holofote Público · Vila Teste",
+            "marca": "Holofote Público",
             "marca_sufixo": "Vila Teste 2026",
             "disclaimer": "Projeto independente, não oficial",
             "rodape": "Dados de teste de {nome}.",

@@ -76,9 +76,21 @@ const ICON = {
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>'
 };
+export const MARCA = 'Holofote Público';
+export function marcaComCidade(m){
+  m = m || municipio;
+  return m && m.nome ? MARCA + ' · ' + m.nome : MARCA;
+}
 export function tituloPagina(parte){
-  const m = municipio;
-  document.title = parte ? parte + ' — ' + m.nome + ' ' + m.exercicio : m.textos.titulo;
+  const base = marcaComCidade();
+  document.title = parte ? parte + ' — ' + base : base;
+  let og = document.querySelector('meta[property="og:title"]');
+  if(!og){
+    og = document.createElement('meta');
+    og.setAttribute('property', 'og:title');
+    document.head.appendChild(og);
+  }
+  og.setAttribute('content', document.title);
 }
 export async function boot(active){
   const m = await load('municipio');
@@ -87,6 +99,7 @@ export async function boot(active){
   if (m.cores) Object.assign(COR, m.cores);
   if (m.descricoes) Object.assign(DESC, m.descricoes);
   chrome(active, m);
+  tituloPagina();
   return m;
 }
 export function chrome(active, m){
@@ -94,7 +107,7 @@ export function chrome(active, m){
   const t = m.textos;
   const nav = [['inicio','index.html','Início','home'],['explorar','home-b-mapa.html','Explorar','map'],['buscar','busca.html','Buscar','search'],['atencao','atencao.html','Atenção','alert']];
   document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ir para o conteúdo</a>
-  <header class="top"><div class="wrap"><a class="logo" href="index.html"><i>R$</i>${esc(t.marca)} <small>${esc(t.marcaSufixo)}</small></a>
+  <header class="top"><div class="wrap"><a class="logo" href="index.html"><i>R$</i>${esc(MARCA)} <small>${esc(m.nome || '')}</small></a>
   <nav class="topnav" aria-label="Principal">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${n[2]}</a>`).join('')}</nav></div></header>
   <div class="disclaimer">${esc(t.disclaimer)} · <a href="${esc(m.portal.url)}" rel="noopener">${esc(m.portal.nome)}</a></div>`);
   document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Atalhos">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${ICON[n[3]]}${n[2]}</a>`).join('')}</nav>

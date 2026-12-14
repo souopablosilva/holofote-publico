@@ -128,6 +128,8 @@ class Site(unittest.TestCase):
                     page.goto(base + caminho, wait_until="networkidle")
                     page.get_by_text(texto, exact=False).first.wait_for(timeout=15000)
                     if nome == "home":
+                        page.get_by_text("Holofote Público").first.wait_for(timeout=5000)
+                        self.assertIn("Holofote Público · Paulínia", page.title())
                         page.get_by_text("Novos desta semana").first.wait_for(timeout=5000)
                         page.get_by_text("Atualizado em").first.wait_for(timeout=5000)
                     if nome == "alertas":

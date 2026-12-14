@@ -157,6 +157,7 @@ class PaginaEstatica(unittest.TestCase):
         self.assertIn("Regra inventada", html)
         self.assertIn("Cruzamento", html)
         self.assertIn('property="og:title"', html)
+        self.assertIn("Holofote Público · Vila Teste", html)
         self.assertIn('property="og:description"', html)
         self.assertIn('name="twitter:title"', html)
         self.assertIn("alertas/regra_inventada-9.html", html)
@@ -289,8 +290,8 @@ def _municipio_minimo():
         "exercicio": 2026,
         "portal": {"nome": "Portal de Vila Teste", "url": "https://exemplo.invalid/portal"},
         "textos": {
-            "titulo": "Onde foi o dinheiro de Vila Teste",
-            "marca": "Onde foi",
+            "titulo": "Holofote Público · Vila Teste",
+            "marca": "Holofote Público",
             "marcaSufixo": "Vila Teste 2026",
             "disclaimer": "Projeto independente, não oficial",
             "rodape": "Dados de teste.",
@@ -425,7 +426,7 @@ class PipelineGeraStatus(unittest.TestCase):
                 "fonte": {"tipo": "csv", "arquivo": str(csv)},
                 "cnpj": {"habilitado": False},
                 "ia": {"habilitada": False},
-                "textos": {"marca": "Onde foi", "marca_sufixo": "Vila", "disclaimer": "Teste", "rodape": "Teste de {nome}."},
+                "textos": {"marca": "Holofote Público", "marca_sufixo": "Vila", "disclaimer": "Teste", "rodape": "Teste de {nome}."},
             }
             executar(cfg, pasta)
             self.assertTrue((pasta / "data" / "status-alertas.json").is_file())

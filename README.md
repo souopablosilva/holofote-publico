@@ -1,6 +1,13 @@
-# Onde foi o dinheiro
+# Holofote Público
 
-Portal estático para ver para onde vai o gasto de uma prefeitura. O projeto é cidadão e independente: não é o site oficial. Paulínia-SP em 2026 é o município de exemplo. Trocar de cidade é trocar um arquivo de configuração e rodar o pipeline de novo.
+Portal estático para ver para onde vai o gasto de uma prefeitura. O projeto é cidadão e independente: não é o site oficial. A marca é Holofote Público. O nome da cidade vem só da config do município. Paulínia-SP em 2026 é o município de exemplo. Trocar de cidade é trocar um arquivo de configuração e rodar o pipeline de novo.
+
+```bash
+git clone https://github.com/souopablosilva/holofote-publico.git
+cd holofote-publico
+```
+
+O endereço antigo do repositório redireciona para este.
 
 O site não tem backend. O Docker sobe um nginx com HTML, CSS, JavaScript e os JSON de `data/`.
 

@@ -29,7 +29,7 @@ def _baixar(url, destino):
     if destino.exists() and destino.stat().st_size > 1000:
         return destino
     destino.parent.mkdir(parents=True, exist_ok=True)
-    req = Request(url, headers={"User-Agent": "OndeFoi/1.0"})
+    req = Request(url, headers={"User-Agent": "HolofotePublico/1.0"})
 
     def uma():
         with urlopen(req, timeout=180) as resp:

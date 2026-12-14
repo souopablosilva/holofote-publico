@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 def _get(url, timeout=25):
-    req = urllib.request.Request(url, headers={"User-Agent": "OndeFoi/1.0", "Accept": "application/json"})
+    req = urllib.request.Request(url, headers={"User-Agent": "HolofotePublico/1.0", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.load(resp)
 
