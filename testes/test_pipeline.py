@@ -80,6 +80,10 @@ class PipelineFixture(unittest.TestCase):
             self.assertIn("regras", alertas)
             seg = next(a for a in base["areas"] if a["slug"] == "seguranca-publica")
             self.assertEqual(seg["bruto"], 50000)
+            status = ler(pasta / "data" / "status-alertas.json")
+            self.assertIn("legenda", status)
+            self.assertEqual(status["itens"], {})
+            self.assertTrue((pasta / "alertas").is_dir())
 
 
 class PipelinePaulinia(unittest.TestCase):

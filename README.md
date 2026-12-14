@@ -82,13 +82,17 @@ Cada pagamento, em centavos, antes de virar o JSON colunar do site:
 | `bucket` | `fornecedor`, `folha`, `iprev` ou `extra` |
 | `tipo` | `orcamentaria` ou `extraorcamentaria` |
 
-O site lê `data/municipio.json` (identidade e textos), `data/base.json` (agregados e fatias do gráfico), `data/pag.json`, `data/emp.json`, `data/proc.json` (PNCP, se a config apontar um arquivo) e `data/alertas.json`.
+O site lê `data/municipio.json` (identidade e textos), `data/base.json` (agregados e fatias do gráfico), `data/pag.json`, `data/emp.json`, `data/proc.json` (PNCP, se a config apontar um arquivo), `data/alertas.json` e `data/status-alertas.json` (selo de cada alerta).
 
 `esperado` na config é opcional. Se existir, o pipeline para quando os totais não batem.
 
 ## Alertas
 
-A tela `atencao.html` lista pagamentos que merecem explicação. A linguagem é de pergunta, nunca de fraude. Cada alerta diz a camada que disparou:
+A tela `atencao.html` lista pagamentos que merecem explicação. A linguagem é de pergunta, nunca de fraude. Cada alerta tem uma página estável em `alertas/<id>.html` (o id é `regra-pagamento`), com título e descrição Open Graph para o preview no WhatsApp e no X. A página mostra o porquê, as camadas que dispararam, o pagamento, a empresa e o link da origem. O botão "Pedir explicação" copia um pedido da Lei 12.527/2011 e abre o e-SIC configurado em `lai.url`. O site não coleta nome, e-mail nem CPF. O prazo legal, na própria página: 20 dias, prorrogáveis por mais 10.
+
+O selo (em aberto, prefeitura explicou, confirmado como problema, descartado) vem de `municipios/<cidade>/status-alertas.json`. Como atualizar está em `AGENTS.md`. O filtro da lista usa os mesmos status.
+
+Cada alerta diz a camada que disparou:
 
 - **Regra** — palavra-chave, dispensa, processo, CNPJ, sócio, endereço.
 - **Estatística** — o pagamento comparado com outros parecidos. A regra `acima_da_mediana` olha a mediana dos pagamentos do mesmo fornecedor com a mesma descrição e só marca quando um valor é várias vezes essa mediana e não se repete como parcela de contrato. Também entram pico de dezembro, valor idêntico repetido em janela curta, fornecedor que surge no fim do período e concentração sem disputa.
