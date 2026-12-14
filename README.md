@@ -64,7 +64,7 @@ Quem não usa SMARAPD exporta um CSV no esquema de `exemplos/pagamentos.csv` e a
 
 ### Adaptador novo
 
-O passo a passo para um agente de código está em `AGENTS.md`. Copie `pipeline/adaptadores/_modelo.py`, defina `TIPO` e `pagamentos(cfg, raiz)`. A pasta é lida sozinha: não se edita `run.py`. Confira com `python3 -m pipeline contrato municipios/<cidade>.json` antes de gerar o site. As fontes deste repositório são SMARAPD e CSV. O TCE-SP, que publica os municípios paulistas num só lugar, seria um bom adaptador futuro para outras cidades.
+O passo a passo para um agente de código está em `AGENTS.md`. Copie `pipeline/adaptadores/_modelo.py`, defina `TIPO` e `pagamentos(cfg, raiz)`. A pasta é lida sozinha: não se edita `run.py`. Confira com `python3 -m pipeline contrato municipios/<cidade>.json` antes de gerar o site. As fontes de gasto do município, neste repositório, são SMARAPD e CSV. O TCE-SP entra só na comparação com as cidades vizinhas, pela chave `comparacao` da config, e segue sendo um bom caminho para outras cidades paulistas.
 
 ## Contrato do pagamento normalizado
 

@@ -23,6 +23,56 @@
     "textos": "municipios/paulinia/textos.json",
     "pncp": "municipios/paulinia/pncp.json"
   },
+  "comparacao": {
+    "fonte": "tce-sp",
+    "rotulo": "Região Metropolitana de Campinas",
+    "municipio": "paulinia",
+    "base_url": "https://transparencia.tce.sp.gov.br",
+    "exercicios": [2026],
+    "orgao_contem": "PREFEITURA",
+    "municipios": [
+      {"slug": "americana", "nome": "Americana"},
+      {"slug": "artur-nogueira", "nome": "Artur Nogueira"},
+      {"slug": "campinas", "nome": "Campinas"},
+      {"slug": "cosmopolis", "nome": "Cosmópolis"},
+      {"slug": "engenheiro-coelho", "nome": "Engenheiro Coelho"},
+      {"slug": "holambra", "nome": "Holambra"},
+      {"slug": "hortolandia", "nome": "Hortolândia"},
+      {"slug": "indaiatuba", "nome": "Indaiatuba"},
+      {"slug": "itatiba", "nome": "Itatiba"},
+      {"slug": "jaguariuna", "nome": "Jaguariúna"},
+      {"slug": "monte-mor", "nome": "Monte Mor"},
+      {"slug": "morungaba", "nome": "Morungaba"},
+      {"slug": "nova-odessa", "nome": "Nova Odessa"},
+      {"slug": "paulinia", "nome": "Paulínia"},
+      {"slug": "pedreira", "nome": "Pedreira"},
+      {"slug": "santa-barbara-d-oeste", "nome": "Santa Bárbara d'Oeste"},
+      {"slug": "santo-antonio-de-posse", "nome": "Santo Antônio de Posse"},
+      {"slug": "sumare", "nome": "Sumaré"},
+      {"slug": "valinhos", "nome": "Valinhos"},
+      {"slug": "vinhedo", "nome": "Vinhedo"}
+    ],
+    "tipos": [
+      {"id": "transporte-escolar", "rotulo": "transporte escolar", "padroes": ["transporte escolar"]},
+      {"id": "limpeza-predial", "rotulo": "limpeza predial", "padroes": ["limpeza predial"]},
+      {"id": "oxigenio-medicinal", "rotulo": "oxigênio medicinal", "padroes": ["oxigenio medicinal", "oxigenio criogenico", "recarga de oxigenio"]},
+      {"id": "energia", "rotulo": "energia elétrica", "padroes": ["energia eletr"]},
+      {"id": "merenda", "rotulo": "merenda escolar", "padroes": ["merenda escolar", "alimentacao escolar"]},
+      {"id": "refeicao", "rotulo": "refeições", "padroes": ["refeic"]},
+      {"id": "vigilancia", "rotulo": "vigilância patrimonial", "padroes": ["vigilancia patrimonial", "vigilancia e seguranca", "vigilancia/seguranca", "servico de vigilancia", "servicos de vigilancia"]},
+      {"id": "combustivel", "rotulo": "combustível da frota", "padroes": ["abastecimento de combust", "aquisicao de combustivel", "fornecimento de combustivel", "despesa com combustivel", "despesa ref combustivel"]}
+    ],
+    "regras": {
+      "acima_da_regiao": {"multiplicador": 2.5, "min_cidades": 3, "min_centavos": 2000000, "similaridade_minima": 0.25},
+      "fornecedor_exclusivo": {
+        "min_centavos": 500000000,
+        "severidade_base": 74,
+        "severidade_consorcio": 44,
+        "consorcio_nomes": ["consorcio"],
+        "consorcio_naturezas": ["consorcio", "2143"]
+      }
+    }
+  },
   "grafico_areas": {
     "max_nomeadas": 7,
     "incluir": ["seguranca-publica"]

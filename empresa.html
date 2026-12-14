@@ -22,6 +22,7 @@
   <div id="resumo" class="lead"></div>
   <div class="facts" id="facts"></div>
 </div>
+<div class="card" style="margin-top:16px" id="regiaoCard" hidden><h3 id="regiaoTit">Como se compara</h3><p class="small muted" id="regiaoLead"></p><div id="regiaoCorpo"></div></div>
 <div class="grid g2" style="margin-top:16px">
   <div class="card"><h3>Como foi contratada</h3><p class="small muted" style="margin:4px 0 8px">A forma de escolha informada em cada pagamento.</p><div id="modos"></div></div>
   <div class="card"><h3>Mês a mês</h3><div id="meses"></div><h3 style="margin-top:10px">Em que áreas</h3><div id="areas"></div></div>
@@ -34,7 +35,7 @@
 import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, FAM, MESES, MESES_LONGO, esc, titulo, frase, dataCurta, dataBR } from './assets/lib.js';
 const mun = await boot('explorar');
 let id=qs('id')||'';
-const [b,E,P,PR]=await Promise.all([load('base'),load('emp'),pagamentos(),load('proc')]);
+const [b,E,P,PR,RG]=await Promise.all([load('base'),load('emp'),pagamentos(),load('proc'),load('regiao')]);
 if(!id){ const fora0=new Set(mun.excluirRanking||[]); id=(E.find(x=>!fora0.has(x.id)&&x.blocos.fornecedor>0)||E[0]).id; }
 const c=E.find(x=>x.id===id); const R=P.filter(p=>p.docId===id).sort((a,b)=>b.bruto-a.bruto);
 const nome=titulo(c.nome); document.title=nome+' — '+mun.nome+' '+mun.exercicio;
@@ -57,6 +58,14 @@ document.getElementById('modos').innerHTML=c.mods.sort((a,b)=>b.bruto-a.bruto).m
 const ch=echarts.init(document.getElementById('meses')); addEventListener('resize',()=>ch.resize());
 ch.setOption({color:['#A8703A','#34445A','#7D6BA8'],grid:{left:4,right:4,top:10,bottom:22},xAxis:{type:'category',data:MESES,axisTick:{show:false},axisLine:{show:false}},yAxis:{show:false},tooltip:{trigger:'axis',valueFormatter:v=>brlShort(v)},series:[{type:'bar',data:c.meses,barWidth:'60%',itemStyle:{color:'#A8703A',borderRadius:[4,4,0,0]}}]});
 document.getElementById('areas').innerHTML=c.areas.map(a=>'<a class="modo" style="text-decoration:none;color:inherit" href="area.html?a='+a.slug+'"><span><span class="dot" style="background:'+corArea(a.slug)+'"></span> '+esc(a.nome)+'</span><b>'+brlShort(a.bruto)+'</b></a>').join('');
+const rf = RG && RG.habilitada && RG.porFornecedor ? RG.porFornecedor[id] : null;
+if(rf){
+  document.getElementById('regiaoCard').hidden = false;
+  document.getElementById('regiaoTit').textContent = 'Como '+RG.municipio+' se compara';
+  const lista = rf.outros.length ? rf.outros.map(o=>'<div class="mrow" style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+esc(o.municipio)+'</span><b>'+brlShort(o.bruto)+'</b></div>').join('') : '<p>Não aparece em nenhuma outra prefeitura da '+esc(RG.rotulo)+' no recorte do TCE (pago até '+esc(RG.ate)+').</p>';
+  document.getElementById('regiaoLead').textContent = (rf.nCidades ? 'Recebeu em '+rf.nCidades+' outras prefeituras da '+RG.rotulo+', no período publicado pelo TCE.' : 'Neste recorte regional, o fornecedor só aparece aqui.')+' '+(RG.avisoComparacao||'');
+  document.getElementById('regiaoCorpo').innerHTML = lista;
+}
 // processos
 const procs=new Map(); R.forEach(p=>{const l=PR.porPag[p.id]; if(l){const o=procs.get(l[0])||{id:l[0],v:0,n:0,conf:l[1]}; o.v+=p.bruto; o.n++; procs.set(l[0],o);}});
 const PL=[...procs.values()].sort((a,b)=>b.v-a.v);

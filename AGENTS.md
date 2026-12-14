@@ -28,6 +28,8 @@ O site é estático. O pipeline busca, normaliza, confere e grava `data/`. Paul�
 
 Não edite `run.py` nem `registro.py`. Se o arquivo está na pasta e tem `TIPO` e `pagamentos`, o comando já o acha.
 
+A comparação com outras cidades não troca a fonte do município. Vai em `comparacao` na config: `fonte` (em Paulínia, `tce-sp`), a lista `municipios`, os anos e os `tipos` (frases do objeto). O adaptador `tce-sp` só entra por aí.
+
 ## Config nova
 
 O mínimo é `id`, `nome`, `exercicio`, `fonte.tipo` e `fonte` com o que o adaptador lê (URL ou arquivo). `grafico_areas.incluir` lista slugs que o gráfico da home precisa mostrar mesmo fora das maiores. `esperado` é opcional no site e obrigatório para saber que o adaptador acabou.

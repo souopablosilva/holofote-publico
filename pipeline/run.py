@@ -7,6 +7,7 @@ from .adaptadores.registro import descobrir
 from .adaptadores.smarapd import sondar
 from .agregar import montar
 from .contrato import rodar as rodar_contrato
+from .regiao import comparar as comparar_regiao
 from .alertas import documentos_para_consulta, publicar, regras_cnpj, sem_cnpj
 from .cnpj_publico import enriquecer
 from .ia import aplicar as aplicar_ia
@@ -109,12 +110,21 @@ def executar(cfg, raiz=None):
         else:
             raise SystemExit("ia.modo deve ser \"arquivo\" ou \"api\".")
         base_alertas = aplicar_ia(base_alertas, pagamentos, rotulos, cfg)
+    regiao_doc, alertas_regiao = comparar_regiao(cfg, raiz, pagamentos, mapa)
+    if alertas_regiao:
+        base_alertas = base_alertas + alertas_regiao
     publicados, resumo = publicar(base_alertas, cfg)
     print(f"  {len(publicados)} alertas publicados em {len(resumo)} regras", flush=True)
     for r in resumo:
         print(f"    {r['n']:4}  {r['id']}")
     print("Gerando JSON do site…", flush=True)
     totais = montar(pagamentos, cfg, publicados, resumo, raiz)
+    regiao_path = raiz / "data" / "regiao.json"
+    regiao_path.write_text(
+        json.dumps(regiao_doc or {"habilitada": False}, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    print(f"  regiao.json {regiao_path.stat().st_size}", flush=True)
     validar(pagamentos, cfg, totais)
     print("Pronto. data/ atualizado.", flush=True)
     return publicados
