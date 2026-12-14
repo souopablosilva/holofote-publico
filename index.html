@@ -66,6 +66,7 @@ section.blk{padding:34px 0 6px}
     <div class="eyebrow" id="ey"></div>
     <h1 class="display" style="margin-top:8px">A prefeitura gastou <span class="tot" id="tot"></span> em <span id="ano"></span></h1>
     <p id="lead"></p>
+    <p class="small" id="novosLinha"></p>
     <div class="acts"><a class="btn" href="home-b-mapa.html">Explorar</a><a class="btn ghost" href="home-a-historia.html">Entenda em 1 minuto</a></div>
    </div>
    <div class="card dest">
@@ -104,6 +105,14 @@ document.getElementById('ey').textContent = 'Prefeitura de '+mun.nome+' · '+mun
 document.getElementById('ano').textContent = mun.exercicio;
 document.getElementById('subQuem').textContent = 'As 10 empresas e consórcios que mais receberam da prefeitura em '+mun.exercicio+'. Salários dos servidores não entram aqui.';
 const b = await load('base');
+let novosDoc = {ids: [], rotulo: ''};
+try {
+  const rn = await fetch('data/novos.json');
+  if (rn.ok) novosDoc = await rn.json();
+} catch (e) { /* a home segue sem o contador */ }
+const nNovos = (novosDoc.ids || []).length;
+const quandoNovos = novosDoc.rotulo || mun.sinc || '';
+document.getElementById('novosLinha').innerHTML = 'Atualizado em <b>'+esc(quandoNovos)+'</b>. <a href="atencao.html#novos=1">Novos desta semana: '+int(nNovos)+'</a>.';
 const orc = b.orc.bruto;
 const areas = b.areas.filter(a=>a.bruto>0);
 const fmt = (v) => String(Math.round(v));

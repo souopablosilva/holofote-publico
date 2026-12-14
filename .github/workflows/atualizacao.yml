@@ -1,0 +1,70 @@
+name: atualizacao
+
+on:
+  schedule:
+    # Segunda, 11:00 UTC. Para mudar a frequência, edite esta linha.
+    # Exemplos: "0 11 * * 3" quarta; "0 11 1 * *" todo dia 1.
+    - cron: "0 11 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: atualizacao-semanal
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configuração
+        id: cfg
+        run: python3 -m pipeline.atualizacao config
+
+      - name: Cache de CNPJ
+        if: steps.cfg.outputs.seguir == 'true'
+        uses: actions/cache@v4
+        with:
+          path: cache/cnpj
+          key: cnpj-${{ hashFiles('municipios/**/*.json') }}
+          restore-keys: |
+            cnpj-
+
+      - name: Pipeline
+        if: steps.cfg.outputs.seguir == 'true'
+        run: |
+          set +e
+          python3 -m pipeline "${{ steps.cfg.outputs.municipio }}" > /tmp/pipeline.log 2>&1
+          code=$?
+          cat /tmp/pipeline.log
+          exit $code
+
+      - name: Playwright
+        if: steps.cfg.outputs.seguir == 'true'
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Suíte
+        if: steps.cfg.outputs.seguir == 'true'
+        run: python -m unittest discover -s testes -t . -v
+
+      - name: Abrir pull request
+        if: success() && steps.cfg.outputs.seguir == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m pipeline.atualizacao publicar
+
+      - name: Registrar falha
+        if: failure() && steps.cfg.outputs.seguir == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m pipeline.atualizacao falha /tmp/pipeline.log

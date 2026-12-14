@@ -10,9 +10,12 @@ fornecedor pessoa jurídica. O CPF de pessoa física vem mascarado.
 """
 import csv
 import io
+import time
 import zipfile
 from pathlib import Path
 from urllib.request import Request, urlopen
+
+from pipeline.cortesia import repetir
 
 from pipeline.funcoes import classificar_funcao
 from pipeline.numeros import centavos, data_int, digitos, familia_modalidade, formatar_doc, limpar
@@ -27,9 +30,13 @@ def _baixar(url, destino):
         return destino
     destino.parent.mkdir(parents=True, exist_ok=True)
     req = Request(url, headers={"User-Agent": "OndeFoi/1.0"})
-    try:
+
+    def uma():
         with urlopen(req, timeout=180) as resp:
-            blob = resp.read()
+            return resp.read()
+
+    try:
+        blob = repetir(uma)
     except Exception as exc:
         print(f"  TCE sem arquivo {url}: {exc}", flush=True)
         return None
@@ -37,6 +44,7 @@ def _baixar(url, destino):
         print(f"  TCE resposta inesperada em {url}", flush=True)
         return None
     destino.write_bytes(blob)
+    time.sleep(1)
     return destino
 
 

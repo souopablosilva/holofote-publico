@@ -315,6 +315,10 @@ class TelaGenerica(unittest.TestCase):
                 }],
             }), encoding="utf-8")
             (raiz / "data" / "municipio.json").write_text(json.dumps(_municipio_minimo()), encoding="utf-8")
+            (raiz / "data" / "novos.json").write_text(
+                json.dumps({"atualizado_em": "2026-12-14", "rotulo": "14/12/2026", "ids": []}),
+                encoding="utf-8",
+            )
             (raiz / "data" / "alertas.json").write_text(json.dumps({
                 "faixas": {"alta": 70, "media": 45},
                 "regras": _regras(),

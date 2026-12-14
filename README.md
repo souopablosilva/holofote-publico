@@ -202,6 +202,18 @@ O cache é `cache/ia/<hash>.json`, hash da descrição normalizada mais a versã
 
 `index.html` é a home. O gráfico nomeia as maiores áreas e as que `grafico_areas.incluir` pede. Segurança Pública entra por essa lista, não por um corte fixo no JavaScript. `atencao.html` é a lista de pagamentos estranhos, com filtro por severidade, camada e regra.
 
+## Atualização semanal
+
+O workflow `.github/workflows/atualizacao.yml` roda o pipeline com busca real, confere o contrato e os totais (isso já acontece dentro do pipeline) e roda a suíte. Se tudo passa e os dados mudaram, ele abre um pull request. Não commita em `main`. Se a fonte falha ou os totais não batem, não abre PR: o motivo fica no log da Action e numa issue aberta com o título "Atualização semanal não abriu PR".
+
+O agendamento é semanal, segunda-feira às 11:00 UTC. Para mudar a frequência, edite a linha `cron` do workflow. Exemplos: `"0 11 * * 3"` é quarta; `"0 11 1 * *"` é todo dia 1.
+
+Para desligar o agendamento, ponha `"habilitada": false` em `atualizacao.json`, ou desative o workflow na aba Actions. O disparo manual ignora essa chave, para dar para testar com a atualização desligada.
+
+Para rodar na hora: no GitHub, Actions → **atualizacao** → **Run workflow**. Isso é o `workflow_dispatch`. O runner baixa a fonte de novo (o cache de pagamentos não entra no git). O cache de CNPJ fica no cache da Action, para não repetir essas consultas. Falha de rede espera e tenta de novo.
+
+O pipeline grava `data/novos.json` com os ids de alerta que não estavam na geração anterior. A home e a lista mostram "Novos desta semana" e a data da última atualização. Na primeira carga, sem arquivo anterior, a lista de novos fica vazia.
+
 ## Testes
 
 Um comando, sem rede. A suíte cobre o pipeline (fixture e, se `cache/paulinia` existir, o cache de Paulínia), cada regra de alerta, o contrato dos adaptadores, uma cidade fictícia em CSV e um smoke do site com Playwright.
