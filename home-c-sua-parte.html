@@ -1,0 +1,89 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E se fossem R$ 100? — Paulínia 2026</title><link rel="stylesheet" href="assets/app.css">
+<style>
+.hero{padding:28px 0 8px}
+.calc{display:grid;gap:16px}
+@media(min-width:960px){.calc{grid-template-columns:380px 1fr;align-items:start}.ctl{position:sticky;top:96px}}
+.out .big{font-size:clamp(40px,10vw,72px)}
+.ticker{font-family:var(--display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.ctl label{font-weight:600;display:block;margin:4px 0 6px}
+.areaRow{border-bottom:1px solid var(--line)}
+.areaRow button.row{width:100%;background:none;border:0;font:inherit;text-align:left;border-bottom:0}
+.areaRow .subs{padding:0 4px 12px 22px;display:none}
+.areaRow.open .subs{display:block}
+.subs div{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:5px 0;color:var(--ink2)}
+.subs b{color:var(--ink)}
+.stack{height:22px;margin:14px 0 4px}
+</style></head><body>
+<main id="main" class="wrap">
+<div class="hero">
+  <div class="eyebrow">Calculadora</div>
+  <h1 class="display" style="font-size:clamp(30px,6vw,48px)">E se fossem R$ 100?</h1>
+  <p class="lead">Digite um valor, como R$ 100 ou o seu IPTU, e veja como ele se divide entre escola, saúde, obras e o resto, na mesma proporção do que a prefeitura gastou em 2026.</p>
+</div>
+<div class="calc">
+  <div class="card ctl">
+    <label for="valor">Valor em reais</label>
+    <input type="number" id="valor" inputmode="decimal" value="100" min="1">
+    <div class="chips" style="margin-top:10px" role="group" aria-label="Valores prontos">
+      <button class="chip" data-v="100" aria-pressed="true">R$ 100</button>
+      <button class="chip" data-v="500">R$ 500</button>
+      <button class="chip" data-v="1000">R$ 1.000</button>
+    </div>
+    <p class="small muted" style="margin:12px 0 0">É uma comparação com o gasto da prefeitura. Não é o que você paga de imposto.</p>
+  </div>
+  <div class="out">
+    <div class="card">
+      <div class="small muted" id="rot">Se fossem R$ 100, iriam assim:</div>
+      <div class="big num" id="total">…</div>
+      <div class="stack" id="stack" aria-hidden="true"></div>
+      <div class="legend" id="leg"></div>
+      <p class="note" style="margin-top:14px" id="frase"></p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Divisão por área</h3><p class="small muted" style="margin:4px 0 6px">Toque numa área para ver o detalhe.</p>
+      <div id="areas"></div>
+    </div>
+    <details class="card" style="margin-top:16px" id="secMorador">
+      <summary>Outra conta: dividir o gasto pelo número de moradores</summary>
+      <p class="small muted">Se os <span id="orcT"></span> gastos em 2026 fossem divididos igualmente pelos <span id="popT"></span> moradores de Paulínia, daria <b id="pmT"></b> para cada um. É só uma média para comparar cidades, não o que cada pessoa pagou ou recebeu.</p>
+      <button class="chip" id="usarMorador">Ver a divisão desse valor</button>
+      <div id="m-familia" style="margin-top:10px"><label for="pessoas">Ou multiplicar pelas pessoas da casa: <span id="pv">3</span></label><input type="range" id="pessoas" min="1" max="8" value="3"><button class="chip" id="usarCasa">Ver a divisão para a casa</button></div>
+    </details>
+    <div class="card" style="margin-top:16px"><div class="small muted">Enquanto você está nesta página, a prefeitura pagou em média</div><div class="ticker" id="ticker" aria-live="off">R$ 0</div><div class="small muted" id="ritmo"></div></div>
+  </div>
+</div>
+</main>
+<script type="module">
+import { chrome, load, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, esc } from './assets/lib.js';
+chrome('inicio');
+const b=await load('base'); const orc=b.orc.bruto; const areas=b.areas.filter(a=>a.bruto>0);
+let modo='valor';
+const pessoas=document.getElementById('pessoas'), valor=document.getElementById('valor');
+const valorAtual=()=> modo==='morador'?b.orc.porMorador: modo==='familia'? b.orc.porMorador*+pessoas.value : Math.max(0,Math.round((+valor.value||0)*100));
+document.getElementById('orcT').textContent=brlShort(orc); document.getElementById('popT').textContent=int(b.pop); document.getElementById('pmT').textContent=brl(b.orc.porMorador);
+function render(){
+  const V=valorAtual();
+  document.getElementById('rot').textContent= modo==='morador'?'Média por morador, dividida assim:': modo==='familia'?'Média por morador × '+pessoas.value+' pessoas, dividida assim:':'Se fossem '+brl(V)+', iriam assim:';
+  document.getElementById('total').textContent=brl(V);
+  const tipos=['fornecedor','folha','iprev'];
+  document.getElementById('stack').innerHTML=tipos.map(k=>'<span style="width:'+(b.blocos[k]/orc*100)+'%;background:'+TIPO[k][2]+'"></span>').join('');
+  document.getElementById('leg').innerHTML=tipos.map(k=>'<span><span class="dot" style="background:'+TIPO[k][2]+'"></span> '+TIPO[k][0]+' <b>'+brl(V*b.blocos[k]/orc)+'</b></span>').join('');
+  const e=areas[0], s=areas[1];
+  document.getElementById('frase').innerHTML='De cada <b>R$ 100</b> gastos pela prefeitura, <b>R$ '+(e.bruto/orc*100).toFixed(0)+'</b> vão para educação e <b>R$ '+(s.bruto/orc*100).toFixed(0)+'</b> para saúde. Desse valor, isso dá <b>'+brl(V*e.bruto/orc)+'</b> e <b>'+brl(V*s.bruto/orc)+'</b>.';
+  const mx=areas[0].bruto;
+  const abertos=[...document.querySelectorAll('.areaRow.open')].map(x=>x.dataset.s);
+  document.getElementById('areas').innerHTML=areas.map(a=>'<div class="areaRow'+(abertos.includes(a.slug)?' open':'')+'" data-s="'+a.slug+'"><button class="row" aria-expanded="'+abertos.includes(a.slug)+'"><span class="t"><span class="dot" style="background:'+corArea(a.slug)+'"></span> '+esc(a.nome)+'</span><span class="v">'+brl(V*a.bruto/orc)+'</span><span class="s">R$ '+(a.bruto/orc*100).toFixed(0)+' de cada R$ 100 · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mx*100)+'%;background:'+corArea(a.slug)+'"></i></span></button><div class="subs">'+a.subs.slice(0,6).map(sb=>'<div><span>'+esc(sb.nome)+'</span><b>'+brl(V*sb.bruto/orc)+'</b></div>').join('')+'<div><a href="area.html?a='+a.slug+'">Abrir '+esc(a.nome)+' →</a></div></div></div>').join('');
+  document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed', modo==='valor' && +x.dataset.v===+valor.value));
+}
+document.getElementById('areas').onclick=e=>{const r=e.target.closest('.areaRow'); if(!r||e.target.closest('a')) return; r.classList.toggle('open'); r.querySelector('button').setAttribute('aria-expanded',r.classList.contains('open'));};
+document.querySelectorAll('[data-v]').forEach(bt=>bt.onclick=()=>{modo='valor'; valor.value=bt.dataset.v; render();});
+valor.oninput=()=>{modo='valor'; render();};
+document.getElementById('usarMorador').onclick=()=>{modo='morador'; render();};
+document.getElementById('usarCasa').onclick=()=>{modo='familia'; render();};
+pessoas.oninput=()=>{document.getElementById('pv').textContent=pessoas.value;};
+render();
+const porSeg=orc/(343*86400); const t0=performance.now();
+document.getElementById('ritmo').textContent='Média de '+brlShort(orc/343)+' por dia, ou '+brl(porSeg*60)+' por minuto.';
+setInterval(()=>{document.getElementById('ticker').textContent=brl(porSeg*(performance.now()-t0)/1000);},250);
+</script></body></html>

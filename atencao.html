@@ -1,0 +1,68 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pontos de atenção — Paulínia 2026</title><link rel="stylesheet" href="assets/app.css">
+<style>
+.hero{padding:24px 0 8px}
+.alertas{display:grid;gap:12px}
+@media(min-width:760px){.alertas{grid-template-columns:repeat(4,1fr)}}
+.alerta{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;min-height:150px}
+.alerta[aria-pressed=true]{outline:3px solid var(--warn);}
+.alerta b{font-family:var(--display);font-size:30px;letter-spacing:-.02em;color:var(--warn)}
+.alerta span{font-size:14px;color:var(--ink2)}
+.funil div{margin:10px 0}
+.funil .barra{height:38px;border-radius:10px;background:#34445A;color:#fff;display:flex;align-items:center;padding:0 12px;font-weight:700;font-size:14px;white-space:nowrap;min-width:fit-content}
+#amparo{height:380px}
+.proc{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.proc .small{grid-column:1/-1}
+.disc{border-left:4px solid var(--accent);padding:10px 14px;background:#F4EFE4;border-radius:0 12px 12px 0;font-size:14px}
+</style></head><body>
+<main id="main" class="wrap">
+<div class="hero"><div class="eyebrow">Pontos de atenção</div><h1 class="display" style="font-size:clamp(28px,6vw,44px)">O que vale perguntar à prefeitura</h1>
+<p class="lead">Números calculados a partir dos dados públicos. São perguntas, não acusações: contratar sem licitação é permitido em vários casos.</p></div>
+<div class="alertas" id="alertas"></div>
+<section id="det"></section>
+<section><div class="card"><h2 style="font-size:22px">De onde vem a resposta “por que foi gasto”</h2><p class="small muted">Quantos pagamentos têm o processo publicado e quantos têm a justificativa por escrito.</p><div class="funil" id="funil"></div></div></section>
+</main>
+<script src="vendor/echarts.min.js"></script>
+<script type="module">
+import { chrome, load, brl, brlShort, brlInt, int, pct, esc, titulo } from './assets/lib.js';
+chrome('atencao');
+const [b,PR]=await Promise.all([load('base'),load('proc')]);
+const cob=b.pncp.cobertura, em=b.pncp.porAmparo.find(x=>x.nome.includes('75, VIII')), sd=b.semDisputa, c=b.concentracao;
+const A=[
+ {k:'emerg',v:brlShort(em.bruto),t:'em contratos de emergência, sem licitação ('+em.processos+' processos)'},
+ {k:'semdoc',v:brlShort(cob.diretaSemMaterial.bruto),t:'em contratações diretas sem nenhum documento no PNCP'},
+ {k:'conc',v:c.metade.n+' empresas',t:'ficaram com metade do que foi pago a fornecedores'},
+ {k:'semdisp',v:pct(sd.bruto/(sd.bruto+sd.comDisputa+sd.outro),0),t:'do pago a empresas foi sem disputa ('+brlShort(sd.bruto)+')'}
+];
+let sel='emerg';
+const al=document.getElementById('alertas');
+function cards(){ al.innerHTML=A.map(a=>'<button class="alerta" aria-pressed="'+(a.k===sel)+'" data-k="'+a.k+'"><b>'+a.v+'</b><span>'+a.t+'</span><span class="small" style="color:var(--brand);font-weight:600;margin-top:auto">Ver detalhe ↓</span></button>').join(''); }
+al.onclick=e=>{const x=e.target.closest('[data-k]'); if(!x) return; sel=x.dataset.k; cards(); det(); document.getElementById('det').scrollIntoView({behavior:'smooth'});};
+const D=document.getElementById('det'); let ch;
+function det(){
+  ch?.dispose(); ch=null;
+  if(sel==='emerg'){
+    const L=Object.entries(PR.proc).filter(([k,q])=>(q.amparoLei||'').includes('75, VIII')).map(([k,q])=>({k,...q})).sort((a,b)=>b.pag.bruto-a.pag.bruto);
+    D.innerHTML='<div class="card"><h2 style="font-size:22px">Contratos de emergência</h2><p class="small muted">A lei 14.133 (art. 75, VIII) permite contratar sem licitação em emergência ou calamidade, por até 1 ano. Pergunta útil: qual era a emergência e por que não deu para licitar antes?</p>'+
+    L.slice(0,12).map(q=>'<div class="proc"><b>'+esc(q.objeto.slice(0,140).toLowerCase())+'</b><b class="num">'+brlShort(q.pag.bruto)+'</b><div class="small muted">'+esc(q.pag.favorecidos.map(f=>titulo(f.nome)).join(', '))+' · processo '+esc(q.proc)+' · <a href="'+q.url+'" rel="noopener">PNCP</a></div></div>').join('')+'<p class="small muted">Mostrando 12 de '+L.length+' processos ligados a pagamentos de 2026.</p></div>';
+  } else if(sel==='semdoc'){
+    D.innerHTML='<div class="card"><h2 style="font-size:22px">Contratações diretas, por motivo</h2><p class="small muted">Dispensa e inexigibilidade ligadas ao PNCP, somadas pelo artigo da lei usado. Toque numa barra para ler o que o artigo permite.</p><div id="amparo"></div><p id="amp" class="note"></p><p class="disc">Além disso, <b>'+int(cob.diretaSemMaterial.n)+' pagamentos</b> ('+brl(cob.diretaSemMaterial.bruto)+') foram de contratação direta e não acharam nenhum processo no PNCP. Pode estar no Diário Oficial; vale pedir via Lei de Acesso à Informação.</p></div>';
+    ch=echarts.init(document.getElementById('amparo')); const L=[...b.pncp.porAmparo].reverse();
+    const nome=s=>(s.match(/Art\. \d+, [IVXL]+/)||[s])[0];
+    ch.setOption({grid:{left:110,right:70,top:6,bottom:6},xAxis:{show:false},yAxis:{type:'category',data:L.map(x=>nome(x.nome)),axisTick:{show:false},axisLine:{show:false}},tooltip:{formatter:i=>esc(L[i.dataIndex].nome)+'<br><b>'+brlShort(i.value)+'</b>'},
+      series:[{type:'bar',data:L.map(x=>({value:x.bruto,itemStyle:{color:x.nome.includes('75, VIII')?'#A13A2E':'#34445A',borderRadius:[0,6,6,0]}})),label:{show:true,position:'right',formatter:i=>brlShort(i.value)},barWidth:'62%'}]});
+    const show=i=>{const x=L[i]; document.getElementById('amp').innerHTML='<b>'+esc(x.nome)+'</b><br>'+brl(x.bruto)+' em '+x.n+' pagamentos e '+x.processos+' processos.';}; show(L.length-1);
+    ch.on('click',e=>show(e.dataIndex));
+  } else if(sel==='conc'){
+    const T=c.topEmpresas; const mx=T[0].bruto;
+    D.innerHTML='<div class="card"><h2 style="font-size:22px">Quem mais recebeu</h2><p class="small muted">As 10 maiores levaram '+brlShort(c.top10.bruto)+' ('+pct(c.top10.bruto/c.brutoFornecedores,0)+' do pago a fornecedores). Concentração alta não é irregular, mas aumenta a dependência de poucos contratos.</p><ul class="rows">'+T.map((t,i)=>'<li><a class="row" href="empresa.html?id='+t.id+'"><span class="t">'+(i+1)+'. '+esc(titulo(t.nome))+'</span><span class="v">'+brlShort(t.bruto)+'</span><span class="bar"><i style="width:'+(t.bruto/mx*100)+'%"></i></span></a></li>').join('')+'</ul></div>';
+  } else {
+    const R=sd.ranking; const mx=R[0].brutoTotal;
+    D.innerHTML='<div class="card"><h2 style="font-size:22px">Quem mais recebeu sem disputa</h2><p class="small muted">Parte laranja: recebido por dispensa ou inexigibilidade. Cinza: o resto do que a empresa recebeu. Algumas são concessionárias (luz, água), onde não há concorrência.</p><ul class="rows">'+R.map(r=>'<li><a class="row" href="empresa.html?id='+r.id+'"><span class="t">'+esc(titulo(r.nome))+'</span><span class="v">'+brlShort(r.brutoSemDisputa)+'</span><span class="s">'+esc(r.area)+' · '+pct(r.brutoSemDisputa/r.brutoTotal,0)+' do que recebeu</span><span class="bar" style="display:flex"><i style="width:'+(r.brutoSemDisputa/mx*100)+'%;background:#A13A2E;border-radius:0"></i><i style="width:'+((r.brutoTotal-r.brutoSemDisputa)/mx*100)+'%;background:#CFCBC0;border-radius:0"></i></span></a></li>').join('')+'</ul></div>';
+  }
+}
+const F=[['Pagamentos publicados',b.totais.n,b.totais.bruto],['Ligados a um processo no PNCP',cob.ligados.n,cob.ligados.bruto],['Com o texto da justificativa',cob.comTexto.n,cob.comTexto.bruto]];
+document.getElementById('funil').innerHTML=F.map(f=>'<div><div class="small" style="margin-bottom:4px"><b>'+esc(f[0])+'</b> · '+brlShort(f[2])+'</div><div class="barra" style="width:'+Math.max(f[1]/F[0][1]*100,22)+'%">'+int(f[1])+'</div></div>').join('')+'<p class="small muted">Só '+pct(cob.comTexto.n/b.totais.n,1)+' dos pagamentos têm a justificativa por escrito encontrada. O portal da prefeitura não publica esse texto.</p>';
+cards(); det();
+addEventListener('resize',()=>ch?.resize());
+</script></body></html>

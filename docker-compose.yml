@@ -1,0 +1,6 @@
+services:
+  portal:
+    build: .
+    image: onde-foi-paulinia
+    ports:
+      - "8080:80"

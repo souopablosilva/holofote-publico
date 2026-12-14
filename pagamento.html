@@ -1,0 +1,63 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pagamento — Paulínia 2026</title><link rel="stylesheet" href="assets/app.css">
+<style>
+.hero{padding:20px 0 8px}
+.hero h1{font-size:clamp(24px,5.6vw,36px);line-height:1.15;max-width:28ch}
+.hero .big{font-size:clamp(42px,11vw,72px);margin:14px 0 4px}
+.q{display:grid;grid-template-columns:34px 1fr;gap:4px 12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border:0}
+.q .n{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+.q h3{margin:4px 0 6px}
+.q p{margin:4px 0;color:var(--ink2)}
+.flow{display:grid;grid-template-columns:1fr;gap:8px}
+.flow div{display:flex;justify-content:space-between;padding:10px 12px;border-radius:12px;background:#F2F0EA}
+.flow div.liq{background:var(--brand-2);font-weight:700}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.path .chip{min-height:34px;font-size:13px}
+blockquote{margin:8px 0;padding:10px 14px;border-left:4px solid var(--accent);background:#F4EFE4;border-radius:0 10px 10px 0;font-size:14px;color:var(--ink2)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}dt{color:var(--ink3)}dd{margin:0}
+.pay{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;font-size:14px}
+</style></head><body>
+<main id="main" class="wrap">
+<nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="busca.html">Buscar</a><span class="sep">›</span><b id="cId"></b></nav>
+<div class="hero"><div class="eyebrow" id="ey"></div><h1 class="display" id="h1"></h1><div class="big num" id="valor"></div><div class="chips" id="pills" style="margin-top:8px"></div></div>
+<div class="grid g-side" style="margin-top:12px">
+  <div class="card"><div class="eyebrow">Por que foi gasto</div><h2 style="margin:6px 0 2px;font-size:24px">3 perguntas, 3 respostas</h2><div id="porque"></div></div>
+  <div class="grid">
+    <div class="card"><h3>Quanto chegou a quem recebeu</h3><div class="flow" id="flow" style="margin-top:10px"></div><p class="small muted" style="margin:8px 0 0">Descontos são impostos e retenções que a prefeitura segura e repassa.</p></div>
+    <div class="card"><h3>Onde entra no orçamento</h3><div class="path" id="path" style="margin-top:10px"></div><p class="small muted" id="fonte" style="margin:10px 0 0"></p></div>
+    <div class="card"><h3>Outros pagamentos para o mesmo favorecido</h3><div id="outros"></div></div>
+  </div>
+</div>
+<details class="card" style="margin-top:16px"><summary>Dados técnicos (como no portal oficial)</summary><dl id="tec"></dl></details>
+</main>
+<script type="module">
+import { chrome, load, pagamentos, qs, brl, brlShort, int, pct, corArea, FAM, TIPO, esc, titulo, frase, dataBR, dataCurta } from './assets/lib.js';
+chrome('buscar');
+const [P,PR]=await Promise.all([pagamentos(),load('proc')]);
+const id=+(qs('id')||170700); const p=P.find(x=>x.id===id);
+document.getElementById('cId').textContent='Pagamento '+int(id);
+const fav=titulo(p.fav); const itens=(p.desc||'').split(' | ');
+const curto=(s,n)=>s.length<=n?s.replace(/[.;:]$/,''):s.slice(0,s.lastIndexOf(' ',n)).replace(/[,;:]$/,'')+'…';
+const isFolha=p.bucket==='folha'||p.bucket==='iprev';
+document.getElementById('ey').textContent=dataBR(p.data);
+document.getElementById('h1').innerHTML= isFolha? 'A prefeitura pagou a folha de servidores de <b>'+esc(p.area||'')+'</b>' : 'A prefeitura pagou <b>'+esc(fav)+'</b> por '+esc(curto(frase(itens[0]).toLowerCase(),80));
+document.getElementById('valor').textContent=brl(p.bruto);
+const f=FAM[p.fam]||FAM.nao_informada;
+document.getElementById('pills').innerHTML='<a class="chip" href="area.html?a='+p.areaSlug+'"><span class="dot" style="background:'+corArea(p.areaSlug)+'"></span>'+esc(p.area||'Sem área')+'</a><span class="chip">'+TIPO[p.bucket][0]+'</span>'+(f.disputa===false?'<span class="chip" style="border-color:#DDB3AC;color:var(--warn)">Sem disputa</span>':f.disputa===true?'<span class="chip" style="border-color:#BFC6D0;color:var(--brand)">Com disputa</span>':'');
+const link=PR.porPag[id]; const proc=link&&PR.proc[link[0]];
+const q1='<div class="q"><div class="n">1</div><div><h3>O que foi comprado?</h3>'+itens.slice(0,4).map(t=>'<p>• '+esc(frase(t))+'</p>').join('')+(itens.length>4?'<p class="small muted">e mais '+(itens.length-4)+' itens</p>':'')+'</div></div>';
+const q2='<div class="q"><div class="n">2</div><div><h3>Como '+(isFolha?'foi pago':'a empresa foi escolhida')+'?</h3><p><b>'+esc(f.nome)+'.</b> '+esc(f.txt)+'</p>'+(p.mod&&p.mod!=='Não Aplicavel'?'<p class="small muted">No portal: '+esc(p.mod)+(p.proc?' · processo '+esc(p.proc):'')+'</p>':'')+'</div></div>';
+let q3='<div class="q"><div class="n">3</div><div><h3>Qual foi a justificativa?</h3>';
+if(proc){ q3+='<p><b>'+esc(proc.amparo)+'</b></p><p>Objeto do contrato: '+esc((proc.objeto||'').slice(0,260).toLowerCase())+'</p>'+(proc.just?'<blockquote>“'+esc(proc.just.slice(0,420))+'…”<br><span class="small">Trecho lido do documento publicado no PNCP</span></blockquote>':'<p class="small muted">O documento não traz um texto de justificativa que a leitura automática conseguisse separar.</p>')+'<p><a class="btn ghost" href="'+proc.url+'" rel="noopener">Ver o processo no PNCP</a></p><p class="small muted">Ligação '+(link[1]==='alta'?'<span class="pill ok">confiança alta</span>':'<span class="pill info">confiança média</span>')+' · '+esc(link[2])+'</p>'; }
+else if(isFolha||p.fam==='nao_se_aplica'){ q3+='<p>Este tipo de pagamento não passa por licitação, então não há justificativa de contratação. É uma obrigação: salário, imposto, conta ou dívida.</p>'; }
+else { q3+='<p class="note warn">Não achamos este processo publicado no PNCP. A justificativa pode estar no Diário Oficial ou no processo físico da prefeitura.</p>'+(p.proc?'<p class="small">Para pedir: processo <b>'+esc(p.proc)+'</b> via Lei de Acesso à Informação.</p>':''); }
+q3+='</div></div>';
+document.getElementById('porque').innerHTML=q1+q2+q3;
+document.getElementById('flow').innerHTML='<div><span>Valor do pagamento</span><b class="num">'+brl(p.bruto)+'</b></div><div><span>− Descontos e impostos</span><b class="num">'+brl(p.descontos)+'</b></div><div class="liq"><span>Chegou na conta</span><b class="num">'+brl(p.liquido)+'</b></div>';
+document.getElementById('path').innerHTML=[p.area,p.sub,p.org,p.prog,p.acao].filter(Boolean).map((t,i)=>(i?'<span class="muted">›</span>':'')+'<span class="chip">'+esc(t)+'</span>').join('');
+document.getElementById('fonte').textContent=p.fonte?'Dinheiro saiu da fonte: '+p.fonte.split(' — ')[1]+(p.fonte.startsWith('01')?' (caixa da própria prefeitura)':p.fonte.startsWith('02')?' (repasse do Estado)':p.fonte.startsWith('05')?' (repasse da União)':''):'';
+const outros=P.filter(x=>x.docId===p.docId&&x.id!==id).sort((a,b)=>b.data-a.data);
+document.getElementById('outros').innerHTML=(isFolha?'<p class="small muted">Folha: a prefeitura aparece como favorecida. São '+int(outros.length)+' outros lançamentos de folha.</p>':outros.slice(0,5).map(x=>'<a class="pay" href="pagamento.html?id='+x.id+'"><span>'+dataCurta(x.data)+' · '+esc(frase(x.desc).slice(0,60))+'</span><b class="num">'+brlShort(x.bruto)+'</b></a>').join('')+'<p><a href="empresa.html?id='+p.docId+'">Ver os '+int(outros.length+1)+' pagamentos de '+esc(fav)+' →</a></p>');
+document.getElementById('tec').innerHTML=[['Favorecido',p.fav],['CNPJ/CPF',p.docId],['Natureza',p.nat],['Modalidade',p.mod],['Processo',p.proc],['Secretaria',p.org],['Programa',p.prog],['Ação',p.acao],['Fonte',p.fonte],['ID',p.id]].filter(x=>x[1]).map(x=>'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>').join('');
+</script></body></html>

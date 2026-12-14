@@ -1,0 +1,67 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quem recebeu — Paulínia 2026</title><link rel="stylesheet" href="assets/app.css">
+<style>
+.hero{padding:20px 0 8px}
+.hero .big{font-size:clamp(40px,10vw,68px);margin:12px 0 4px}
+#meses{height:170px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media(min-width:760px){.facts{grid-template-columns:repeat(4,1fr)}}
+.facts .card{padding:14px}
+.pay{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.pay:hover{background:#fff}.pay span.l{grid-column:1/-1}
+.modo{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.proc{padding:12px 0;border-bottom:1px solid var(--line)}
+</style></head><body>
+<main id="main" class="wrap">
+<nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="index.html#quem-recebeu">Quem mais recebeu</a><span class="sep">›</span><b id="cNome"></b></nav>
+<div class="hero">
+  <div class="eyebrow" id="ey"></div>
+  <h1 class="display" id="nome" style="font-size:clamp(26px,6vw,44px)"></h1>
+  <div class="muted small" id="doc"></div>
+  <div class="big num" id="valor"></div>
+  <div id="resumo" class="lead"></div>
+  <div class="facts" id="facts"></div>
+</div>
+<div class="grid g2" style="margin-top:16px">
+  <div class="card"><h3>Como foi contratada</h3><p class="small muted" style="margin:4px 0 8px">A forma de escolha informada em cada pagamento.</p><div id="modos"></div></div>
+  <div class="card"><h3>Mês a mês</h3><div id="meses"></div><h3 style="margin-top:10px">Em que áreas</h3><div id="areas"></div></div>
+</div>
+<div class="card" style="margin-top:16px" id="procCard"><h3>Contratos encontrados no PNCP</h3><p class="small muted" style="margin:4px 0 0">PNCP é o portal nacional onde as prefeituras publicam contratações.</p><div id="procs"></div></div>
+<div class="card" style="margin-top:16px"><h3>Todos os pagamentos</h3><input type="search" id="q" placeholder="Filtrar pela descrição" aria-label="Filtrar pagamentos" style="margin:10px 0"><div id="pags"></div><button class="chip" id="mais" style="margin-top:12px">Ver mais</button></div>
+</main>
+<script src="vendor/echarts.min.js"></script>
+<script type="module">
+import { chrome, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, FAM, MESES, MESES_LONGO, esc, titulo, frase, dataCurta, dataBR } from './assets/lib.js';
+chrome('explorar');
+const id=qs('id')||'54531556000133';
+const [b,E,P,PR]=await Promise.all([load('base'),load('emp'),pagamentos(),load('proc')]);
+const c=E.find(x=>x.id===id); const R=P.filter(p=>p.docId===id).sort((a,b)=>b.bruto-a.bruto);
+const nome=titulo(c.nome); document.title=nome+' — Paulínia 2026';
+document.getElementById('cNome').textContent=nome; document.getElementById('nome').textContent=nome;
+document.getElementById('doc').textContent=(c.pessoa==='pj'?'CNPJ ':'CPF ')+c.doc;
+const forn=E.filter(x=>!['45751435000106','04882772000155'].includes(x.id)&&x.blocos.fornecedor>0).sort((a,b)=>b.blocos.fornecedor-a.blocos.fornecedor);
+const rank=forn.findIndex(x=>x.id===id)+1;
+document.getElementById('ey').textContent= rank? 'Nº '+rank+' entre '+int(b.concentracao.nFornecedores)+' fornecedores':'Favorecido';
+document.getElementById('valor').textContent=brlExtenso(c.bruto);
+const fornTot=b.concentracao.brutoFornecedores;
+document.getElementById('resumo').innerHTML='<span class="small muted">'+brl(c.bruto)+'</span><br>recebidos em <b>'+int(c.n)+' pagamentos</b>, de '+dataBR(c.de)+' a '+dataBR(c.ate)+'.'+(c.blocos.fornecedor? ' É <b>'+pct(c.blocos.fornecedor/fornTot,1)+'</b> de tudo o que a prefeitura pagou a empresas.':'');
+const semDisp=c.mods.filter(m=>['dispensa','inexigibilidade'].includes(m.cod)).reduce((s,m)=>s+m.bruto,0);
+const med=c.bruto/c.n;
+document.getElementById('facts').innerHTML=[
+ ['De cada R$ 100 pagos a empresas', c.blocos.fornecedor? 'R$ '+(c.blocos.fornecedor/b.concentracao.brutoFornecedores*100).toFixed(2).replace('.',','):'—'],['Pagamento médio',brlShort(med)],['Sem disputa',pct(semDisp/c.bruto,0)],['Maior pagamento',brlShort(R[0]?.bruto||0)]
+].map(f=>'<div class="card"><div class="small muted">'+f[0]+'</div><b class="num" style="font-size:20px">'+f[1]+'</b></div>').join('');
+document.getElementById('modos').innerHTML=c.mods.sort((a,b)=>b.bruto-a.bruto).map(m=>{const f=FAM[m.cod]||{nome:m.cod,txt:''}; const pillc=f.disputa===true?'ok':f.disputa===false?'alerta':''; const pt=f.disputa===true?'com disputa':f.disputa===false?'sem disputa':'—';
+  return '<div class="modo"><div><b>'+esc(f.nome)+'</b> <span class="pill '+pillc+'">'+pt+'</span><div class="small muted">'+esc(f.txt)+'</div></div><div class="num" style="text-align:right;white-space:nowrap"><b>'+brlShort(m.bruto)+'</b><div class="small muted">'+pct(m.bruto/c.bruto,0)+'</div></div></div>';}).join('');
+const ch=echarts.init(document.getElementById('meses')); addEventListener('resize',()=>ch.resize());
+ch.setOption({grid:{left:4,right:4,top:10,bottom:22},xAxis:{type:'category',data:MESES,axisTick:{show:false},axisLine:{show:false}},yAxis:{show:false},tooltip:{trigger:'axis',valueFormatter:v=>brlShort(v)},series:[{type:'bar',data:c.meses,barWidth:'60%',itemStyle:{color:'#A8703A',borderRadius:[4,4,0,0]}}]});
+document.getElementById('areas').innerHTML=c.areas.map(a=>'<a class="modo" style="text-decoration:none;color:inherit" href="area.html?a='+a.slug+'"><span><span class="dot" style="background:'+corArea(a.slug)+'"></span> '+esc(a.nome)+'</span><b>'+brlShort(a.bruto)+'</b></a>').join('');
+// processos
+const procs=new Map(); R.forEach(p=>{const l=PR.porPag[p.id]; if(l){const o=procs.get(l[0])||{id:l[0],v:0,n:0,conf:l[1]}; o.v+=p.bruto; o.n++; procs.set(l[0],o);}});
+const PL=[...procs.values()].sort((a,b)=>b.v-a.v);
+document.getElementById('procs').innerHTML=PL.length? PL.slice(0,8).map(x=>{const q=PR.proc[x.id]; return '<div class="proc"><div style="display:flex;justify-content:space-between;gap:10px"><b>'+esc(q.mod)+' · processo '+esc(q.proc)+'</b><b class="num">'+brlShort(x.v)+'</b></div><div class="small">'+esc((q.objeto||'').slice(0,220))+'</div><div class="small muted">'+esc(q.amparo||'')+' · <a href="'+q.url+'" rel="noopener">abrir no PNCP</a></div></div>';}).join('') : '<p class="note warn" style="margin-top:10px">Nenhum pagamento desta empresa foi ligado a um processo publicado no PNCP. Isso não quer dizer que o processo não exista: pode estar só no Diário Oficial ou ser anterior a 2021.</p>';
+let lim=12; const q=document.getElementById('q');
+function lista(){ const t=q.value.trim().toLowerCase(); const L=R.filter(p=>!t||(p.desc||'').toLowerCase().includes(t));
+  document.getElementById('pags').innerHTML=L.slice(0,lim).map(p=>'<a class="pay" href="pagamento.html?id='+p.id+'"><span>'+esc(frase(p.desc))+'</span><b class="num">'+brlShort(p.bruto)+'</b><span class="l small muted">'+dataCurta(p.data)+' · '+esc(p.area||'')+'</span></a>').join('')||'<p class="muted">Nada encontrado.</p>';
+  const m=document.getElementById('mais'); m.hidden=L.length<=lim; m.textContent='Ver mais ('+(L.length-lim)+')'; }
+q.oninput=()=>{lim=12;lista();}; document.getElementById('mais').onclick=()=>{lim+=24;lista();}; lista();
+</script></body></html>

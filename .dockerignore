@@ -1,0 +1,7 @@
+.git
+node_modules
+shots
+tools
+*.md
+*.log
+__pycache__

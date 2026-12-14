@@ -1,0 +1,112 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De cada R$ 100 que a prefeitura gasta… — Paulínia 2026</title><link rel="stylesheet" href="assets/app.css">
+<style>
+.hero{padding:36px 0 8px}
+.hero .big{margin:14px 0 6px}
+.story{display:grid;gap:0}
+.sticky{position:sticky;top:57px;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.waffle{width:100%;display:grid;grid-template-columns:repeat(20,1fr);gap:3px;max-width:520px;margin:0 auto}
+.waffle i{aspect-ratio:1;border-radius:3px;background:#DAD6CE;transition:background .5s, transform .3s, opacity .4s}
+.waffle i.off{opacity:.18}
+.wctx{max-width:520px;margin:0 auto 8px;font-size:13px;color:var(--ink2);text-align:center}
+.wlabel{max-width:520px;margin:8px auto 0;min-height:44px}
+.step .anc{font-size:17px;color:var(--ink);line-height:1.45}
+.step .n{margin:10px 0 2px}
+.step .nl{font-size:14px;color:var(--ink3);margin-top:0}
+@media(max-width:899px){.waffle{max-width:min(100%, 26vh);gap:2px}.sticky{padding:8px 0 8px}.wctx{margin-bottom:6px;font-size:12px}.step{min-height:70vh}}
+.step{min-height:100vh;display:flex;align-items:center;padding:24px 0}
+@media(max-width:899px){.step{align-items:flex-start;padding-top:calc(var(--stick,260px) + 14px);padding-bottom:96px}}
+.step .card{max-width:460px;opacity:.35;transition:opacity .3s}
+.step.ativo .card{opacity:1}
+.step h2{margin-bottom:8px}
+.step p{margin:8px 0;color:var(--ink2)}
+.step .n{font-family:var(--display);font-size:clamp(32px,9vw,40px);font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.05}
+@media(min-width:900px){
+  .waffle{grid-template-columns:repeat(10,1fr);gap:6px;max-width:440px}
+  .story{grid-template-columns:1fr 1fr;gap:56px}
+  .sticky{order:2;top:90px;height:calc(100vh - 120px);display:flex;flex-direction:column;justify-content:center;border:0}
+  .steps{order:1}
+}
+.arealist .row .t{display:flex;gap:8px;align-items:center}
+</style></head><body>
+<main id="main">
+<div class="wrap hero">
+  <div class="eyebrow">Paulínia · 2 jan a 10 dez de 2026</div>
+  <h1 class="display" style="margin-top:8px">De cada R$ 100<br>que a prefeitura gasta…</h1>
+  <p class="lead">Em 2026 a prefeitura de Paulínia gastou <b id="tot"></b>. Para ficar fácil de entender, imagine que foram <b>R$ 100</b>. Veja para onde foi cada real.</p>
+  <p class="small muted">Role a página ↓</p>
+</div>
+<div class="wrap story">
+  <div class="sticky"><div class="wctx" id="wctx"></div><div class="waffle" id="waffle" role="img" aria-label="100 quadradinhos que representam o gasto total"></div><div class="wlabel legend" id="wlabel"></div></div>
+  <div class="steps" id="steps"></div>
+</div>
+<section class="wrap" id="explorar">
+  <div class="eyebrow">Agora explore</div>
+  <h2 style="margin:6px 0 14px">Escolha uma área</h2>
+  <ul class="rows arealist" id="areas"></ul>
+  <p style="margin-top:20px"><a class="btn" href="home-b-mapa.html">Ver o mapa completo do dinheiro</a></p>
+</section>
+</main>
+<script type="module">
+import { chrome, load, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, esc } from './assets/lib.js';
+chrome('inicio');
+const b = await load('base');
+const orc = b.orc.bruto, pmor = b.orc.porMorador;
+document.getElementById('tot').textContent = brlShort(orc).replace(' bi',' bilhões');
+document.getElementById('wctx').innerHTML = '100 quadradinhos = <b>R$ 100</b> · cada um = <b>R$ 1</b> de cada R$ 100 gastos';
+// distribuir 100 quadrados por maior resto
+function dist(items){ const tot=items.reduce((s,x)=>s+x.v,0); const r=items.map(x=>({...x,q:Math.floor(x.v/tot*100),rest:(x.v/tot*100)%1})); let f=100-r.reduce((s,x)=>s+x.q,0); [...r].sort((a,b)=>b.rest-a.rest).slice(0,f).forEach(x=>x.q++); const out=[]; r.forEach(x=>{for(let i=0;i<x.q;i++) out.push(x)}); return out; }
+const W = document.getElementById('waffle'); for(let i=0;i<100;i++) W.appendChild(document.createElement('i'));
+const sq=[...W.children];
+const areas=b.areas.filter(a=>a.bruto>0);
+const tipos=['fornecedor','folha','iprev'].map(k=>({k,v:b.blocos[k],nome:TIPO[k][0],cor:TIPO[k][2]}));
+const topAreas=areas.slice(0,6).map(a=>({k:a.slug,v:a.bruto,nome:a.nome,cor:corArea(a.slug)}));
+const outras=areas.slice(6).reduce((s,a)=>s+a.bruto,0); topAreas.push({k:'outras',v:outras,nome:'Outras '+(areas.length-6)+' áreas',cor:'#8E8A82'});
+const c=b.concentracao, emp=b.blocos.fornecedor;
+const top10=c.top10.bruto, metade=c.metade;
+const mesesCheios=b.meses.filter(m=>!m.parcial), media=mesesCheios.reduce((s,m)=>s+m.orc,0)/mesesCheios.length;
+const dias=343, porDia=orc/dias;
+const emerg=b.pncp.porAmparo.find(x=>x.nome.includes('75, VIII'));
+const semDoc=b.pncp.cobertura.diretaSemMaterial;
+const jan_ago=b.meses.slice(0,8).reduce((s,m)=>s+m.orc,0);
+const val = (share) => brlInt(pmor*share);
+// arredonda para inteiros que somam 100 (maior resto)
+function inteiros100(vals){ const t=vals.reduce((s,x)=>s+x,0); const q=vals.map(v=>Math.floor(v/t*100)); const r=vals.map((v,i)=>v/t*100-q[i]); let k=100-q.reduce((s,x)=>s+x,0); [...r.keys()].sort((i,j)=>r[j]-r[i]).slice(0,k).forEach(i=>q[i]++); return q; }
+const [tEmp,tFolha,tIprev]=inteiros100([b.blocos.fornecedor,b.blocos.folha,b.blocos.iprev]);
+const rAreas=inteiros100(areas.map(x=>x.bruto));
+const emDias=v=>Math.round(v/porDia);
+const cem=(n)=>'R$ '+n+' de cada R$ 100';
+const steps=[
+ {id:'todo', paint:()=>paintAll('#34445A'), legend:'<span><span class="dot" style="background:#34445A"></span> Cada quadradinho = <b>R$ 1</b></span>',
+  html:'<div class="eyebrow">1 de 6 · Como ler</div><h2>Imagine o gasto da prefeitura como R$ 100</h2><p class="anc">Em 2026 a prefeitura de Paulínia gastou <b>'+brl(orc)+'</b>. Para ficar fácil de entender, imagine que foram R$ 100. Cada quadradinho é R$ 1 desse total.</p><p class="n">R$ 100</p><p class="nl">= todo o gasto da prefeitura em 2026 ('+brlShort(orc)+')</p><p class="small muted">É só um jeito de comparar. Não é o imposto que você pagou.</p>'},
+ {id:'tipo', paint:()=>paint(dist(tipos)), legend:legend(tipos),
+  html:'<div class="eyebrow">2 de 6 · Empresas ou salários</div><h2>Pouco mais da metade vai para empresas e serviços</h2><p class="anc">De cada <b>R$ 100</b> que a prefeitura gasta, <b>R$ '+tEmp+'</b> vão para <b>empresas e serviços</b>: obras, merenda, limpeza, remédios.</p><p class="n">R$ '+tEmp+'</p><p class="nl">de cada R$ 100 · para empresas e serviços · total de '+brlShort(b.blocos.fornecedor)+'</p><p><b>R$ '+tFolha+'</b> pagam os <b>salários dos servidores</b> ('+brlShort(b.blocos.folha)+') e <b>R$ '+tIprev+'</b> a <b>previdência</b> deles ('+brlShort(b.blocos.iprev)+'). '+tEmp+' + '+tFolha+' + '+tIprev+' = 100.</p>'},
+ {id:'area', paint:()=>paint(dist(topAreas)), legend:legend(topAreas),
+  html:(()=>{const es=areas[0].bruto+areas[1].bruto; return '<div class="eyebrow">3 de 6 · Por área</div><h2>Educação e saúde levam mais da metade</h2><p class="anc">De cada <b>R$ 100</b> que a prefeitura gasta, <b>R$ '+rAreas[0]+'</b> vão para <b>escolas e creches</b> e <b>R$ '+rAreas[1]+'</b> para a <b>saúde</b>.</p><p class="n">R$ '+(rAreas[0]+rAreas[1])+'</p><p class="nl">de cada R$ 100 · para educação e saúde juntas · total de '+brlShort(es)+'</p><p>Educação: '+brlShort(areas[0].bruto)+'. Saúde: '+brlShort(areas[1].bruto)+'. Juntas, somam o mesmo que a prefeitura gasta em cerca de <b>'+emDias(es)+' dias</b>.</p><p class="small muted">Os outros R$ '+(100-rAreas[0]-rAreas[1])+' se dividem entre as demais áreas. Toque numa área no fim da página para ver o detalhe.</p>';})()},
+ {id:'empresas', paint:()=>paintConc(), legend:'<span><span class="dot" style="background:#A8703A"></span> 10 maiores empresas</span><span><span class="dot" style="background:#E3D3BE"></span> outras '+int(c.nFornecedores-10)+' empresas</span><span><span class="dot" style="background:#DAD6CE"></span> salários e previdência</span>',
+  html:(()=>{const pc=Math.round(metade.bruto/emp*100); return '<div class="eyebrow">4 de 6 · Quem recebeu</div><h2>Poucas empresas recebem muito</h2><p class="anc">De cada <b>R$ 100</b> pagos a empresas, <b>R$ '+pc+'</b> vão para só <b>'+metade.n+'</b> delas. No total, a prefeitura pagou '+int(c.nFornecedores)+' empresas e fornecedores.</p><p class="n">R$ '+pc+'</p><p class="nl">de cada R$ 100 · pagos a empresas vão para só '+metade.n+' delas · '+brlShort(metade.bruto)+' de '+brlShort(emp)+'</p><p>As 10 maiores somam <b>'+brlShort(top10)+'</b>, o mesmo que a prefeitura gasta em cerca de <b>'+emDias(top10)+' dias</b>.</p><p><a href="empresa.html?id='+c.topEmpresas[0].id+'">A maior delas: '+esc(c.topEmpresas[0].nome)+' →</a></p>';})()},
+ {id:'ritmo', paint:()=>paintAll('#34445A'), legend:'<span>Média: <b>'+brlShort(porDia)+'</b> por dia, de 2/1 a 10/12</span>',
+  html:'<div class="eyebrow">5 de 6 · Ritmo do gasto</div><h2>Quanto a prefeitura gasta por dia</h2><p class="anc">Dividindo os <b>'+brlShort(orc)+'</b> gastos em 2026 pelos dias do ano até 10 de dezembro, a prefeitura gasta, em média:</p><p class="n">'+brlShort(porDia)+'</p><p class="nl">por dia · cerca de '+brlShort(media)+' por mês</p><p>De janeiro a agosto, a prefeitura gastou '+brlShort(jan_ago)+' e recebeu '+brlShort(b.receita.arrecadadoJanAgo)+' (impostos, repasses e outras receitas).</p><div id="mini" class="chart" style="height:160px"></div>'},
+ {id:'atencao', paint:()=>paintShare(emerg.bruto/orc,'#A13A2E'), legend:'<span><span class="dot" style="background:#A13A2E"></span> contratos de emergência sem licitação</span>',
+  html:'<div class="eyebrow">6 de 6 · Ponto de atenção</div><h2>Contratos de emergência, sem licitação</h2><p class="anc">De cada <b>R$ 100</b> que a prefeitura gasta, <b>R$ '+(emerg.bruto/orc*100).toFixed(2).replace('.',',')+'</b> vão para contratos feitos sem licitação por motivo de emergência.</p><p class="n">R$ '+(emerg.bruto/orc*100).toFixed(2).replace('.',',')+'</p><p class="nl">de cada R$ 100 · '+brlShort(emerg.bruto)+' em '+emerg.processos+' contratos de emergência</p><p>É o mesmo que a prefeitura gasta em cerca de <b>'+emDias(emerg.bruto)+' dias</b>. A lei permite contratar sem licitação em emergência, mas exige justificativa.</p><p><a href="atencao.html">Ver todos os pontos de atenção →</a></p>'}
+];
+function legend(items){ return items.map(x=>'<span><span class="dot" style="background:'+x.cor+'"></span> '+esc(x.nome)+'</span>').join(''); }
+function paintAll(cor){ sq.forEach(s=>{s.style.background=cor;s.classList.remove('off');s.title='';}); }
+function paint(list){ sq.forEach((s,i)=>{s.style.background=list[i].cor;s.classList.remove('off');s.dataset.k=list[i].nome; s.title=list[i].nome+': '+brlShort(list[i].v);}); }
+function paintShare(share,cor){ const n=Math.max(1,Math.round(share*100)); sq.forEach((s,i)=>{s.style.background=i<n?cor:'#DAD6CE'; s.classList.toggle('off',i>=n);}); }
+function paintConc(){ const nEmp=Math.round(emp/orc*100), nTop=Math.round(top10/orc*100); sq.forEach((s,i)=>{ s.style.background=i<nTop?'#A8703A':(i<nEmp?'#E3D3BE':'#DAD6CE'); s.classList.toggle('off',i>=nEmp); }); }
+const S=document.getElementById('steps');
+S.innerHTML=steps.map((s,i)=>'<div class="step" data-i="'+i+'"><div class="card">'+s.html+'</div></div>').join('');
+let atual=-1;
+function ativar(i){ if(i===atual) return; atual=i; steps[i].paint(); setStick?.(); document.getElementById('wlabel').innerHTML=steps[i].legend; document.querySelectorAll('.step').forEach(e=>e.classList.toggle('ativo',+e.dataset.i===i)); }
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) ativar(+e.target.dataset.i); }),{rootMargin:'-50% 0px -40% 0px'});
+document.querySelectorAll('.step').forEach(e=>io.observe(e));
+ativar(0);
+const st=document.querySelector('.sticky'); var setStick=()=>document.documentElement.style.setProperty('--stick',(st.offsetHeight)+'px'); setStick(); addEventListener('resize',setStick);
+// mini gráfico mensal (svg simples)
+const mx=Math.max(...b.meses.map(m=>m.orc));
+document.getElementById('mini').innerHTML='<svg viewBox="0 0 240 120" width="100%" height="100%" role="img" aria-label="Gasto por mês">'+b.meses.map((m,i)=>{const h=m.orc/mx*92;return '<rect x="'+(i*20+3)+'" y="'+(100-h)+'" width="14" height="'+h+'" rx="3" fill="'+(m.parcial?'#C9CED6':'#34445A')+'"><title>'+MESES[i]+': '+brlShort(m.orc)+(m.parcial?' (até dia 10)':'')+'</title></rect><text x="'+(i*20+10)+'" y="114" font-size="8" text-anchor="middle" fill="#6A6E76">'+MESES[i][0].toUpperCase()+'</text>';}).join('')+'</svg>';
+// lista de áreas
+const mxA=areas[0].bruto;
+document.getElementById('areas').innerHTML=areas.map(a=>'<li><a class="row" href="area.html?a='+a.slug+'"><span class="t"><span class="dot" style="background:'+corArea(a.slug)+'"></span>'+esc(a.nome)+'</span><span class="v">'+brlShort(a.bruto)+'</span><span class="s">'+esc(DESC[a.slug]||'')+' · R$ '+(a.bruto/orc*100).toFixed(0)+' de cada R$ 100</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join('');
+</script></body></html>

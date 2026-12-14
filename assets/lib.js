@@ -1,0 +1,86 @@
+
+export const POP = 117554;
+const cache = {};
+export const load = (n) => cache[n] ??= fetch('data/' + n + '.json').then(r => r.json());
+const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// valores em centavos
+export const brl = (c) => 'R$ ' + nf2.format(c / 100);
+export const int = (n) => nf0.format(n);
+export const pct = (x, d = 1) => (d ? nf1 : nf0).format(x * 100) + '%';
+export function brlShort(c) {
+  const v = c / 100, a = Math.abs(v);
+  if (a >= 1e9) return 'R$ ' + nf2.format(v / 1e9) + ' bi';
+  if (a >= 1e6) return 'R$ ' + nf1.format(v / 1e6) + ' mi';
+  if (a >= 1e4) return 'R$ ' + nf1.format(v / 1e3) + ' mil';
+  return 'R$ ' + nf0.format(v);
+}
+export function brlExtenso(c){ const v=c/100,a=Math.abs(v); if(a>=1e9) return 'R$ '+nf2.format(v/1e9)+' bilhões'; if(a>=1e6) return 'R$ '+nf1.format(v/1e6)+' milhões'; if(a>=1e3) return 'R$ '+nf1.format(v/1e3)+' mil'; return 'R$ '+nf2.format(v); }
+export const brlInt = (c) => 'R$ ' + nf0.format(Math.round(c / 100));
+export const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+export const MESES_LONGO = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+export const dataBR = (d) => { const s = String(d); return +s.slice(6) + ' de ' + MESES_LONGO[+s.slice(4,6)-1] + (s.slice(0,4)!=='2026'?' de '+s.slice(0,4):''); };
+export const dataCurta = (d) => { const s = String(d); return s.slice(6) + '/' + s.slice(4,6); };
+export const COR = {
+  educacao:'#2B4C7E', saude:'#B86E2A', administracao:'#565A63', urbanismo:'#C9A35C', transporte:'#7A3B4E',
+  'encargos-especiais':'#7D6BA8', 'seguranca-publica':'#3E6E8E', 'assistencia-social':'#A35D86', 'previdencia-social':'#8A6240',
+  'desporto-e-lazer':'#A8A194', 'gestao-ambiental':'#3B3F47', cultura:'#D08C6A', 'essencial-a-justica':'#6E7A99', habitacao:'#8C7048',
+  'comercio-e-servicos':'#A8998A', saneamento:'#45556B', 'direitos-da-cidadania':'#C48AA3', trabalho:'#6B5A3E', 'ciencia-e-tecnologia':'#4A4E78', comunicacoes:'#9C7F9E'
+};
+// cor de texto legível sobre um fundo (branco ou grafite)
+const lum = (h) => { h = h.replace('#',''); if (h.length===3) h = h.split('').map(c=>c+c).join(''); const c=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=0.03928?x/12.92:((x+0.055)/1.055)**2.4); return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]; };
+const rgbHex = (s) => s.startsWith('#') ? s : '#' + s.match(/\d+/g).slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join('');
+export const textoSobre = (fundo) => { const l = lum(rgbHex(fundo)); return (1.05/(l+0.05)) >= ((l+0.05)/0.066) ? '#FFFFFF' : '#1D2025'; };
+export const corArea = (s) => COR[s] || '#8E8A82';
+export const DESC = {
+  educacao:'Creches, escolas, merenda e transporte escolar.', saude:'Hospital, postos, remédios e exames.',
+  administracao:'O funcionamento da prefeitura: pessoal, tecnologia, contas de luz e água.', urbanismo:'Obras, ruas, praças, limpeza e iluminação.',
+  transporte:'Ônibus e mobilidade.', 'encargos-especiais':'Dívidas e precatórios (condenações na Justiça).', 'seguranca-publica':'Guarda civil e defesa civil.',
+  'assistencia-social':'Proteção social e atendimento a quem precisa.', 'previdencia-social':'Aposentadorias e pensões de servidores.',
+  'desporto-e-lazer':'Esporte e lazer.', 'gestao-ambiental':'Meio ambiente.', cultura:'Cultura, turismo e eventos.', 'essencial-a-justica':'Procuradoria do município.',
+  habitacao:'Programas de moradia.', 'comercio-e-servicos':'Comércio, turismo e desenvolvimento.', saneamento:'Saneamento básico.', 'direitos-da-cidadania':'Direitos e cidadania.',
+  trabalho:'Trabalho e emprego.', 'ciencia-e-tecnologia':'Ciência e tecnologia.', comunicacoes:'Comunicações.'
+};
+export const TIPO = { fornecedor:['Empresas e serviços','var(--empresas)','#A8703A'], folha:['Salários dos servidores','var(--folha)','#34445A'], iprev:['Previdência (IPREV)','var(--iprev)','#7D6BA8'], extra:['Fora do orçamento','var(--extra)','#B5AFA4'] };
+export const BUCKETS = ['fornecedor','folha','iprev','extra'];
+export const FAMILIAS = ['pregao_eletronico','pregao_presencial','concorrencia','dispensa','inexigibilidade','nao_se_aplica','nao_informada'];
+export const FAM = {
+  pregao_eletronico:{nome:'Pregão eletrônico', disputa:true, txt:'Houve disputa: empresas deram lances e venceu o menor preço.'},
+  pregao_presencial:{nome:'Pregão presencial', disputa:true, txt:'Houve disputa presencial entre empresas, com lances de preço.'},
+  concorrencia:{nome:'Concorrência', disputa:true, txt:'Licitação aberta, usada em contratos maiores e obras.'},
+  dispensa:{nome:'Dispensa de licitação', disputa:false, txt:'Contratação direta, sem disputa. A lei permite em casos como valor baixo ou emergência.'},
+  inexigibilidade:{nome:'Inexigibilidade', disputa:false, txt:'Contratação direta porque não havia como competir, como fornecedor único ou artista.'},
+  nao_se_aplica:{nome:'Não se aplica', disputa:null, txt:'Pagamentos que não passam por licitação, como salários, impostos, contas e dívidas.'},
+  nao_informada:{nome:'Não informada', disputa:null, txt:'O portal da prefeitura não informou a forma de contratação.'}
+};
+export const titulo = (s) => (s||'').toLowerCase().replace(/(^|[\s(/&-])([a-zà-ú])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E|Em|Para)\b/g, w => w.toLowerCase()).replace(/\b(Ltda|S\/a|Me|Epp|Eireli)\b/gi, w => w.toUpperCase());
+export function frase(desc){ const d=(desc||'').split(' | ')[0].trim(); if(!d) return 'Pagamento sem descrição'; const t=d.toLowerCase(); return t.charAt(0).toUpperCase()+t.slice(1); }
+export const qs = (k) => new URLSearchParams(location.search).get(k);
+export const $ = (s, el = document) => el.querySelector(s);
+export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tipEl;
+export function tip(e, html){ tipEl ??= Object.assign(document.body.appendChild(document.createElement('div')), {className:'tip'}); if(!html){tipEl.style.opacity=0;return;} tipEl.innerHTML=html; tipEl.style.opacity=1; const x=Math.min(e.clientX+12, innerWidth-250); tipEl.style.left=x+'px'; tipEl.style.top=(e.clientY+14)+'px'; }
+// pagamentos como objetos
+let pagCache;
+export async function pagamentos(){
+  if (pagCache) return pagCache;
+  const p = await load('pag'); const f = p.fields, d = p.dicts;
+  pagCache = p.rows.map(r => { const o = {}; f.forEach((k,i)=>{ o[k] = (d[k] && k!=='id' && k!=='data') ? d[k][r[i]] : r[i]; }); o.bucket = BUCKETS[r[f.indexOf('bucket')]]; o.fam = FAMILIAS[r[f.indexOf('fam')]]; o.area = d.area[r[f.indexOf('areaSlug')]]; o.mes = +String(o.data).slice(4,6)-1; return o; });
+  return pagCache;
+}
+const ICON = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="10" height="11" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="11" width="6" height="10" rx="1.5"/><rect x="3" y="16" width="10" height="5" rx="1.5"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>'
+};
+export function chrome(active){
+  const nav = [['inicio','index.html','Início','home'],['explorar','home-b-mapa.html','Explorar','map'],['buscar','busca.html','Buscar','search'],['atencao','atencao.html','Atenção','alert']];
+  document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ir para o conteúdo</a>
+  <header class="top"><div class="wrap"><a class="logo" href="index.html"><i>R$</i>Onde foi <small>Paulínia 2026</small></a>
+  <nav class="topnav" aria-label="Principal">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${n[2]}</a>`).join('')}</nav></div></header>
+  <div class="disclaimer">Projeto independente, não oficial · <a href="https://transparencia-paulinia.smarapd.com.br" rel="noopener">Portal da Prefeitura</a></div>`);
+  document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Atalhos">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${ICON[n[3]]}${n[2]}</a>`).join('')}</nav>
+  <footer><div class="wrap">Dados: Portal da Transparência de Paulínia (sincronizado em 13/12/2026), PNCP e SICONFI. Pagamentos de 2/1 a 10/12/2026. Projeto cidadão independente, sem vínculo com a Prefeitura de Paulínia.</div></footer>`);
+}

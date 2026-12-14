@@ -1,0 +1,87 @@
+
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const B = (process.env.BASE_URL || 'http://127.0.0.1:8080/').replace(/\/?$/, '/');
+const S = path.join(ROOT, 'shots') + path.sep;
+mkdirSync(path.join(ROOT, 'shots'), { recursive: true });
+const b = await chromium.launch({ executablePath:'/usr/bin/google-chrome', args:['--no-sandbox'] });
+const only = process.argv[2];
+const log=(...a)=>console.log(...a);
+async function run(tag,w,h){
+  const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2, isMobile: w<500, hasTouch: w<500});
+  const p=await ctx.newPage(); const errs=[]; const aborted=[];
+  p.on('console',m=>{if(m.type()==='error'||m.type()==='warning') errs.push(m.type()+': '+m.text())}); p.on('pageerror',e=>errs.push('pageerror: '+e.message));
+  p.on('requestfailed',r=>{ const t=r.failure()?.errorText||''; if(t.includes('ERR_ABORTED')) aborted.push(r.url()); else errs.push('reqfail: '+r.url()+' '+t); });
+  const go=async(u)=>{await p.goto(B+u,{waitUntil:'networkidle'}); await p.waitForTimeout(700);};
+  const shot=async(n,full=false)=>p.screenshot({path:S+n+'-'+tag+'.png',fullPage:full});
+  const step=async(name,fn)=>{ if(only&&!name.startsWith(only)) return; const n0=errs.length; try{await fn(); log('OK',tag,name);}catch(e){log('FAIL',tag,name,e.message.split('\n')[0]);} if(errs.length>n0) log('  errors:',errs.slice(n0).join(' || ').slice(0,600)); };
+  await step('home',async()=>{ await p.goto(B,{waitUntil:'networkidle'}); await p.waitForTimeout(900);
+    const vh=h; const pos=await p.evaluate(()=>{const r=s=>{const e=document.querySelector(s); if(!e) return null; const b=e.getBoundingClientRect(); return {top:Math.round(b.top),bottom:Math.round(b.bottom)};}; const lk=[...document.querySelectorAll('#leg a')].map(a=>Math.round(a.getBoundingClientRect().bottom)); const cards=document.querySelector('#cards .mini').getBoundingClientRect(); return {h1:r('h1'),waffle:r('#waffle'),legMaxBottom:Math.max(...lk),card1:{top:Math.round(cards.top),bottom:Math.round(cards.bottom)},scrollW:document.documentElement.scrollWidth,innerW:innerWidth,docH:document.documentElement.scrollHeight};});
+    log('   acima da dobra',tag,'vh='+vh,JSON.stringify(pos));
+    if(!(pos.h1.bottom<vh && pos.waffle.bottom<vh && pos.legMaxBottom<vh && pos.card1.top<vh-60)) throw new Error('overview não cabe acima da dobra');
+    if(pos.scrollW>pos.innerW) throw new Error('scroll horizontal');
+    const txt=await p.evaluate(()=>document.body.innerText); if(/por morador|per capita|Protótipo|Home [ABC]/i.test(txt)) throw new Error('texto proibido na home');
+    await shot('home-final-topo'); await shot('home-final-completa',true);
+    log('   h1:',(await p.textContent('h1')).replace(/\s+/g,' ')); log('   legenda:',(await p.textContent('#leg')).replace(/\s+/g,' '));
+    const hrefs=await p.$$eval('a',as=>as.map(a=>a.getAttribute('href'))); if(hrefs.some(x=>/prototipos/.test(x||''))) throw new Error('link para prototipos');
+  });
+  await step('jornada',async()=>{
+    const nav=async(rot)=>{ const l=p.locator('nav[aria-label=Principal] a, nav[aria-label=Atalhos] a').filter({hasText:rot}); const n=await l.count(); for(let i=0;i<n;i++){ if(await l.nth(i).isVisible()){ await l.nth(i).click(); return; } } throw new Error('nav '+rot); };
+    await p.goto(B,{waitUntil:'networkidle'}); await p.waitForTimeout(600);
+    await p.click('#leg a >> nth=0'); await p.waitForURL(/area.html\?a=educacao/); await p.waitForSelector('#quem [data-id]'); log('   1 área:',await p.textContent('#nome'));
+    const items=await p.$$('#quem [data-id]'); const ids=await Promise.all(items.map(i=>i.getAttribute('data-id'))); const k=ids.findIndex(x=>x.length>6); await items[k].click(); await p.waitForSelector('#sheet.open');
+    await p.click('#sheetBody a.btn'); await p.waitForURL(/empresa.html/); await p.waitForSelector('#pags a'); log('   2 empresa:',await p.textContent('#nome'));
+    await p.click('#pags a >> nth=0'); await p.waitForURL(/pagamento.html/); await p.waitForSelector('#porque .q'); log('   3 pagamento:',(await p.textContent('#valor')));
+    await p.goBack(); await p.waitForURL(/empresa.html/); await p.goBack(); await p.waitForURL(/area.html/);
+    await p.click('.crumbs a:text("Início")'); await p.waitForURL(u=>u.pathname==='/'||u.pathname.endsWith('/index.html'));
+    await p.click('#cards a[href="atencao.html"]'); await p.waitForURL(/atencao.html/); await p.waitForSelector('#alertas .alerta'); log('   4 atenção ok');
+    await nav('Início'); await p.waitForSelector('#leg a');
+    await nav('Buscar'); await p.waitForURL(/busca.html/); await p.click('#prontas [data-i="1"]'); await p.waitForTimeout(400); log('   5 busca:',(await p.textContent('#res .big')));
+    await nav('Explorar'); await p.waitForURL(/home-b-mapa/); await p.waitForSelector('#list [data-id]'); log('   6 explorar ok');
+    await nav('Início'); await p.fill('#q','merenda'); await p.press('#q','Enter'); await p.waitForURL(/busca.html\?q=merenda/); await p.waitForTimeout(900); log('   7 busca pela home:',(await p.textContent('#res .big')));
+    await nav('Início'); await p.click('#prontas a >> nth=2'); await p.waitForURL(/busca.html\?p=2/);
+    await nav('Início'); await p.click('#rank a >> nth=0'); await p.waitForURL(/empresa.html/); log('   8 ranking → empresa ok');
+    await nav('Início'); await p.fill('#valor','1200'); log('   9 calculadora:',(await p.textContent('#cres')).replace(/\s+/g,' ').slice(0,120));
+  });
+  await step('homeA',async()=>{await go('home-a-historia.html'); await shot('01-homeA-topo');
+    const steps=await p.$$('.step'); for(const [i,s] of steps.entries()){ await s.scrollIntoViewIfNeeded(); await p.evaluate(el=>window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 57), s); await p.waitForTimeout(650); await shot('01-homeA-passo'+(i+1)); console.log('   passo',i+1,(await p.$eval('.step[data-i="'+i+'"] .card',e=>e.innerText)).replace(/\n+/g,' | ')); }
+    const at=await p.$eval('.step.ativo',e=>e.dataset.i); if(at!=='5') throw new Error('passo ativo='+at);
+    await p.click('#areas a'); await p.waitForURL(/area.html/); });
+  await step('homeB',async()=>{await go('home-b-mapa.html'); await p.waitForTimeout(800); await shot('02-homeB-mapa');
+    await p.click('#list [data-id]'); await p.waitForTimeout(500); const c1=await p.textContent('#crumbs'); if(!c1.includes('Educação')) throw new Error('drill1 '+c1);
+    await p.click('#list [data-id]'); await p.waitForTimeout(1200); await shot('02-homeB-drill');
+    // clique em mês via canvas
+    await p.$eval('#meses',e=>e.scrollIntoView({block:'center'})); await p.waitForTimeout(300); const pos=await p.evaluate(()=>{const c=echarts.getInstanceByDom(document.getElementById('meses')); const r=document.getElementById('meses').getBoundingClientRect(); const pt=c.convertToPixel({gridIndex:0},[2, 0]); return {x:r.left+pt[0], y:r.top+40};});
+    await p.mouse.click(pos.x,pos.y); await p.waitForTimeout(500); const ctx2=await p.textContent('#ctx'); if(!ctx2.includes('março')) throw new Error('mes '+ctx2);
+    const items=await p.$$('#list [data-id]'); const ids=await Promise.all(items.map(i=>i.getAttribute('data-id'))); const k=ids.findIndex(x=>x.length>6); await items[k>=0?k:0].click(); await p.waitForTimeout(500);
+    if(!(await p.$('#sheet.open'))) throw new Error('sheet'); await shot('02-homeB-sheet'); await p.keyboard.press('Escape');
+    await p.click('[data-v=sankey]'); await p.waitForTimeout(2000); await p.$eval('#v-sankey',e=>e.scrollIntoView()); await shot('02-homeB-sankey'); });
+  await step('homeC',async()=>{await go('home-c-sua-parte.html'); await shot('03-homeC');
+    log('   inicial:', await p.textContent('#rot'), await p.textContent('#total'), '| edu:', await p.textContent('.areaRow .v'));
+    await p.fill('#valor','1200'); await p.waitForTimeout(200); log('   valor 1200:',await p.textContent('#total'), '| edu:', await p.textContent('.areaRow .v')); await shot('03-homeC-valor');
+    await p.click('.areaRow button'); await p.waitForTimeout(200); if(!(await p.$('.areaRow.open'))) throw new Error('expand');
+    await p.click('#secMorador summary'); await p.click('#usarMorador'); await p.waitForTimeout(200); log('   morador:', await p.textContent('#rot'), await p.textContent('#total')); });
+  await step('area',async()=>{await go('area.html?a=saude'); await shot('04-area-saude');
+    await p.click('#subs [data-s]:nth-child(2)'); await p.waitForTimeout(400); log('   sub:',await p.textContent('#sub'));
+    const items=await p.$$('#quem [data-id]'); const ids=await Promise.all(items.map(i=>i.getAttribute('data-id'))); const k=ids.findIndex(x=>x.length>6); await items[k].click(); await p.waitForTimeout(500);
+    if(!(await p.$('#sheet.open'))) throw new Error('sheet'); await shot('04-area-saude-sheet');
+    await p.click('#sheetBody a.pay'); await p.waitForURL(/pagamento.html/); });
+  await step('empresa',async()=>{await go('empresa.html?id=61197312000121'); await shot('05-empresa',false); await shot('05-empresa-full',true); log('   ey:',await p.textContent('#ey'));
+    await p.fill('#q','cemit'); await p.waitForTimeout(200); log('   filtrados:',(await p.$$('#pags a')).length); });
+  await step('pagamento',async()=>{await go('pagamento.html?id=170700'); await shot('06-pagamento'); await shot('06-pagamento-full',true);
+    await go('pagamento.html?id=162948'); await shot('06-pagamento-semPNCP'); });
+  await step('atencao',async()=>{await go('atencao.html'); await shot('07-atencao');
+    for(const k of ['semdoc','conc','semdisp']){ await p.click('[data-k='+k+']'); await p.waitForTimeout(700);} await p.click('[data-k=semdoc]'); await p.waitForTimeout(700); await p.$eval('#det',e=>e.scrollIntoView()); await shot('07-atencao-motivos'); });
+  await step('busca',async()=>{await go('busca.html'); await shot('08-busca');
+    await p.click('#prontas [data-i="4"]'); await p.waitForTimeout(400); log('   festas:',(await p.textContent('#res .big'))); 
+    await p.fill('#q','merenda'); await p.waitForTimeout(600); log('   merenda:',await p.textContent('#res .big'));
+    for(let i=0;i<8;i++){ await p.click('#prontas [data-i="'+i+'"]'); await p.waitForTimeout(150); log('   pronta',i,await p.textContent('#res .big').catch(()=>'-')); }
+    await p.click('#prontas [data-i="0"]'); await p.waitForTimeout(300); await shot('08-busca-merenda'); });
+  log(tag,'total errors',errs.length,'| requests abortadas por navegação:',aborted.length);
+  await ctx.close();
+}
+await run('mobile',390,844); await run('desktop',1440,900);
+await b.close();
