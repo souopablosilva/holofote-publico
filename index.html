@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Onde foi o dinheiro de Paulínia — gastos da prefeitura em 2026</title>
-<meta name="description" content="Veja para onde foi o dinheiro da Prefeitura de Paulínia em 2026: de cada R$ 100 gastos, quanto vai para educação, saúde, empresas e salários.">
+<title>Onde foi</title>
+<meta name="description" content="Veja para onde foi o dinheiro da prefeitura: de cada R$ 100 gastos, quanto vai para cada área.">
 <link rel="stylesheet" href="assets/app.css">
 <style>
 .top1{padding:16px 0 4px}
@@ -63,8 +63,8 @@ section.blk{padding:34px 0 6px}
  <div class="top1">
   <div class="hero">
    <div>
-    <div class="eyebrow">Prefeitura de Paulínia · 2/1 a 10/12/2026</div>
-    <h1 class="display" style="margin-top:8px">A prefeitura gastou <span class="tot" id="tot"></span> em 2026</h1>
+    <div class="eyebrow" id="ey"></div>
+    <h1 class="display" style="margin-top:8px">A prefeitura gastou <span class="tot" id="tot"></span> em <span id="ano"></span></h1>
     <p id="lead"></p>
     <div class="acts"><a class="btn" href="home-b-mapa.html">Explorar</a><a class="btn ghost" href="home-a-historia.html">Entenda em 1 minuto</a></div>
    </div>
@@ -77,9 +77,9 @@ section.blk{padding:34px 0 6px}
  </div>
 
  <section class="blk" id="areas"><h2>Para onde vai o dinheiro, por área</h2><p class="sub">De cada R$ 100 gastos, quanto vai para cada área. Toque numa área para ver os detalhes.</p>
-  <div class="card" style="padding:6px 16px"><ul class="rows" id="alist"></ul><p style="margin:10px 0 8px"><button class="chip" id="verTodas">Ver as 20 áreas</button></p></div></section>
+  <div class="card" style="padding:6px 16px"><ul class="rows" id="alist"></ul><p style="margin:10px 0 8px"><button class="chip" id="verTodas">Ver todas as áreas</button></p></div></section>
 
- <section class="blk" id="quem-recebeu"><h2>Quem mais recebeu</h2><p class="sub">As 10 empresas e consórcios que mais receberam da prefeitura em 2026. Salários dos servidores não entram aqui.</p>
+ <section class="blk" id="quem-recebeu"><h2>Quem mais recebeu</h2><p class="sub" id="subQuem">As 10 empresas e consórcios que mais receberam da prefeitura. Salários dos servidores não entram aqui.</p>
   <div class="card" style="padding:6px 16px"><ul class="rows" id="rank"></ul></div></section>
 
  <section class="blk" id="busca"><div class="cols">
@@ -97,21 +97,22 @@ section.blk{padding:34px 0 6px}
    <div class="card"><div id="cres"></div><p style="margin:12px 0 0"><a href="home-c-sua-parte.html">Abrir a calculadora completa →</a></p></div></div></section>
 </main>
 <script type="module">
-import { chrome, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, MESES } from './assets/lib.js';
-chrome('inicio');
+import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, MESES } from './assets/lib.js';
+const mun = await boot('inicio');
+tituloPagina();
+document.getElementById('ey').textContent = 'Prefeitura de '+mun.nome+' · '+mun.periodo.rotulo;
+document.getElementById('ano').textContent = mun.exercicio;
+document.getElementById('subQuem').textContent = 'As 10 empresas e consórcios que mais receberam da prefeitura em '+mun.exercicio+'. Salários dos servidores não entram aqui.';
 const b = await load('base');
 const orc = b.orc.bruto;
 const areas = b.areas.filter(a=>a.bruto>0);
-const fmt = (v) => v>=10 ? String(Math.round(v)) : v>=1 ? v.toFixed(1).replace('.',',') : v.toFixed(2).replace('.',',');
+const fmt = (v) => String(Math.round(v));
 function inteiros100(vals){ const t=vals.reduce((s,x)=>s+x,0); const q=vals.map(v=>Math.floor(v/t*100)); const r=vals.map((v,i)=>v/t*100-q[i]); let k=100-q.reduce((s,x)=>s+x,0); [...r.keys()].sort((i,j)=>r[j]-r[i]).slice(0,k).forEach(i=>q[i]++); return q; }
-// topo
-document.getElementById('tot').textContent = brlShort(orc).replace(' bi',' bi');
-document.getElementById('lead').innerHTML = 'Para ficar fácil de entender, imagine que foram <b>R$ 100</b>. Ao lado, veja para onde foi cada real: <b>R$ '+0+'</b>';
-const TOP=6;
-const topA = areas.slice(0,TOP); const rest = areas.slice(TOP);
-const grp = [...topA.map(a=>({slug:a.slug,nome:a.nome,v:a.bruto,cor:corArea(a.slug),href:'area.html?a='+a.slug})), {slug:'outras',nome:'Outras '+rest.length+' áreas',v:rest.reduce((s,a)=>s+a.bruto,0),cor:'#8E8A82',href:'#areas'}];
-const q = inteiros100(grp.map(g=>g.v)); grp.forEach((g,i)=>g.q=q[i]);
-document.getElementById('lead').innerHTML = 'De cada <b>R$ 100</b> gastos, <b>R$ '+grp[0].q+'</b> foram para <b>educação</b> e <b>R$ '+grp[1].q+'</b> para <b>saúde</b>. Veja o resto abaixo.';
+document.getElementById('tot').textContent = brlShort(orc);
+const g = b.grafico;
+const grp = [...g.fatias.map(a=>({slug:a.slug,nome:a.nome,v:a.bruto,cor:a.cor,href:'area.html?a='+a.slug})), {slug:'outras',nome:g.outras.nome,v:g.outras.bruto,cor:g.outras.cor,href:'#areas'}];
+const q = inteiros100(grp.map(x=>x.v)); grp.forEach((x,i)=>x.q=q[i]);
+document.getElementById('lead').innerHTML = 'De cada <b>R$ 100</b> gastos, <b>R$ '+grp[0].q+'</b> foram para <b>'+esc(grp[0].nome.toLowerCase())+'</b> e <b>R$ '+grp[1].q+'</b> para <b>'+esc(grp[1].nome.toLowerCase())+'</b>. Veja o resto abaixo.';
 const W=document.getElementById('waffle'); const sq=[];
 grp.forEach((g,gi)=>{ for(let i=0;i<g.q;i++){ const e=document.createElement('i'); e.style.background=g.cor; e.dataset.g=gi; e.title=g.nome+': R$ '+g.q+' de cada R$ 100'; e.onclick=()=>{location.href=g.href}; W.appendChild(e); sq.push(e);} });
 document.getElementById('leg').innerHTML = grp.map((g,gi)=>'<li><a href="'+g.href+'" data-g="'+gi+'"><span class="dot" style="background:'+g.cor+'"></span><span>'+esc(g.nome)+'</span><b>R$ '+g.q+'</b></a></li>').join('');
@@ -123,23 +124,29 @@ document.getElementById('leg').addEventListener('focusout',()=>foco(null));
 W.addEventListener('mouseover',e=>{const s=e.target.closest('i'); if(s) foco(+s.dataset.g);}); W.addEventListener('mouseleave',()=>foco(null));
 // cartões
 const [tEmp,tFolha,tIprev]=inteiros100([b.blocos.fornecedor,b.blocos.folha,b.blocos.iprev]);
-const c=b.concentracao, emerg=b.pncp.porAmparo.find(x=>x.nome.includes('75, VIII'));
+const c=b.concentracao;
 const meses=b.meses, mx=Math.max(...meses.map(m=>m.orc)); const cheios=meses.filter(m=>!m.parcial); const media=cheios.reduce((s,m)=>s+m.orc,0)/cheios.length;
-const svg='<svg viewBox="0 0 240 56" preserveAspectRatio="none" role="img" aria-label="Gasto em cada mês de 2026">'+meses.map((m,i)=>{const h=Math.max(3,m.orc/mx*50);return '<rect x="'+(i*20+2)+'" y="'+(54-h)+'" width="16" height="'+h+'" rx="3" fill="'+(m.parcial?'#C9CED6':'#34445A')+'"><title>'+MESES[i]+': '+brlShort(m.orc)+(m.parcial?' (até dia 10)':'')+'</title></rect>';}).join('')+'</svg>';
+const destaque=(b.alertas&&b.alertas.destaques||[])[0];
+const cardAlerta = destaque
+  ? '<a class="card mini" href="atencao.html" style="border-color:#DDB3AC"><span class="k" style="color:var(--warn)">Merece explicação</span><span class="v" style="color:var(--warn);font-size:22px">'+brlShort(destaque.valor)+'</span><span class="s">'+esc(titulo(destaque.nome))+'</span><span class="go" style="color:var(--warn)">Ver '+int(b.alertas.n)+' pagamentos →</span></a>'
+  : '';
+const fimS=String(mun.periodo.fim); const diaFim=+fimS.slice(6); const mesFim=MESES[+fimS.slice(4,6)-1];
+const svg='<svg viewBox="0 0 240 56" preserveAspectRatio="none" role="img" aria-label="Gasto em cada mês de '+mun.exercicio+'">'+meses.map((m,i)=>{const h=Math.max(3,m.orc/mx*50);return '<rect x="'+(i*20+2)+'" y="'+(54-h)+'" width="16" height="'+h+'" rx="3" fill="'+(m.parcial?'#C9CED6':'#34445A')+'"><title>'+MESES[i]+': '+brlShort(m.orc)+(m.parcial?' (até dia '+diaFim+')':'')+'</title></rect>';}).join('')+'</svg>';
 document.getElementById('cards').innerHTML =
  '<a class="card mini" href="home-b-mapa.html"><span class="k">Empresas, salários e previdência</span><div class="stack" aria-hidden="true"><span style="width:'+tEmp+'%;background:'+TIPO.fornecedor[2]+'"></span><span style="width:'+tFolha+'%;background:'+TIPO.folha[2]+'"></span><span style="width:'+tIprev+'%;background:'+TIPO.iprev[2]+'"></span></div><span class="s"><span class="dot" style="background:'+TIPO.fornecedor[2]+'"></span> <b>R$ '+tEmp+'</b> empresas e serviços<br><span class="dot" style="background:'+TIPO.folha[2]+'"></span> <b>R$ '+tFolha+'</b> salários<br><span class="dot" style="background:'+TIPO.iprev[2]+'"></span> <b>R$ '+tIprev+'</b> previdência</span><span class="go">Explorar →</span></a>'+
  '<div class="card mini"><span class="k">Quem mais recebeu</span><ol>'+c.topEmpresas.slice(0,3).map(t=>'<li><a href="empresa.html?id='+t.id+'"><span>'+esc(titulo(t.nome))+'</span><b>'+brlShort(t.bruto)+'</b></a></li>').join('')+'</ol><a class="go" href="#quem-recebeu" style="text-decoration:none">Ver as 10 maiores →</a></div>'+
- '<a class="card mini" href="atencao.html" style="border-color:#DDB3AC"><span class="k" style="color:var(--warn)">Emergência, sem licitação</span><span class="v" style="color:var(--warn)">R$ '+(emerg.bruto/orc*100).toFixed(2).replace('.',',')+'</span><span class="s">de cada R$ 100 gastos · '+brlShort(emerg.bruto)+' em '+emerg.processos+' contratos</span><span class="go" style="color:var(--warn)">Ver pontos de atenção →</span></a>'+
- '<a class="card mini" href="home-b-mapa.html"><span class="k">Gasto mês a mês</span>'+svg+'<span class="s">Cerca de <b>'+brlShort(media)+'</b> por mês · dezembro até o dia 10</span><span class="go">Ver por mês →</span></a>';
+ cardAlerta+
+ '<a class="card mini" href="home-b-mapa.html"><span class="k">Gasto mês a mês</span>'+svg+'<span class="s">Cerca de <b>'+brlShort(media)+'</b> por mês'+(meses.some(m=>m.parcial)?' · '+mesFim+' até o dia '+diaFim:'')+'</span><span class="go">Ver por mês →</span></a>';
 // áreas
 const mxA=areas[0].bruto; const qa=areas.map(a=>a.bruto/orc*100);
 const alist=document.getElementById('alist'); let todas=false;
-function pintaAreas(){ alist.innerHTML=areas.slice(0,todas?areas.length:8).map((a,i)=>'<li><a class="row" href="area.html?a='+a.slug+'"><span class="t"><span class="dot" style="background:'+corArea(a.slug)+';margin-right:8px"></span>'+esc(a.nome)+'</span><span class="v">R$ '+fmt(qa[i])+' <span class="small muted" style="font-weight:500">de cada R$ 100</span></span><span class="s">'+brlShort(a.bruto)+' · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join(''); document.getElementById('verTodas').textContent=todas?'Ver só as 8 maiores':'Ver as '+areas.length+' áreas'; }
+const nLista=mun.listaAreas||8;
+function pintaAreas(){ alist.innerHTML=areas.slice(0,todas?areas.length:nLista).map((a,i)=>'<li><a class="row" href="area.html?a='+a.slug+'"><span class="t"><span class="dot" style="background:'+corArea(a.slug)+';margin-right:8px"></span>'+esc(a.nome)+'</span><span class="v">R$ '+fmt(qa[i])+' <span class="small muted" style="font-weight:500">de cada R$ 100</span></span><span class="s">'+brlShort(a.bruto)+' · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join(''); document.getElementById('verTodas').textContent=todas?'Ver só as '+nLista+' maiores':'Ver as '+areas.length+' áreas'; }
 document.getElementById('verTodas').onclick=()=>{todas=!todas;pintaAreas();}; pintaAreas();
 // ranking
 const T=c.topEmpresas; document.getElementById('rank').innerHTML=T.map((t,i)=>'<li><a class="row" href="empresa.html?id='+t.id+'"><span class="t">'+(i+1)+'. '+esc(titulo(t.nome))+'</span><span class="v">'+brlShort(t.bruto)+'</span><span class="s">R$ '+(t.bruto/c.brutoFornecedores*100).toFixed(1).replace('.',',')+' de cada R$ 100 pagos a empresas · '+int(t.n)+' pagamentos</span><span class="bar"><i style="width:'+(t.bruto/T[0].bruto*100)+'%"></i></span></a></li>').join('');
 // busca
-const PR=['Merenda e alimentação','Remédios','Asfalto e ruas','Lixo e limpeza','Festas e eventos','Combustível','Transporte escolar','Luz e água'];
+const PR=(mun.buscas||[]).map(p=>p[0]);
 document.getElementById('prontas').innerHTML=PR.map((p,i)=>'<a class="chip" href="busca.html?p='+i+'">'+p+'</a>').join('');
 // calculadora
 const valor=document.getElementById('valor');

@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Buscar — Paulínia 2026</title><link rel="stylesheet" href="assets/app.css">
+<title>Buscar</title><link rel="stylesheet" href="assets/app.css">
 <style>
 .hero{padding:24px 0 8px}
 .sbox{position:relative}.sbox input{padding-left:44px;min-height:56px;font-size:17px;border-radius:16px}
@@ -18,22 +18,14 @@
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { chrome, load, pagamentos, brl, brlShort, brlInt, int, pct, corArea, MESES, MESES_LONGO, esc, titulo, frase, dataCurta } from './assets/lib.js';
-chrome('buscar');
+import { boot, tituloPagina, load, pagamentos, brl, brlShort, brlInt, int, pct, corArea, MESES, MESES_LONGO, esc, titulo, frase, dataCurta } from './assets/lib.js';
+const mun = await boot('buscar');
+tituloPagina('Buscar');
 const [b,P]=await Promise.all([load('base'),pagamentos()]);
 const R0=P.filter(p=>p.bucket==='fornecedor');
 const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 R0.forEach(p=>p._t=norm(p.desc+' '+p.fav+' '+p.docId+' '+(p.acao||'')+' '+(p.prog||'')));
-const PR=[
- ['Merenda e alimentação','merenda|alimentacao escolar|generos alimenticios|hortifruti'],
- ['Remédios','medicament|farmac'],
- ['Asfalto e ruas','asfalt|pavimenta|recape|tapa-buraco|tapa buraco'],
- ['Lixo e limpeza','coleta|residuos|lixo|varricao|limpeza urbana'],
- ['Festas e eventos','show|palco|festa|sonoriza|produtora de eventos|apresentacao artistica'],
- ['Combustível','combust|gasolina|diesel|etanol|abastecimento'],
- ['Transporte escolar','transporte escolar'],
- ['Luz e água','energia eletrica|cpfl|sabesp|agua e esgoto'],
-];
+const PR=mun.buscas;
 document.getElementById('prontas').innerHTML=PR.map((p,i)=>'<button class="chip" data-i="'+i+'" aria-pressed="false">'+p[0]+'</button>').join('');
 let ch; const q=document.getElementById('q');
 function buscar(rx,rot){
@@ -48,7 +40,7 @@ function buscar(rx,rot){
   '<div class="card"><h3>Maiores pagamentos</h3>'+L.slice(0,10).map(p=>'<a class="pay" href="pagamento.html?id='+p.id+'"><span>'+esc(frase(p.desc).slice(0,90))+'</span><b class="num">'+brlShort(p.bruto)+'</b><span class="l small muted">'+esc(titulo(p.fav))+' · '+dataCurta(p.data)+'</span></a>').join('')+'</div></div>'+
   '<p class="small muted">A busca olha a descrição do pagamento, a ação do orçamento, o nome e o CNPJ, só em pagamentos a empresas. Palavras parecidas podem trazer itens a mais.</p>';
   ch?.dispose(); ch=echarts.init(document.getElementById('meses'));
-  ch.setOption({grid:{left:4,right:4,top:14,bottom:22},xAxis:{type:'category',data:MESES,axisTick:{show:false},axisLine:{show:false}},yAxis:{show:false},tooltip:{trigger:'axis',formatter:a=>MESES_LONGO[a[0].dataIndex]+'<br><b>'+brlShort(a[0].value)+'</b>'},series:[{type:'bar',data:pm,barWidth:'60%',itemStyle:{color:'#34445A',borderRadius:[4,4,0,0]}}]});
+  ch.setOption({color:['#34445A','#A8703A','#7D6BA8'],grid:{left:4,right:4,top:14,bottom:22},xAxis:{type:'category',data:MESES,axisTick:{show:false},axisLine:{show:false}},yAxis:{show:false},tooltip:{trigger:'axis',formatter:a=>MESES_LONGO[a[0].dataIndex]+'<br><b>'+brlShort(a[0].value)+'</b>'},series:[{type:'bar',data:pm,barWidth:'60%',itemStyle:{color:'#34445A',borderRadius:[4,4,0,0]}}]});
 }
 document.getElementById('prontas').onclick=e=>{const c=e.target.closest('[data-i]'); if(!c) return; document.querySelectorAll('#prontas .chip').forEach(x=>x.setAttribute('aria-pressed',x===c)); const p=PR[+c.dataset.i]; q.value=''; buscar(p[1],p[0]);};
 let t; q.oninput=()=>{clearTimeout(t); t=setTimeout(()=>{const v=norm(q.value.trim()); if(v.length<3) return; document.querySelectorAll('#prontas .chip').forEach(x=>x.setAttribute('aria-pressed','false')); buscar(v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'“'+q.value.trim()+'”');},250);};

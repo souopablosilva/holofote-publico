@@ -1,7 +1,8 @@
 
-export const POP = 117554;
 const cache = {};
 export const load = (n) => cache[n] ??= fetch('data/' + n + '.json').then(r => r.json());
+export let anoFiscal = '';
+export let municipio = null;
 const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -20,7 +21,7 @@ export function brlExtenso(c){ const v=c/100,a=Math.abs(v); if(a>=1e9) return 'R
 export const brlInt = (c) => 'R$ ' + nf0.format(Math.round(c / 100));
 export const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 export const MESES_LONGO = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-export const dataBR = (d) => { const s = String(d); return +s.slice(6) + ' de ' + MESES_LONGO[+s.slice(4,6)-1] + (s.slice(0,4)!=='2026'?' de '+s.slice(0,4):''); };
+export const dataBR = (d) => { const s = String(d); const ano = s.slice(0,4); return +s.slice(6) + ' de ' + MESES_LONGO[+s.slice(4,6)-1] + (ano!==String(anoFiscal)?' de '+ano:''); };
 export const dataCurta = (d) => { const s = String(d); return s.slice(6) + '/' + s.slice(4,6); };
 export const COR = {
   educacao:'#2B4C7E', saude:'#B86E2A', administracao:'#565A63', urbanismo:'#C9A35C', transporte:'#7A3B4E',
@@ -75,12 +76,27 @@ const ICON = {
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>'
 };
-export function chrome(active){
+export function tituloPagina(parte){
+  const m = municipio;
+  document.title = parte ? parte + ' — ' + m.nome + ' ' + m.exercicio : m.textos.titulo;
+}
+export async function boot(active){
+  const m = await load('municipio');
+  municipio = m;
+  anoFiscal = String(m.exercicio);
+  if (m.cores) Object.assign(COR, m.cores);
+  if (m.descricoes) Object.assign(DESC, m.descricoes);
+  chrome(active, m);
+  return m;
+}
+export function chrome(active, m){
+  m = m || municipio;
+  const t = m.textos;
   const nav = [['inicio','index.html','Início','home'],['explorar','home-b-mapa.html','Explorar','map'],['buscar','busca.html','Buscar','search'],['atencao','atencao.html','Atenção','alert']];
   document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ir para o conteúdo</a>
-  <header class="top"><div class="wrap"><a class="logo" href="index.html"><i>R$</i>Onde foi <small>Paulínia 2026</small></a>
+  <header class="top"><div class="wrap"><a class="logo" href="index.html"><i>R$</i>${esc(t.marca)} <small>${esc(t.marcaSufixo)}</small></a>
   <nav class="topnav" aria-label="Principal">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${n[2]}</a>`).join('')}</nav></div></header>
-  <div class="disclaimer">Projeto independente, não oficial · <a href="https://transparencia-paulinia.smarapd.com.br" rel="noopener">Portal da Prefeitura</a></div>`);
+  <div class="disclaimer">${esc(t.disclaimer)} · <a href="${esc(m.portal.url)}" rel="noopener">${esc(m.portal.nome)}</a></div>`);
   document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Atalhos">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${ICON[n[3]]}${n[2]}</a>`).join('')}</nav>
-  <footer><div class="wrap">Dados: Portal da Transparência de Paulínia (sincronizado em 13/12/2026), PNCP e SICONFI. Pagamentos de 2/1 a 10/12/2026. Projeto cidadão independente, sem vínculo com a Prefeitura de Paulínia.</div></footer>`);
+  <footer><div class="wrap">${esc(t.rodape)}</div></footer>`);
 }
