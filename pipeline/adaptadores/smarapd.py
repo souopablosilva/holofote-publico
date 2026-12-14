@@ -157,10 +157,41 @@ def _baixar_um(origem, item, exercicio, destino):
     return destino
 
 
+def _cache_pronto(destino):
+    destino = Path(destino)
+    if not destino.exists() or destino.stat().st_size <= 100:
+        return False
+    try:
+        pronto = json.loads(destino.read_text())
+    except json.JSONDecodeError:
+        return False
+    vals = pronto.get("Valores") or []
+    return bool(vals) and pronto.get("QuantidadeRegistros") == len(vals)
+
+
 def buscar(cfg, raiz):
     """Baixa (ou reusa o cache) e devolve os caminhos dos JSON brutos."""
     fonte = cfg["fonte"]
     url = fonte["url"]
+    ano = int(cfg["exercicio"])
+    anteriores = int(fonte.get("anos_anteriores", 2))
+    anos_mov = list(range(ano - anteriores, ano + 1))
+    cache = Path(raiz) / "cache" / cfg["id"]
+    cache.mkdir(parents=True, exist_ok=True)
+    tarefas = [("pagamentos", ano, cache / f"pagamentos-{ano}.json")]
+    for y in anos_mov:
+        tarefas.append(("movimentacao", y, cache / f"movimentacao-{y}.json"))
+        tarefas.append(("empenho", y, cache / f"empenho-{y}.json"))
+    caminhos = {
+        "origem": url.rstrip("/"),
+        "pagamentos": cache / f"pagamentos-{ano}.json",
+        "movimentacao": {y: cache / f"movimentacao-{y}.json" for y in anos_mov},
+        "empenho": {y: cache / f"empenho-{y}.json" for y in anos_mov},
+        "textos": fonte.get("textos"),
+    }
+    if all(_cache_pronto(dest) for _, _, dest in tarefas):
+        print("  cache completo, sem consultar o portal", flush=True)
+        return caminhos
     origem, achados, _ = descobrir(url)
     visoes = dict(achados)
     for chave, forcar in (fonte.get("visoes") or {}).items():
@@ -172,15 +203,6 @@ def buscar(cfg, raiz):
             + ", ".join(faltando)
             + ". Informe fonte.visoes na config do município."
         )
-    ano = int(cfg["exercicio"])
-    anteriores = int(fonte.get("anos_anteriores", 2))
-    anos_mov = list(range(ano - anteriores, ano + 1))
-    cache = Path(raiz) / "cache" / cfg["id"]
-    cache.mkdir(parents=True, exist_ok=True)
-    tarefas = [("pagamentos", ano, cache / f"pagamentos-{ano}.json")]
-    for y in anos_mov:
-        tarefas.append(("movimentacao", y, cache / f"movimentacao-{y}.json"))
-        tarefas.append(("empenho", y, cache / f"empenho-{y}.json"))
     with ThreadPoolExecutor(max_workers=3) as pool:
         futuros = [
             pool.submit(_baixar_um, origem, visoes[tipo], y, dest)

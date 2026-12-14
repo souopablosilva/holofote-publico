@@ -69,7 +69,7 @@ function render(){
   const titles=['Áreas','Tipo de serviço','Quem recebeu'];
   document.getElementById('listTitle').textContent=titles[path.length];
   const big=itens.filter(x=>x.value>=tot*0.012).slice(0,30); const resto=tot-big.reduce((s,x)=>s+x.value,0); const shown=resto>0?[...big,{id:'__outros',name:'Outros '+(itens.length-big.length),value:resto,n:0}]:big;
-  tree.setOption({tooltip:{formatter:i=>'<b>'+esc(i.name)+'</b><br>'+brl(i.value)+'<br>'+pct(i.value/tot)+' do total'},
+  tree.setOption({color:['#34445A','#A8703A','#7D6BA8','#B7791F','#565A63','#2B4C7E','#A13A2E'],tooltip:{formatter:i=>'<b>'+esc(i.name)+'</b><br>'+brl(i.value)+'<br>'+pct(i.value/tot)+' do total'},
     series:[{type:'treemap',roam:false,nodeClick:false,breadcrumb:{show:false},width:'100%',height:'100%',top:0,left:0,
       label:{show:true,formatter:i=>i.name+'\n'+brlShort(i.value),fontSize:13,fontWeight:600,overflow:'break',lineHeight:17},upperLabel:{show:false},
       itemStyle:{borderColor:'#fff',borderWidth:3,gapWidth:3,borderRadius:8},
@@ -77,7 +77,7 @@ function render(){
   const mx=itens[0]?.value||1;
   document.getElementById('list').innerHTML=itens.slice(0,12).map(x=>'<li><button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;text-align:left" data-id="'+esc(x.id)+'"><span class="t">'+esc(x.name)+'</span><span class="v">'+brlShort(x.value)+'</span><span class="s">'+pct(x.value/tot)+' · '+int(x.n)+' pagamentos</span><span class="bar"><i style="width:'+(x.value/mx*100)+'%;background:'+(path.length===0?corArea(x.id):base)+'"></i></span></button></li>').join('')+(itens.length>12?'<li class="small muted" style="padding:10px 4px">+ '+(itens.length-12)+' itens menores no mapa</li>':'');
   const pm=new Array(12).fill(0); let r2=orcRows; if(path[0]) r2=r2.filter(p=>p.areaSlug===path[0]); if(path[1]) r2=r2.filter(p=>(p.sub||'Não informada')===path[1]); r2.forEach(p=>pm[p.mes]+=p.bruto);
-  barras.setOption({grid:{left:4,right:4,top:10,bottom:22},xAxis:{type:'category',data:MESES,axisTick:{show:false},axisLine:{show:false}},yAxis:{show:false},
+  barras.setOption({color:['#34445A','#A8703A','#7D6BA8','#B7791F','#565A63'],grid:{left:4,right:4,top:10,bottom:22},xAxis:{type:'category',data:MESES,axisTick:{show:false},axisLine:{show:false}},yAxis:{show:false},
     tooltip:{trigger:'axis',formatter:a=>MESES_LONGO[a[0].dataIndex]+(a[0].dataIndex===11?' (até dia 10)':'')+'<br><b>'+brlShort(a[0].value)+'</b>'},
     series:[{type:'bar',data:pm.map((v,i)=>({value:v,itemStyle:{color:mes===null||mes===i?(base||'#34445A'):'#D6D3C9',borderRadius:[5,5,0,0]}})),barWidth:'62%'}]},true);
 }
@@ -112,7 +112,7 @@ function drawSankey(){
   const links=[...L].filter(([k,v])=>v>0).map(([k,v])=>({source:k.split('>')[0],target:k.split('>')[1],value:v}));
   const nodes=[...new Set(links.flatMap(l=>[l.source,l.target]))].map(n=>{const s=Object.keys(areaNome).find(k=>areaNome[k]===n); const t=Object.values(TIPO).find(t=>t[0]===n); return {name:n,itemStyle:{color:s?corArea(s):t?t[2]:'#34445A'}};});
   const small=innerWidth<700;
-  sk.setOption({tooltip:{formatter:i=>i.dataType==='edge'?esc(i.data.source)+' → '+esc(i.data.target)+'<br><b>'+brlShort(i.data.value)+'</b>':esc(i.name)+'<br><b>'+brlShort(i.value)+'</b>'},
+  sk.setOption({color:['#34445A','#A8703A','#7D6BA8','#B7791F','#565A63','#2B4C7E','#A13A2E'],tooltip:{formatter:i=>i.dataType==='edge'?esc(i.data.source)+' → '+esc(i.data.target)+'<br><b>'+brlShort(i.data.value)+'</b>':esc(i.name)+'<br><b>'+brlShort(i.value)+'</b>'},
     series:[{type:'sankey',left:small?4:10,right:small?128:250,top:10,bottom:10,nodeGap:small?8:12,nodeWidth:small?10:14,emphasis:{focus:'adjacency'},draggable:false,
       label:{fontSize:small?11:13,formatter:i=>i.name+(small?'':'  '+brlShort(i.value))},lineStyle:{color:'gradient',opacity:.35,curveness:.5},data:nodes,links}]});
 }

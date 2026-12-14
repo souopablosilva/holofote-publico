@@ -72,7 +72,9 @@ def validar(pagamentos, cfg, totais):
         print("  totais conferem com a config", flush=True)
 
 
-def executar(cfg):
+def executar(cfg, raiz=None):
+    """Gera data/ a partir da config. raiz é a pasta do repositório (cache e saída)."""
+    raiz = Path(raiz) if raiz is not None else RAIZ
     fonte = cfg.get("fonte") or {}
     tipo = fonte.get("tipo")
     adaptadores = descobrir()
@@ -82,7 +84,7 @@ def executar(cfg):
         raise SystemExit(f"Adaptador \"{tipo}\" não está na pasta. Encontrei: {nomes}")
     print(f"Município {cfg['nome']} · fonte {tipo}", flush=True)
     print("Buscando e normalizando…", flush=True)
-    pagamentos = fn(cfg, RAIZ)
+    pagamentos = fn(cfg, raiz)
     if cfg.get("ano_eleitoral"):
         pass
     datas = [p["data"] for p in pagamentos if p["data"]]
@@ -92,7 +94,7 @@ def executar(cfg):
     mapa = {}
     if (cfg.get("cnpj") or {}).get("habilitado", True) and tipo:
         docs = documentos_para_consulta(pagamentos, base_alertas, cfg)
-        mapa = enriquecer(docs, RAIZ / "cache" / "cnpj")
+        mapa = enriquecer(docs, raiz / "cache" / "cnpj")
         base_alertas = base_alertas + regras_cnpj(pagamentos, mapa, cfg)
     ia = config_ia(cfg)
     if ia["habilitada"]:
@@ -101,14 +103,14 @@ def executar(cfg):
         if ia.get("candidatos"):
             gravar_candidatos(doc, ia["candidatos"])
         if ia["modo"] == "api":
-            rotulos = rotulos_da_api(doc, RAIZ / "cache" / "ia")
+            rotulos = rotulos_da_api(doc, raiz / "cache" / "ia")
         elif ia["modo"] == "arquivo":
             rotulos = ler_rotulos(ia.get("rotulos"))
             print(f"  rótulos de IA lidos: {len(rotulos)}", flush=True)
         else:
             raise SystemExit("ia.modo deve ser \"arquivo\" ou \"api\".")
         base_alertas = aplicar_ia(base_alertas, pagamentos, rotulos, cfg)
-    regiao_doc, alertas_regiao = comparar_regiao(cfg, RAIZ, pagamentos)
+    regiao_doc, alertas_regiao = comparar_regiao(cfg, raiz, pagamentos)
     if alertas_regiao:
         base_alertas = base_alertas + alertas_regiao
     publicados, resumo = publicar(base_alertas, cfg)
@@ -116,8 +118,8 @@ def executar(cfg):
     for r in resumo:
         print(f"    {r['n']:4}  {r['id']}")
     print("Gerando JSON do site…", flush=True)
-    totais = montar(pagamentos, cfg, publicados, resumo, RAIZ)
-    regiao_path = RAIZ / "data" / "regiao.json"
+    totais = montar(pagamentos, cfg, publicados, resumo, raiz)
+    regiao_path = raiz / "data" / "regiao.json"
     regiao_path.write_text(
         json.dumps(regiao_doc or {"habilitada": False}, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",

@@ -67,7 +67,7 @@ function render(){
   document.getElementById('tipoTxt').textContent='Salários são a folha dos servidores da área (professores, médicos, guardas). Empresas e serviços são contratos: obras, merenda, transporte, remédios.';
   // meses
   const pm=[0,0,0].map(()=>new Array(12).fill(0)); filtrados(true).forEach(p=>pm[['fornecedor','folha','iprev'].indexOf(p.bucket)][p.mes]+=p.bruto);
-  chart.setOption({grid:{left:4,right:4,top:10,bottom:22},xAxis:{type:'category',data:MESES,axisTick:{show:false},axisLine:{show:false}},yAxis:{show:false},
+  chart.setOption({color:['#A8703A','#34445A','#7D6BA8'],grid:{left:4,right:4,top:10,bottom:22},xAxis:{type:'category',data:MESES,axisTick:{show:false},axisLine:{show:false}},yAxis:{show:false},
     tooltip:{trigger:'axis',valueFormatter:v=>brlShort(v)},
     series:['fornecedor','folha','iprev'].map((k,i)=>({name:TIPO[k][0],type:'bar',stack:'t',barWidth:'60%',data:pm[i].map((v,m)=>({value:v,itemStyle:{color:mes===null||mes===m?TIPO[k][2]:'#D6D3C9',borderRadius:i===2?[4,4,0,0]:0}}))}))},true);
   document.getElementById('mesInfo').innerHTML=mes===null?'':'Mostrando só <b>'+MESES_LONGO[mes]+'</b>. <button class="chip" id="limpa">✕ Ano todo</button>';
