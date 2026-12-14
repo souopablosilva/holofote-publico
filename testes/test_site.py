@@ -130,6 +130,8 @@ class Site(unittest.TestCase):
                     if nome == "home":
                         page.get_by_text("Holofote Público").first.wait_for(timeout=5000)
                         self.assertIn("Holofote Público · Paulínia", page.title())
+                        self.assertTrue(page.locator("a.logo img.marca").is_visible())
+                        self.assertIn('content="og.png"', page.content())
                         page.get_by_text("Novos desta semana").first.wait_for(timeout=5000)
                         page.get_by_text("Atualizado em").first.wait_for(timeout=5000)
                     if nome == "alertas":

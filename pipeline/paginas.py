@@ -18,8 +18,14 @@ from .status_alertas import ROTULOS, caminho_municipio, gravar_site, ler
 
 _ID = re.compile(r"^[A-Za-z0-9_.-]+$")
 _FAVICON = (
-    '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22'
-    ' viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E">'
+    '<link rel="icon" href="assets/icone.svg" type="image/svg+xml">'
+    '<link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32">'
+    '<link rel="apple-touch-icon" href="assets/icone-180.png">'
+    '<link rel="manifest" href="manifest.webmanifest">'
+    '<meta name="theme-color" content="#1D2025">'
+    '<meta property="og:image" content="og.png">'
+    '<meta property="og:image:width" content="1200">'
+    '<meta property="og:image:height" content="630">'
 )
 
 

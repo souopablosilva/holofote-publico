@@ -1,0 +1,13 @@
+{
+  "name": "Holofote Público",
+  "short_name": "Holofote",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F4F0",
+  "theme_color": "#1D2025",
+  "icons": [
+    {"src": "assets/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "assets/icone-32.png", "sizes": "32x32", "type": "image/png"},
+    {"src": "assets/icone-180.png", "sizes": "180x180", "type": "image/png"}
+  ]
+}
