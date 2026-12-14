@@ -197,3 +197,15 @@ O cache é `cache/ia/<hash>.json`, hash da descrição normalizada mais a versã
 ## O que o site publica
 
 `index.html` é a home. O gráfico nomeia as maiores áreas e as que `grafico_areas.incluir` pede. Segurança Pública entra por essa lista, não por um corte fixo no JavaScript. `atencao.html` é a lista de pagamentos estranhos, com filtro por severidade, camada e regra.
+
+## Testes
+
+Um comando, sem rede. A suíte cobre o pipeline (fixture e, se `cache/paulinia` existir, o cache de Paulínia), cada regra de alerta, o contrato dos adaptadores, uma cidade fictícia em CSV e um smoke do site com Playwright.
+
+```bash
+pip install playwright
+python3 -m playwright install chromium
+python3 -m unittest discover -s testes -t . -v
+```
+
+O mesmo comando roda no GitHub Actions (`.github/workflows/testes.yml`) em cada push e pull request. Sem o cache local de Paulínia, os dois testes que relêem esse cache são pulados; o JSON já publicado em `data/` continua sendo conferido. O cache não entra no git e o teste não tenta baixá-lo.

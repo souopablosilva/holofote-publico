@@ -1,0 +1,147 @@
+"""Smoke do site estático, em 390px e 1440px, sem rede externa."""
+import json
+import threading
+import unittest
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+
+from testes.apoio import RAIZ, ler
+
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:
+    sync_playwright = None
+
+
+def _verde(cor):
+    """Verde de verdade: matiz entre amarelo-verde e ciano, com saturação."""
+    import re
+
+    if not cor or cor in ("transparent", "rgba(0, 0, 0, 0)", "none"):
+        return False
+    m = re.match(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)", cor)
+    if m:
+        r, g, b = (int(x) for x in m.groups())
+    elif re.match(r"^#[0-9a-fA-F]{6}$", cor):
+        r, g, b = int(cor[1:3], 16), int(cor[3:5], 16), int(cor[5:7], 16)
+    else:
+        return False
+    rf, gf, bf = r / 255, g / 255, b / 255
+    mx, mn = max(rf, gf, bf), min(rf, gf, bf)
+    if mx == mn:
+        return False
+    d = mx - mn
+    l = (mx + mn) / 2
+    s = d / (1 - abs(2 * l - 1))
+    if mx == rf:
+        h = ((gf - bf) / d) % 6
+    elif mx == gf:
+        h = (bf - rf) / d + 2
+    else:
+        h = (rf - gf) / d + 4
+    h *= 60
+    return 80 <= h <= 165 and s >= 0.35 and 0.15 <= l <= 0.85
+
+
+class _Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(RAIZ), **kwargs)
+
+    def log_message(self, fmt, *args):
+        return
+
+
+@unittest.skipUnless(sync_playwright, "playwright não instalado")
+class Site(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        cls.port = cls.httpd.server_address[1]
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.play = sync_playwright().start()
+        cls.browser = cls.play.chromium.launch(headless=True)
+        pag = ler(RAIZ / "data" / "pag.json")
+        campos = pag["fields"]
+        linha = pag["rows"][0]
+        cls.pag_id = linha[campos.index("id")]
+        empresas = ler(RAIZ / "data" / "emp.json")
+        cls.emp_id = next(e["id"] for e in empresas if e.get("blocos", {}).get("fornecedor"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.play.stop()
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+
+    def _paginas(self):
+        return [
+            ("home", "/", "Segurança Pública"),
+            ("explorar", "/home-b-mapa.html", "Explore para onde vai o dinheiro"),
+            ("area", "/area.html?a=educacao", "Educação"),
+            ("empresa", f"/empresa.html?id={self.emp_id}", "Como foi contratada"),
+            ("pagamento", f"/pagamento.html?id={self.pag_id}", "Por que foi gasto"),
+            ("alertas", "/atencao.html", "O que chama atenção no gasto"),
+            ("busca", "/busca.html", "Quanto a prefeitura gastou"),
+        ]
+
+    def _cores(self, page):
+        bruto = page.evaluate(
+            """() => {
+              const achou = [];
+              const vars = getComputedStyle(document.documentElement);
+              for (const nome of vars) {
+                if (nome.startsWith('--')) achou.push(vars.getPropertyValue(nome).trim());
+              }
+              for (const folha of document.styleSheets) {
+                let regras;
+                try { regras = folha.cssRules; } catch (e) { continue; }
+                for (const r of regras) achou.push(r.cssText || '');
+              }
+              document.querySelectorAll('[style]').forEach(el => achou.push(el.getAttribute('style')));
+              if (window.echarts) {
+                document.querySelectorAll('div').forEach(el => {
+                  const c = echarts.getInstanceByDom(el);
+                  if (c) achou.push(JSON.stringify(c.getOption()));
+                });
+              }
+              return achou.join('\\n');
+            }"""
+        )
+        import re
+
+        cores = set(re.findall(r"#[0-9a-fA-F]{6}", bruto))
+        cores.update(re.findall(r"rgba?\([^)]*\)", bruto))
+        return [c for c in cores if _verde(c)]
+
+    def _visita(self, largura, altura):
+        page = self.browser.new_page(viewport={"width": largura, "height": altura})
+        erros = []
+        page.on("pageerror", lambda exc: erros.append(str(exc)))
+        page.on("console", lambda msg: erros.append(msg.text) if msg.type == "error" else None)
+        base = f"http://127.0.0.1:{self.port}"
+        try:
+            for nome, caminho, texto in self._paginas():
+                with self.subTest(pagina=nome, largura=largura):
+                    del erros[:]
+                    page.goto(base + caminho, wait_until="networkidle")
+                    page.get_by_text(texto, exact=False).first.wait_for(timeout=15000)
+                    if nome == "alertas":
+                        botoes = page.locator("#camadas button")
+                        for i in range(botoes.count()):
+                            botoes.nth(i).click()
+                        page.locator("#faixas button").nth(1).click()
+                    if nome == "busca":
+                        page.fill("#q", "merenda")
+                        page.wait_for_timeout(300)
+                    self.assertEqual(erros, [], erros)
+                    verdes = self._cores(page)
+                    self.assertEqual(verdes, [], f"cor verde na paleta: {verdes}")
+        finally:
+            page.close()
+
+    def test_desktop_1440(self):
+        self._visita(1440, 900)
+
+    def test_mobile_390(self):
+        self._visita(390, 844)

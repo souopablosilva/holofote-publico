@@ -39,3 +39,13 @@ python3 -m pipeline contrato municipios/<cidade>.json
 ```
 
 Saída `Contrato ok` e código 0: esquema e totais de `esperado` bateram. Qualquer campo faltando ou total diferente sai numa linha `- pagamento …: falta o campo obrigatório "…"`. Código 1.
+
+## Testes
+
+```bash
+pip install playwright
+python3 -m playwright install chromium
+python3 -m unittest discover -s testes -t . -v
+```
+
+Não usa rede. Fixture e cidade fictícia escrevem `data/` numa pasta temporária. O replay do cache de Paulínia só roda se `cache/paulinia/` já estiver na máquina. O smoke abre o site estático em 390px e 1440px.
