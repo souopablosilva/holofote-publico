@@ -105,7 +105,7 @@ class PipelineMarcaNovo(unittest.TestCase):
             "fonte": {"tipo": "csv", "arquivo": str(csv_path)},
             "cnpj": {"habilitado": False},
             "ia": {"habilitada": False},
-            "textos": {"marca": "Onde foi", "marca_sufixo": "Vila", "disclaimer": "Teste", "rodape": "Teste de {nome}."},
+            "textos": {"marca": "Holofote Público", "marca_sufixo": "Vila", "disclaimer": "Teste", "rodape": "Teste de {nome}."},
             "sincronizado_em": "14/12/2026",
         }
 

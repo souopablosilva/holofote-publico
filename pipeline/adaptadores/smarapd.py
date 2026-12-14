@@ -34,7 +34,7 @@ def _abrir(url, origem, dados=None, timeout=300):
     headers = {
         "Origin": origem,
         "Referer": origem.rstrip("/") + "/",
-        "User-Agent": "OndeFoi/1.0 (portal cidadao; +https://github.com)",
+        "User-Agent": "HolofotePublico/1.0 (portal cidadao; +https://github.com/souopablosilva/holofote-publico)",
         "Accept": "application/json",
     }
     body = None

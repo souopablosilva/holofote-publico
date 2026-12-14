@@ -1,6 +1,7 @@
 services:
-  portal:
+  holofote:
     build: .
-    image: onde-foi-paulinia
+    image: holofote-publico
+    container_name: holofote-publico
     ports:
       - "8080:80"

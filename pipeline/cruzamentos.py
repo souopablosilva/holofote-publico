@@ -317,7 +317,7 @@ def _baixar(url, destino):
     if destino.exists() and destino.stat().st_size > 1000:
         return destino
     destino.parent.mkdir(parents=True, exist_ok=True)
-    req = Request(url, headers={"User-Agent": "OndeFoi/1.0"})
+    req = Request(url, headers={"User-Agent": "HolofotePublico/1.0"})
     with urlopen(req, timeout=300) as resp:
         destino.write_bytes(resp.read())
     return destino
@@ -465,7 +465,7 @@ def consultar_diario(cfg, raiz, pagamentos, ids_com_pncp):
             f"&excerpt_size=280&number_of_excerpts=1&size=3"
         )
         try:
-            req = Request(url, headers={"User-Agent": "OndeFoi/1.0", "Accept": "application/json"})
+            req = Request(url, headers={"User-Agent": "HolofotePublico/1.0", "Accept": "application/json"})
             with urlopen(req, timeout=12) as resp:
                 dados = json.load(resp)
         except Exception as exc:

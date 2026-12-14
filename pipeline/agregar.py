@@ -421,8 +421,8 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz):
         "portal": {"nome": portal.get("nome") or "Portal da Transparência", "url": portal.get("url") or ""},
         "sinc": sinc,
         "textos": {
-            "titulo": textos_cfg.get("titulo") or f"Onde foi o dinheiro de {nome} — gastos da prefeitura em {ano}",
-            "marca": textos_cfg.get("marca") or "Onde foi",
+            "titulo": f"Holofote Público · {nome}",
+            "marca": "Holofote Público",
             "marcaSufixo": textos_cfg.get("marca_sufixo") or f"{nome} {ano}",
             "disclaimer": textos_cfg.get("disclaimer") or "Projeto independente, não oficial",
             "rodape": (textos_cfg.get("rodape") or "Dados do portal oficial ({portal}), sincronizado em {sinc}. Pagamentos de {periodo}. Projeto cidadão independente, sem vínculo com a prefeitura de {nome}.").format(

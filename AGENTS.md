@@ -1,6 +1,8 @@
 # Para um agente de código
 
-O site é estático. O pipeline busca, normaliza, confere e grava `data/`. Paulínia é a config de exemplo. Fonte nova não mexe em `pipeline/run.py`.
+O projeto se chama Holofote Público. O site é estático. O pipeline busca, normaliza, confere e grava `data/`. A cidade de exemplo está em `municipios/paulinia.json`. O nome da cidade no site sai dessa config, não do código. Fonte nova não mexe em `pipeline/run.py`.
+
+Clone: `git clone https://github.com/souopablosilva/holofote-publico.git`
 
 ## Peças
 
