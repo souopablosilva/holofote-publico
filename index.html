@@ -70,6 +70,7 @@ section.blk{padding:34px 0 6px}
     <p id="lead"></p>
     <p class="small" id="novosLinha"></p>
     <div class="acts"><a class="btn" href="home-b-mapa.html">Explorar</a><a class="btn ghost" href="home-a-historia.html">Entenda em 1 minuto</a></div>
+    <p class="small" style="margin:10px 0 0"><a href="tendencia.html">Ver como o gasto mudou ao longo dos anos</a></p>
    </div>
    <div class="card dest">
     <h2>Imagine que foram R$ 100. Para onde foi cada real:</h2>
@@ -100,7 +101,7 @@ section.blk{padding:34px 0 6px}
    <div class="card"><div id="cres"></div><p style="margin:12px 0 0"><a href="home-c-sua-parte.html">Abrir a calculadora completa →</a></p></div></div></section>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, MESES } from './assets/lib.js';
+import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, MESES, comAno, anoVista, exercicioAtual } from './assets/lib.js';
 const mun = await boot('inicio');
 tituloPagina();
 document.getElementById('ey').textContent = 'Prefeitura de '+mun.nome+' · '+mun.periodo.rotulo;
@@ -114,7 +115,9 @@ try {
 } catch (e) { /* a home segue sem o contador */ }
 const nNovos = (novosDoc.ids || []).length;
 const quandoNovos = novosDoc.rotulo || mun.sinc || '';
-document.getElementById('novosLinha').innerHTML = 'Atualizado em <b>'+esc(quandoNovos)+'</b>. <a href="atencao.html#novos=1">Novos desta semana: '+int(nNovos)+'</a>.';
+document.getElementById('novosLinha').innerHTML = anoVista === exercicioAtual
+  ? 'Atualizado em <b>'+esc(quandoNovos)+'</b>. <a href="atencao.html#novos=1">Novos desta semana: '+int(nNovos)+'</a>.'
+  : 'Ano já encerrado no portal. A lista de atenção deste ano usa o histórico.';
 const orc = b.orc.bruto;
 const areas = b.areas.filter(a=>a.bruto>0);
 const fmt = (v) => String(Math.round(v));
@@ -125,7 +128,7 @@ const grp = [...g.fatias.map(a=>({slug:a.slug,nome:a.nome,v:a.bruto,cor:a.cor,hr
 const q = inteiros100(grp.map(x=>x.v)); grp.forEach((x,i)=>x.q=q[i]);
 document.getElementById('lead').innerHTML = 'De cada <b>R$ 100</b> gastos, <b>R$ '+grp[0].q+'</b> foram para <b>'+esc(grp[0].nome.toLowerCase())+'</b> e <b>R$ '+grp[1].q+'</b> para <b>'+esc(grp[1].nome.toLowerCase())+'</b>. Veja o resto abaixo.';
 const W=document.getElementById('waffle'); const sq=[];
-grp.forEach((g,gi)=>{ for(let i=0;i<g.q;i++){ const e=document.createElement('i'); e.style.background=g.cor; e.dataset.g=gi; e.title=g.nome+': R$ '+g.q+' de cada R$ 100'; e.onclick=()=>{location.href=g.href}; W.appendChild(e); sq.push(e);} });
+grp.forEach((g,gi)=>{ for(let i=0;i<g.q;i++){ const e=document.createElement('i'); e.style.background=g.cor; e.dataset.g=gi; e.title=g.nome+': R$ '+g.q+' de cada R$ 100'; e.onclick=()=>{location.href=comAno(g.href)}; W.appendChild(e); sq.push(e);} });
 document.getElementById('leg').innerHTML = grp.map((g,gi)=>'<li><a href="'+g.href+'" data-g="'+gi+'"><span class="dot" style="background:'+g.cor+'"></span><span>'+esc(g.nome)+'</span><b>R$ '+g.q+'</b></a></li>').join('');
 function foco(gi){ W.classList.toggle('dim', gi!==null); sq.forEach(s=>s.classList.toggle('on', gi!==null && +s.dataset.g===gi)); }
 document.getElementById('leg').addEventListener('mouseover',e=>{const a=e.target.closest('[data-g]'); if(a) foco(+a.dataset.g);});

@@ -244,7 +244,7 @@ def _pncp(caminho):
     }
 
 
-def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz):
+def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz, pasta=None, completo=True):
     pop = int(cfg.get("populacao") or 0)
     orc_rows = [p for p in pagamentos if p["bucket"] != "extra"]
     extra_rows = [p for p in pagamentos if p["bucket"] == "extra"]
@@ -407,6 +407,9 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz):
 
     docs_cfg = cfg.get("documentos") or {}
     excluir = [digitos(x) for x in (docs_cfg.get("folha") or []) + (docs_cfg.get("previdencia") or [])]
+    ano_partida = int(cfg.get("_ano_partida") or cfg["exercicio"])
+    eh_atual = ano_partida == int(cfg["exercicio"])
+    receita = cfg.get("receita") if eh_atual else None
     sinc = cfg.get("sincronizado_em") or datetime.now().strftime("%d/%m/%Y")
     portal = cfg.get("portal") or {}
     textos_cfg = cfg.get("textos") or {}
@@ -434,9 +437,9 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz):
         "listaAreas": int(cfg.get("lista_areas") or 8),
         "buscas": cfg.get("buscas") or BUSCAS_PADRAO,
         "excluirRanking": excluir,
-        "receita": cfg.get("receita"),
+        "receita": receita,
     }
-    pncp = _pncp((cfg.get("fonte") or {}).get("pncp"))
+    pncp = _pncp((cfg.get("fonte") or {}).get("pncp") if eh_atual else None)
     base = {
         "cidade": nome, "uf": cfg.get("uf") or "", "pop": pop, "sinc": sinc,
         "periodo": municipio["periodo"], "fonteUrl": portal.get("url") or "",
@@ -454,7 +457,7 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz):
         },
         "blocos": blocos,
         "meses": meses,
-        "receita": cfg.get("receita"),
+        "receita": receita,
         "areas": areas,
         "grafico": grafico,
         "fonteArea": [{"fonte": k[0], "area": k[1], "bruto": v} for k, v in fonte_area.items()],
@@ -480,32 +483,37 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz):
         },
         "qualidade": {"empenhosAmbiguos": sum(1 for p in pagamentos if p.get("ambiguo"))},
     }
-    saida = Path(raiz) / "data"
-    saida.mkdir(exist_ok=True)
+    saida = Path(pasta) if pasta else Path(raiz) / "data"
+    saida.mkdir(parents=True, exist_ok=True)
 
     def gravar(nome_arq, obj):
         caminho = saida / nome_arq
         caminho.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         print(f"  {nome_arq} {caminho.stat().st_size}", flush=True)
 
-    gravar("municipio.json", municipio)
-    gravar("base.json", base)
-    gravar("pag.json", _empacotar(pagamentos))
-    gravar("emp.json", _empresas(pagamentos, cfg))
-    gravar("proc.json", pncp["proc"])
     from .alertas import faixas
-    from .novos import diferenca, gravar as gravar_novos, ids_de
-    from .paginas import catalogo_camadas, gerar as gerar_paginas
-    anteriores = ids_de(saida / "alertas.json")
-    gravar("alertas.json", {
+    from .paginas import catalogo_camadas
+    doc_alertas = {
         "faixas": faixas(cfg),
         "regras": resumo_regras,
         "camadas": catalogo_camadas(resumo_regras),
         "itens": alertas_pub,
-    })
-    novos_ids = diferenca(anteriores, [a["id"] for a in alertas_pub])
-    gravar_novos(raiz, novos_ids, sinc)
-    print(f"  novos desta semana {len(novos_ids)}", flush=True)
-    n_paginas = gerar_paginas(raiz, cfg)
-    print(f"  páginas de alerta {n_paginas}", flush=True)
+    }
+    if completo:
+        gravar("municipio.json", municipio)
+    gravar("base.json", base)
+    gravar("pag.json", _empacotar(pagamentos))
+    gravar("emp.json", _empresas(pagamentos, cfg))
+    if completo:
+        gravar("proc.json", pncp["proc"])
+    from .novos import diferenca, gravar as gravar_novos, ids_de
+    from .paginas import gerar as gerar_paginas
+    anteriores = ids_de(Path(raiz) / "data" / "alertas.json") if completo else None
+    gravar("alertas.json", doc_alertas)
+    if completo:
+        novos_ids = diferenca(anteriores, [a["id"] for a in alertas_pub])
+        gravar_novos(raiz, novos_ids, sinc)
+        print(f"  novos desta semana {len(novos_ids)}", flush=True)
+        n_paginas = gerar_paginas(raiz, cfg)
+        print(f"  páginas de alerta {n_paginas}", flush=True)
     return {"orc": orc, "extra": extra, "n": len(pagamentos), "inicio": inicio, "fim": fim, "areas": areas}

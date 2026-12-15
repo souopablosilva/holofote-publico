@@ -4,6 +4,11 @@
   "uf": "SP",
   "ibge": "3536505",
   "exercicio": 2026,
+  "exercicios": [2021, 2022, 2023, 2024, 2025, 2026],
+  "eleicoes": [
+    {"ano": 2022, "tipo": "geral", "rotulo": "Eleição geral", "meses_pre": [7, 8, 9]},
+    {"ano": 2024, "tipo": "municipal", "rotulo": "Eleição municipal", "meses_pre": [7, 8, 9]}
+  ],
   "populacao": 117554,
   "ano_eleitoral": true,
   "lista_areas": 8,
@@ -176,7 +181,9 @@
     "mei_valor_alto": {"min_centavos": 8100000},
     "cnae_incompativel": {"min_centavos": 5000000},
     "socios_em_comum": {"min_centavos_cada": 8000000, "max_empresas_por_socio": 4},
-    "mesmo_endereco": {"min_centavos_cada": 8000000, "min_empresas": 2, "max_empresas": 4}
+    "mesmo_endereco": {"min_centavos_cada": 8000000, "min_empresas": 2, "max_empresas": 4},
+    "crescimento_repentino": {"multiplicador": 3, "min_centavos": 50000000, "min_anterior_centavos": 10000000},
+    "pico_pre_eleitoral": {"fator": 2.5, "min_centavos": 20000000}
   },
   "esperado": {
     "pagamentos": 28093,
@@ -184,6 +191,54 @@
     "extraorcamentario_centavos": 32424433108,
     "inicio": 20260102,
     "fim": 20261210,
-    "seguranca_centavos": 12721928778
+    "seguranca_centavos": 12721928778,
+    "fonte": "Portal da Transparência de Paulínia, visão Despesas de Pagamentos, exercício 2026",
+    "anos": {
+      "2021": {
+        "pagamentos": 25067,
+        "orcamentario_centavos": 134207359767,
+        "extraorcamentario_centavos": 24901999415,
+        "inicio": 20210104,
+        "fim": 20211231,
+        "seguranca_centavos": 5017768860,
+        "fonte": "Portal da Transparência de Paulínia, visão Despesas de Pagamentos, exercício 2021"
+      },
+      "2022": {
+        "pagamentos": 26126,
+        "orcamentario_centavos": 161171750840,
+        "extraorcamentario_centavos": 27632207334,
+        "inicio": 20220104,
+        "fim": 20221231,
+        "seguranca_centavos": 7390458054,
+        "fonte": "Portal da Transparência de Paulínia, visão Despesas de Pagamentos, exercício 2022"
+      },
+      "2023": {
+        "pagamentos": 27187,
+        "orcamentario_centavos": 206011462649,
+        "extraorcamentario_centavos": 26876899232,
+        "inicio": 20230102,
+        "fim": 20231229,
+        "seguranca_centavos": 8751385075,
+        "fonte": "Portal da Transparência de Paulínia, visão Despesas de Pagamentos, exercício 2023"
+      },
+      "2024": {
+        "pagamentos": 29443,
+        "orcamentario_centavos": 258597602399,
+        "extraorcamentario_centavos": 32398022405,
+        "inicio": 20240102,
+        "fim": 20241231,
+        "seguranca_centavos": 11451972321,
+        "fonte": "Portal da Transparência de Paulínia, visão Despesas de Pagamentos, exercício 2024"
+      },
+      "2025": {
+        "pagamentos": 33706,
+        "orcamentario_centavos": 264395152362,
+        "extraorcamentario_centavos": 34885024601,
+        "inicio": 20250102,
+        "fim": 20251231,
+        "seguranca_centavos": 11787186836,
+        "fonte": "Portal da Transparência de Paulínia, visão Despesas de Pagamentos, exercício 2025"
+      }
+    }
   }
 }

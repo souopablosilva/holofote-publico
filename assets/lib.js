@@ -1,6 +1,19 @@
 
 const cache = {};
-export const load = (n) => cache[n] ??= fetch('data/' + n + '.json').then(r => r.json());
+const POR_ANO = new Set(['pag', 'base', 'emp', 'alertas']);
+export let exercicioAtual = '';
+export let anoVista = '';
+export const load = (n) => {
+  const chave = (anoVista && anoVista !== exercicioAtual && POR_ANO.has(n)) ? 'anos/' + anoVista + '/' + n : n;
+  return cache[chave] ??= fetch('data/' + chave + '.json').then(r => r.json());
+};
+export function comAno(href) {
+  if (!anoVista || anoVista === exercicioAtual) return href;
+  const url = new URL(href, location.href);
+  url.searchParams.set('ano', anoVista);
+  const caminho = url.pathname.replace(/^\//, '');
+  return caminho + url.search + url.hash;
+}
 export let anoFiscal = '';
 export let municipio = null;
 const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
@@ -92,13 +105,57 @@ export function tituloPagina(parte){
   }
   og.setAttribute('content', document.title);
 }
+function ligarAno() {
+  const sel = document.getElementById('anoSel');
+  if (sel) sel.addEventListener('change', () => {
+    const url = new URL(location.href);
+    if (sel.value === exercicioAtual) url.searchParams.delete('ano');
+    else url.searchParams.set('ano', sel.value);
+    location.href = url.pathname + url.search + url.hash;
+  });
+  document.addEventListener('click', (ev) => {
+    if (!anoVista || anoVista === exercicioAtual) return;
+    const a = ev.target.closest('a[href]');
+    if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || a.target === '_blank') return;
+    const href = a.getAttribute('href');
+    if (!href || href.startsWith('#') || /^(mailto:|https?:|tel:)/.test(href)) return;
+    let url;
+    try { url = new URL(href, location.href); } catch (e) { return; }
+    if (url.origin !== location.origin || url.searchParams.has('ano')) return;
+    ev.preventDefault();
+    url.searchParams.set('ano', anoVista);
+    location.href = url.pathname + url.search + url.hash;
+  });
+  document.addEventListener('submit', (ev) => {
+    const form = ev.target;
+    if (!(form instanceof HTMLFormElement) || !anoVista || anoVista === exercicioAtual) return;
+    if ((form.method || 'get').toLowerCase() !== 'get') return;
+    if (form.querySelector('input[name="ano"]')) return;
+    const campo = document.createElement('input');
+    campo.type = 'hidden';
+    campo.name = 'ano';
+    campo.value = anoVista;
+    form.appendChild(campo);
+  });
+}
 export async function boot(active){
   const m = await load('municipio');
   municipio = m;
+  exercicioAtual = String(m.exercicio);
+  const pedido = qs('ano');
+  const meta = (m.anos || []).find(a => String(a.ano) === pedido);
+  if (meta) {
+    anoVista = String(meta.ano);
+    m.exercicio = Number(meta.ano);
+    if (meta.periodo) m.periodo = meta.periodo;
+  } else {
+    anoVista = exercicioAtual;
+  }
   anoFiscal = String(m.exercicio);
   if (m.cores) Object.assign(COR, m.cores);
   if (m.descricoes) Object.assign(DESC, m.descricoes);
   chrome(active, m);
+  ligarAno();
   tituloPagina();
   return m;
 }
@@ -106,10 +163,19 @@ export function chrome(active, m){
   m = m || municipio;
   const t = m.textos;
   const nav = [['inicio','index.html','Início','home'],['explorar','home-b-mapa.html','Explorar','map'],['buscar','busca.html','Buscar','search'],['atencao','atencao.html','Atenção','alert']];
+  const anos = m.anos || [];
+  const barra = anos.length > 1
+    ? `<div class="ano-bar"><div class="wrap"><label>Ano <select id="anoSel" aria-label="Ano dos gastos">${anos.map(a => {
+        const ano = String(a.ano);
+        const marca = ano === String(m.exercicio) ? ' selected' : '';
+        const ate = a.parcial ? ' (até agora)' : '';
+        return `<option value="${ano}"${marca}>${ano}${ate}</option>`;
+      }).join('')}</select></label><a href="tendencia.html">Tendência</a></div></div>`
+    : '';
   document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ir para o conteúdo</a>
   <header class="top"><div class="wrap"><a class="logo" href="index.html"><img class="marca" src="assets/marca.svg" alt="" width="28" height="28">${esc(MARCA)} <small>${esc(m.nome || '')}</small></a>
   <nav class="topnav" aria-label="Principal">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${n[2]}</a>`).join('')}</nav></div></header>
-  <div class="disclaimer">${esc(t.disclaimer)} · <a href="${esc(m.portal.url)}" rel="noopener">${esc(m.portal.nome)}</a></div>`);
+  <div class="disclaimer">${esc(t.disclaimer)} · <a href="${esc(m.portal.url)}" rel="noopener">${esc(m.portal.nome)}</a></div>${barra}`);
   document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Atalhos">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${ICON[n[3]]}${n[2]}</a>`).join('')}</nav>
   <footer><div class="wrap">${esc(t.rodape)}</div></footer>`);
 }

@@ -36,14 +36,14 @@
 <div class="sheet-bg" id="sbg"></div><aside class="sheet" id="sheet" aria-label="Pagamentos"><div class="grab"></div><button class="chip" id="fecha" style="float:right">Fechar</button><div id="sheetBody"></div></aside>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, dataCurta, municipio } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, dataCurta, municipio, anoVista, exercicioAtual } from './assets/lib.js';
 await boot('explorar');
 const slug=qs('a')||'educacao';
 const [b,P,RG]=await Promise.all([load('base'),pagamentos(),load('regiao')]);
 const A=b.areas.find(a=>a.slug===slug); const cor=corArea(slug); const orc=b.orc.bruto;
 document.title=A.nome+' — '+municipio.nome+' '+municipio.exercicio;
 const ra = RG && RG.habilitada && RG.porArea ? RG.porArea[slug] : null;
-if(ra && ra.n){
+if(ra && ra.n && anoVista === exercicioAtual){
   document.getElementById('regiaoCard').hidden = false;
   document.getElementById('regiaoTit').textContent = 'Como '+RG.municipio+' se compara';
   document.getElementById('regiaoTxt').textContent = ra.n+' pagamentos desta área têm um objeto parecido na '+RG.rotulo+' (TCE, até '+RG.ate+'). '+(ra.acima?ra.acima+' ficam acima da faixa das vizinhas.':'Nenhum ficou acima da faixa das vizinhas.')+(ra.acimaUnidade?' '+ra.acimaUnidade+' têm preço por unidade acima da região.':'')+' '+(RG.avisoComparacao||'');

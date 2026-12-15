@@ -34,7 +34,7 @@ A comparação com outras cidades não troca a fonte do município. Vai em `comp
 
 ## Config nova
 
-O mínimo é `id`, `nome`, `exercicio`, `fonte.tipo` e `fonte` com o que o adaptador lê (URL ou arquivo). `grafico_areas.incluir` lista slugs que o gráfico da home precisa mostrar mesmo fora das maiores. `esperado` é opcional no site e obrigatório para saber que o adaptador acabou. `lai.canal` e `lai.url` são o e-SIC ou a ouvidoria: o botão "Pedir explicação" abre essa URL. Sem `lai.url`, a página ainda gera o texto e avisa que o canal não está na config. `site.url`, se existir, vira o endereço absoluto das meta tags Open Graph.
+O mínimo é `id`, `nome`, `exercicio`, `fonte.tipo` e `fonte` com o que o adaptador lê (URL ou arquivo). `exercicios` lista os anos; sem ela, só vale `exercicio`. `esperado.anos` confere o total de cada ano e guarda `fonte`. `eleicoes` marca ano e meses pré-eleição. `grafico_areas.incluir` lista slugs que o gráfico da home precisa mostrar mesmo fora das maiores. `esperado` é opcional no site e obrigatório para saber que o adaptador acabou. `lai.canal` e `lai.url` são o e-SIC ou a ouvidoria: o botão "Pedir explicação" abre essa URL. Sem `lai.url`, a página ainda gera o texto e avisa que o canal não está na config. `site.url`, se existir, vira o endereço absoluto das meta tags Open Graph.
 
 ## Como saber que acabou
 

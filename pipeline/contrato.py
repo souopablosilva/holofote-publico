@@ -67,32 +67,11 @@ def checar(pagamentos, cfg):
             erros.append(f"pagamento {ident}: data {data} não é AAAAMMDD")
     if erros:
         return erros
-    esp = cfg.get("esperado") or {}
-    if not esp:
-        return []
-    orc = sum(p["bruto"] for p in pagamentos if p["bucket"] != "extra")
-    extra = sum(p["bruto"] for p in pagamentos if p["bucket"] == "extra")
-    datas = [p["data"] for p in pagamentos if p["data"]]
-    inicio, fim = (min(datas), max(datas)) if datas else (None, None)
-    areas = {}
-    for p in pagamentos:
-        if p["bucket"] == "extra":
-            continue
-        areas[p["area_slug"]] = areas.get(p["area_slug"], 0) + p["bruto"]
-    if "pagamentos" in esp and len(pagamentos) != esp["pagamentos"]:
-        erros.append(f"pagamentos: {len(pagamentos)} (esperado {esp['pagamentos']})")
-    if "orcamentario_centavos" in esp and orc != esp["orcamentario_centavos"]:
-        erros.append(f"orçamentário: {orc} (esperado {esp['orcamentario_centavos']})")
-    if "extraorcamentario_centavos" in esp and extra != esp["extraorcamentario_centavos"]:
-        erros.append(f"extraorçamentário: {extra} (esperado {esp['extraorcamentario_centavos']})")
-    if "inicio" in esp and inicio != esp["inicio"]:
-        erros.append(f"início: {inicio} (esperado {esp['inicio']})")
-    if "fim" in esp and fim != esp["fim"]:
-        erros.append(f"fim: {fim} (esperado {esp['fim']})")
-    if "seguranca_centavos" in esp and areas.get("seguranca-publica") != esp["seguranca_centavos"]:
-        erros.append(
-            f"segurança pública: {areas.get('seguranca-publica')} (esperado {esp['seguranca_centavos']})"
-        )
+    from .historico import erros_do_ano, partir
+
+    por = partir(pagamentos, cfg)
+    for ano in sorted(por):
+        erros.extend(erros_do_ano(por[ano], cfg, ano))
     return erros
 
 

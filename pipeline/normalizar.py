@@ -3,7 +3,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from .funcoes import classificar_funcao
+from .funcoes import classificar_funcao, texto_da_funcao
 from .numeros import (
     centavos, data_int, data_obj, digitos, eh_orcamentaria, familia_modalidade,
     formatar_doc, limpar,
@@ -22,7 +22,7 @@ def _indexar_movimentacao(arquivos):
         for r in dados.get("Valores") or []:
             chave = (int(r.get("Exercicio") or ano), int(r["NroEmpenho"]), digitos(r.get("CPFCNPJ")))
             atual = idx.get(chave)
-            funcao = limpar(r.get("Funcao"))
+            funcao = limpar(texto_da_funcao(r.get("Funcao"), r.get("ClassificacaoFuncional")))
             if atual is None or (funcao and not atual.get("funcao")):
                 fonte_cod = limpar(r.get("Vinculo"))
                 fonte_nome = limpar(r.get("DescrVinculo"))
@@ -145,6 +145,13 @@ def _bucket(doc, orcamentaria, cfg):
     return "fornecedor"
 
 
+def _arquivos_pagamento(bruto, cfg):
+    pags = bruto["pagamentos"]
+    if isinstance(pags, dict):
+        return {int(ano): caminho for ano, caminho in pags.items()}
+    return {int(cfg["exercicio"]): pags}
+
+
 def de_smarapd(bruto, cfg):
     textos = {}
     if bruto.get("textos"):
@@ -154,78 +161,83 @@ def de_smarapd(bruto, cfg):
         textos = _carregar(caminho)
     mov = _indexar_movimentacao(bruto["movimentacao"])
     emp = _indexar_empenho(bruto["empenho"], textos)
-    anos = sorted(set(bruto["movimentacao"]) | set(bruto["empenho"]))
-    pagamentos_brutos = _carregar(bruto["pagamentos"]).get("Valores") or []
+    anteriores = int((cfg.get("fonte") or {}).get("anos_anteriores", 2))
     apelidos = cfg.get("funcoes_alias") or {}
     saida = []
     ambiguos = 0
     sem = 0
-    for p in pagamentos_brutos:
-        ano, flag = _escolher_ano(p, anos, mov, emp)
-        if flag == "ambiguo":
-            ambiguos += 1
-        if ano is None:
-            sem += 1
-        doc = digitos(p.get("CPFCNPJ"))
-        nro = int(p["NroEmpenho"])
-        info = mov.get((ano, nro, doc), {}) if ano else {}
-        itens = emp.get((ano, nro, doc), []) if ano else []
-        curto, busca = _descricao(itens)
-        if not curto:
-            curto = limpar(info.get("acao")) or "(sem descrição no portal)"
-            busca = curto
-        orc = eh_orcamentaria(info.get("tipo"))
-        if orc is None:
-            # sem movimentação: modalidade vazia costuma ser extraorçamentário
-            orc = bool(limpar(p.get("ModalidadeLicitacao")))
-        area_nome, area_slug = classificar_funcao(info.get("funcao"), apelidos)
-        if not orc:
-            area_nome, area_slug = "Sem área definida", "sem-area"
-        sub = info.get("sub") or ""
-        if not sub:
-            # se a "função" do portal era na verdade a subfunção, guarda esse nome
-            nome_portal = limpar(info.get("funcao"))
-            if nome_portal and classificar_funcao(nome_portal, apelidos)[1] == area_slug and nome_portal != area_nome:
-                sub = nome_portal
-        modalidade = limpar(p.get("ModalidadeLicitacao")) or (itens[0]["modalidade"] if itens else "")
-        fam = familia_modalidade(modalidade)
-        if not orc:
-            fam = "nao_informada"
-        natureza = info.get("natureza") or ""
-        bucket = _bucket(doc, orc, cfg)
-        naturezas_folha = [digitos(x) for x in ((cfg.get("documentos") or {}).get("folha_naturezas") or [])]
-        if orc and naturezas_folha and any(digitos(natureza).startswith(n) for n in naturezas_folha) and len(doc) == 11:
-            bucket = "folha"
-        saida.append({
-            "id": int(p["ID"]),
-            "data": data_int(p.get("DataPagamento")),
-            "bruto": centavos(p.get("ValorTotal")),
-            "descontos": centavos(p.get("Descontos")),
-            "liquido": centavos(p.get("ValorLiquido")),
-            "doc": doc,
-            "doc_fmt": formatar_doc(doc),
-            "nome": limpar(p.get("NomeFornecedor")) or "(sem nome)",
-            "descricao": curto,
-            "descricao_busca": busca,
-            "area": area_nome,
-            "area_slug": area_slug,
-            "sub": sub or "Não informada",
-            "orgao": info.get("orgao") or "Não informado",
-            "natureza": natureza or "Não informada",
-            "elemento": info.get("elemento") or "",
-            "fonte": info.get("fonte") or "",
-            "programa": info.get("programa") or "",
-            "acao": info.get("acao") or "",
-            "modalidade": modalidade,
-            "familia": fam,
-            "processo": limpar(p.get("NroProcesso")),
-            "empenho": nro,
-            "exercicio": ano or 0,
-            "bucket": bucket,
-            "tipo": "orcamentaria" if orc else "extraorcamentaria",
-            "banco": limpar(p.get("Banco")),
-            "ambiguo": flag == "ambiguo",
-        })
+    for ano_arquivo, caminho in sorted(_arquivos_pagamento(bruto, cfg).items()):
+        # A janela é a do próprio exercício. Um ano a mais no índice não pode
+        # mudar o casamento do ano corrente.
+        anos = list(range(int(ano_arquivo) - anteriores, int(ano_arquivo) + 1))
+        pagamentos_brutos = _carregar(caminho).get("Valores") or []
+        for p in pagamentos_brutos:
+            ano, flag = _escolher_ano(p, anos, mov, emp)
+            if flag == "ambiguo":
+                ambiguos += 1
+            if ano is None:
+                sem += 1
+            doc = digitos(p.get("CPFCNPJ"))
+            nro = int(p["NroEmpenho"])
+            info = mov.get((ano, nro, doc), {}) if ano else {}
+            itens = emp.get((ano, nro, doc), []) if ano else []
+            curto, busca = _descricao(itens)
+            if not curto:
+                curto = limpar(info.get("acao")) or "(sem descrição no portal)"
+                busca = curto
+            orc = eh_orcamentaria(info.get("tipo"))
+            if orc is None:
+                # sem movimentação: modalidade vazia costuma ser extraorçamentário
+                orc = bool(limpar(p.get("ModalidadeLicitacao")))
+            area_nome, area_slug = classificar_funcao(info.get("funcao"), apelidos)
+            if not orc:
+                area_nome, area_slug = "Sem área definida", "sem-area"
+            sub = info.get("sub") or ""
+            if not sub:
+                # se a "função" do portal era na verdade a subfunção, guarda esse nome
+                nome_portal = limpar(info.get("funcao"))
+                if nome_portal and classificar_funcao(nome_portal, apelidos)[1] == area_slug and nome_portal != area_nome:
+                    sub = nome_portal
+            modalidade = limpar(p.get("ModalidadeLicitacao")) or (itens[0]["modalidade"] if itens else "")
+            fam = familia_modalidade(modalidade)
+            if not orc:
+                fam = "nao_informada"
+            natureza = info.get("natureza") or ""
+            bucket = _bucket(doc, orc, cfg)
+            naturezas_folha = [digitos(x) for x in ((cfg.get("documentos") or {}).get("folha_naturezas") or [])]
+            if orc and naturezas_folha and any(digitos(natureza).startswith(n) for n in naturezas_folha) and len(doc) == 11:
+                bucket = "folha"
+            saida.append({
+                "id": int(p["ID"]),
+                "data": data_int(p.get("DataPagamento")),
+                "bruto": centavos(p.get("ValorTotal")),
+                "descontos": centavos(p.get("Descontos")),
+                "liquido": centavos(p.get("ValorLiquido")),
+                "doc": doc,
+                "doc_fmt": formatar_doc(doc),
+                "nome": limpar(p.get("NomeFornecedor")) or "(sem nome)",
+                "descricao": curto,
+                "descricao_busca": busca,
+                "area": area_nome,
+                "area_slug": area_slug,
+                "sub": sub or "Não informada",
+                "orgao": info.get("orgao") or "Não informado",
+                "natureza": natureza or "Não informada",
+                "elemento": info.get("elemento") or "",
+                "fonte": info.get("fonte") or "",
+                "programa": info.get("programa") or "",
+                "acao": info.get("acao") or "",
+                "modalidade": modalidade,
+                "familia": fam,
+                "processo": limpar(p.get("NroProcesso")),
+                "empenho": nro,
+                "exercicio": ano or 0,
+                "ano": int(ano_arquivo),
+                "bucket": bucket,
+                "tipo": "orcamentaria" if orc else "extraorcamentaria",
+                "banco": limpar(p.get("Banco")),
+                "ambiguo": flag == "ambiguo",
+            })
     saida.sort(key=lambda r: (r["data"], r["id"]))
     print(f"  normalizados {len(saida)} · sem empenho {sem} · ano ambíguo {ambiguos}", flush=True)
     return saida
@@ -281,6 +293,7 @@ def de_csv(linhas, cfg):
             "processo": limpar(row.get("processo")),
             "empenho": int(row["empenho"]) if str(row.get("empenho") or "").isdigit() else 0,
             "exercicio": int(row["exercicio"]) if str(row.get("exercicio") or "").isdigit() else int(cfg["exercicio"]),
+            "ano": int(str(data)[:4]) if data >= 19000101 else int(cfg["exercicio"]),
             "bucket": bucket,
             "tipo": "orcamentaria" if orc else "extraorcamentaria",
             "banco": limpar(row.get("banco")),

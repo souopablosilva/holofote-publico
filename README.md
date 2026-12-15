@@ -91,7 +91,7 @@ Cada pagamento, em centavos, antes de virar o JSON colunar do site:
 
 O site lê `data/municipio.json` (identidade e textos), `data/base.json` (agregados e fatias do gráfico), `data/pag.json`, `data/emp.json`, `data/proc.json` (PNCP, se a config apontar um arquivo), `data/alertas.json` e `data/status-alertas.json` (selo de cada alerta).
 
-`esperado` na config é opcional. Se existir, o pipeline para quando os totais não batem.
+`esperado` na config é opcional. Se existir, o pipeline para quando os totais não batem. `exercicios` é a lista de anos. Sem ela, vale só `exercicio`. Cada ano em `esperado.anos` traz os totais e `fonte`, o texto de onde o número foi tirado. O ano de `exercicio` continua no bloco de cima, também com `fonte`. O site grava um JSON por ano em `data/anos/<ano>/` e a série leve em `data/serie.json`. A home abre no ano de `exercicio`. `eleicoes` marca os anos e os meses anteriores à eleição; sem essa lista, a tendência não marca eleição. A atualização semanal define `ONDEFOI_SO_EXERCICIO=1` e só rebusca o ano corrente. Os outros anos ficam no cache e em `data/anos/`.
 
 ## Alertas
 
@@ -119,6 +119,8 @@ Limiares ficam em `regras` dentro do JSON do município. O que não estiver lá 
 | `pico_dezembro` | estatística | dezembro com média diária 4 vezes a dos outros meses, a partir de R$ 150 mil |
 | `valor_repetido` | estatística | o mesmo valor, 4 vezes, em 45 dias, por dispensa |
 | `fornecedor_repentino` | estatística | primeira aparição nos últimos 45 dias e pelo menos R$ 80 mil |
+| `crescimento_repentino` | estatística | de um ano para o outro, pelo menos 3 vezes, a partir de R$ 500 mil, e o ano anterior com pelo menos R$ 100 mil |
+| `pico_pre_eleitoral` | estatística | nos meses de `eleicoes`, média mensal 2,5 vezes a do resto do ano, a partir de R$ 200 mil |
 | `empresa_recente` | regra | CNPJ aberto há até 18 meses e pelo menos R$ 100 mil |
 | `mei_valor_alto` | regra | MEI acima de R$ 81 mil |
 | `cnae_incompativel` | regra | CNAE principal distante do objeto, a partir de R$ 50 mil |

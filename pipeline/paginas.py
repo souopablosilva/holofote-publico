@@ -239,8 +239,12 @@ def render_alerta(alerta, ctx):
     fatos = "".join(f"<dt>{_e(k)}</dt><dd>{_e(v)}</dd>" for k, v in _fatos(alerta, pag))
     pid = alerta.get("pagamento_id") or pag.get("id") or ""
     doc = alerta.get("doc") or pag.get("docId") or ""
-    pagamento_href = f"pagamento.html?id={pid}" if pid != "" else ""
-    empresa_href = f"empresa.html?id={doc}" if doc else ""
+    ano_alerta = int(str(alerta.get("data") or "0")[:4] or 0)
+    sufixo_ano = ""
+    if ano_alerta and ano_alerta != int((ctx.get("cfg") or {}).get("exercicio") or 0):
+        sufixo_ano = f"&ano={ano_alerta}"
+    pagamento_href = f"pagamento.html?id={pid}{sufixo_ano}" if pid != "" else ""
+    empresa_href = f"empresa.html?id={doc}{sufixo_ano}" if doc else ""
     if url_canal:
         botao_canal = (
             f'<a class="btn" href="{_e(url_canal)}" target="_blank" rel="noopener">{_e(canal)}</a>'
@@ -309,37 +313,62 @@ def _carregar_json(caminho):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def gerar(raiz, cfg):
-    """Grava data/status-alertas.json e alertas/<id>.html. Não consulta a rede."""
+def _pares_alertas(raiz, cfg):
+    """O ano corrente sai de data/alertas.json. Os outros anos ficam em data/anos/."""
     raiz = Path(raiz)
-    doc = _carregar_json(raiz / "data" / "alertas.json")
-    pag = _carregar_json(raiz / "data" / "pag.json") if (raiz / "data" / "pag.json").is_file() else {"fields": [], "dicts": {}, "rows": []}
-    itens = doc.get("itens") or []
-    regras = doc.get("regras") or []
-    camadas = doc.get("camadas") or catalogo_camadas(regras)
-    por_id = indice_pagamentos(pag)
+    atual = str(cfg.get("exercicio") or "")
+    pares = []
+    if (raiz / "data" / "alertas.json").is_file():
+        pares.append((raiz / "data" / "alertas.json", raiz / "data" / "pag.json"))
+    anos = raiz / "data" / "anos"
+    if anos.is_dir():
+        for pasta in sorted(p for p in anos.iterdir() if p.is_dir()):
+            if pasta.name == atual:
+                continue
+            alerta = pasta / "alertas.json"
+            if alerta.is_file():
+                pares.append((alerta, pasta / "pag.json"))
+    return pares
+
+
+def gerar(raiz, cfg):
+    """Grava data/status-alertas.json e alertas/<id>.html. Não consulta a rede.
+
+    Páginas de anos anteriores continuam no disco quando a semana só rebusca
+    o exercício corrente.
+    """
+    raiz = Path(raiz)
     overrides = ler(caminho_municipio(raiz, cfg))
-    ids = [a["id"] for a in itens]
-    gravar_site(raiz, ids, overrides)
     pasta = raiz / "alertas"
     pasta.mkdir(parents=True, exist_ok=True)
     esperados = set()
-    for alerta in itens:
-        nome = nome_arquivo(alerta["id"])
-        esperados.add(nome)
-        pag_item = por_id.get(alerta.get("pagamento_id"))
-        irmaos = _irmaos(alerta, itens)
-        status = overrides.get(alerta["id"]) or {"status": "em_aberto", "data": "", "nota": "", "fonte": ""}
-        ctx = {
-            "cfg": cfg,
-            "regras": regras,
-            "camadas": camadas,
-            "pag": pag_item,
-            "irmaos": irmaos,
-            "status": status,
-            "pedido": pedido(alerta, pag_item, cfg),
-        }
-        (pasta / nome).write_text(render_alerta(alerta, ctx), encoding="utf-8")
+    for caminho_alerta, caminho_pag in _pares_alertas(raiz, cfg):
+        doc = _carregar_json(caminho_alerta)
+        pag = _carregar_json(caminho_pag) if caminho_pag.is_file() else {"fields": [], "dicts": {}, "rows": []}
+        itens = doc.get("itens") or []
+        regras = doc.get("regras") or []
+        camadas = doc.get("camadas") or catalogo_camadas(regras)
+        por_id = indice_pagamentos(pag)
+        for alerta in itens:
+            nome = nome_arquivo(alerta["id"])
+            esperados.add(nome)
+            pag_item = por_id.get(alerta.get("pagamento_id"))
+            irmaos = _irmaos(alerta, itens)
+            status = overrides.get(alerta["id"]) or {"status": "em_aberto", "data": "", "nota": "", "fonte": ""}
+            ctx = {
+                "cfg": cfg,
+                "regras": regras,
+                "camadas": camadas,
+                "pag": pag_item,
+                "irmaos": irmaos,
+                "status": status,
+                "pedido": pedido(alerta, pag_item, cfg),
+            }
+            (pasta / nome).write_text(render_alerta(alerta, ctx), encoding="utf-8")
+    # O status publicado segue o ano que o site abre. Anos anteriores não
+    # entram na lista da home.
+    doc_atual = _carregar_json(raiz / "data" / "alertas.json")
+    gravar_site(raiz, [a["id"] for a in (doc_atual.get("itens") or [])], overrides)
     for antigo in pasta.glob("*.html"):
         if antigo.name not in esperados:
             antigo.unlink()

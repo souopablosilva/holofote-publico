@@ -121,6 +121,28 @@ def slugificar(s):
 
 _POR_NOME = {dobrar(nome): (nome, slug) for nome, slug in FUNCOES}
 _POR_SLUG = {slug: nome for nome, slug in FUNCOES}
+# Portaria MOG 42/1999: o código de dois dígitos da classificação funcional.
+_POR_CODIGO = {f"{i + 1:02d}": nome for i, (nome, slug) in enumerate(FUNCOES) if slug != "reserva-de-contingencia"}
+_POR_CODIGO["99"] = "Reserva de Contingência"
+
+
+def texto_da_funcao(funcao, classificacao):
+    """Se o campo Função vier com uma subfunção, usa o código nacional.
+
+    Alguns exercícios do mesmo portal gravam a subfunção no lugar da função.
+    O código (10 = Saúde, 12 = Educação) não depende da cidade. Função já
+    reconhecida, ou campo vazio, fica como está.
+    """
+    chave = dobrar(funcao)
+    sem_codigo = re.sub(r"^\d+\s*[-–.]\s*", "", chave)
+    if not chave or chave in _POR_NOME or sem_codigo in _POR_NOME:
+        return funcao
+    if chave not in SUBFUNCOES and sem_codigo not in SUBFUNCOES:
+        return funcao
+    m = re.match(r"\s*(\d{2})", classificacao or "")
+    if m and m.group(1) in _POR_CODIGO:
+        return _POR_CODIGO[m.group(1)]
+    return funcao
 
 
 def classificar_funcao(texto, apelidos=None):
