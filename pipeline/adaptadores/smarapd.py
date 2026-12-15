@@ -169,29 +169,48 @@ def _cache_pronto(destino):
     return bool(vals) and pronto.get("QuantidadeRegistros") == len(vals)
 
 
-def buscar(cfg, raiz):
-    """Baixa (ou reusa o cache) e devolve os caminhos dos JSON brutos."""
+def _tarefas(cfg, cache):
+    """Pagamentos dos exercícios da config. Movimentação e empenho cobrem a janela de cada um.
+
+    Com ONDEFOI_SO_EXERCICIO=1 (atualização semanal) só entra o ano corrente.
+    """
+    from pipeline.historico import anos_para_buscar
+
     fonte = cfg["fonte"]
-    url = fonte["url"]
-    ano = int(cfg["exercicio"])
     anteriores = int(fonte.get("anos_anteriores", 2))
-    anos_mov = list(range(ano - anteriores, ano + 1))
-    cache = Path(raiz) / "cache" / cfg["id"]
-    cache.mkdir(parents=True, exist_ok=True)
-    tarefas = [("pagamentos", ano, cache / f"pagamentos-{ano}.json")]
+    anos_pag = anos_para_buscar(cfg)
+    anos_mov = list(range(min(anos_pag) - anteriores, max(anos_pag) + 1))
+    tarefas = [("pagamentos", y, cache / f"pagamentos-{y}.json") for y in anos_pag]
     for y in anos_mov:
         tarefas.append(("movimentacao", y, cache / f"movimentacao-{y}.json"))
         tarefas.append(("empenho", y, cache / f"empenho-{y}.json"))
-    caminhos = {
-        "origem": url.rstrip("/"),
-        "pagamentos": cache / f"pagamentos-{ano}.json",
+    return anos_pag, anos_mov, tarefas
+
+
+def _caminhos(cfg, cache, anos_pag, anos_mov, origem):
+    return {
+        "origem": origem,
+        "pagamentos": {y: cache / f"pagamentos-{y}.json" for y in anos_pag},
         "movimentacao": {y: cache / f"movimentacao-{y}.json" for y in anos_mov},
         "empenho": {y: cache / f"empenho-{y}.json" for y in anos_mov},
-        "textos": fonte.get("textos"),
+        "textos": (cfg.get("fonte") or {}).get("textos"),
     }
+
+
+def buscar(cfg, raiz):
+    """Baixa (ou reusa o cache) e devolve os caminhos dos JSON brutos.
+
+    Vários exercícios saem em sequência, com uma pausa entre pedidos novos.
+    Um exercício só (o caso da semana) continua em paralelo, como antes.
+    """
+    fonte = cfg["fonte"]
+    url = fonte["url"]
+    cache = Path(raiz) / "cache" / cfg["id"]
+    cache.mkdir(parents=True, exist_ok=True)
+    anos_pag, anos_mov, tarefas = _tarefas(cfg, cache)
     if all(_cache_pronto(dest) for _, _, dest in tarefas):
         print("  cache completo, sem consultar o portal", flush=True)
-        return caminhos
+        return _caminhos(cfg, cache, anos_pag, anos_mov, url.rstrip("/"))
     origem, achados, _ = descobrir(url)
     visoes = dict(achados)
     for chave, forcar in (fonte.get("visoes") or {}).items():
@@ -203,20 +222,26 @@ def buscar(cfg, raiz):
             + ", ".join(faltando)
             + ". Informe fonte.visoes na config do município."
         )
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        futuros = [
-            pool.submit(_baixar_um, origem, visoes[tipo], y, dest)
-            for tipo, y, dest in tarefas
-        ]
-        for fut in as_completed(futuros):
-            fut.result()
-    return {
-        "origem": origem,
-        "pagamentos": cache / f"pagamentos-{ano}.json",
-        "movimentacao": {y: cache / f"movimentacao-{y}.json" for y in anos_mov},
-        "empenho": {y: cache / f"empenho-{y}.json" for y in anos_mov},
-        "textos": fonte.get("textos"),
-    }
+    if len(anos_pag) == 1:
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            futuros = [
+                pool.submit(_baixar_um, origem, visoes[tipo], y, dest)
+                for tipo, y, dest in tarefas
+            ]
+            for fut in as_completed(futuros):
+                fut.result()
+    else:
+        baixou = False
+        for tipo, y, dest in tarefas:
+            if _cache_pronto(dest):
+                pronto = json.loads(Path(dest).read_text())
+                print(f"  cache {Path(dest).name} ({len(pronto.get('Valores') or [])} registros)", flush=True)
+                continue
+            if baixou:
+                time.sleep(2)
+            _baixar_um(origem, visoes[tipo], y, dest)
+            baixou = True
+    return _caminhos(cfg, cache, anos_pag, anos_mov, origem)
 
 
 def pagamentos(cfg, raiz):

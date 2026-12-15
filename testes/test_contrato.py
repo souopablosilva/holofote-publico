@@ -58,9 +58,14 @@ class Contrato(unittest.TestCase):
         self.assertIn("Contrato ok", r.stdout)
 
     def test_smarapd_passa_com_o_cache(self):
-        cache = RAIZ / "cache" / "paulinia" / "pagamentos-2026.json"
-        if not cache.is_file():
-            self.skipTest("cache de Paulínia ausente; o teste não baixa da rede")
+        cfg = json.loads((RAIZ / "municipios" / "paulinia.json").read_text(encoding="utf-8"))
+        anos = cfg.get("exercicios") or [cfg["exercicio"]]
+        for ano in anos:
+            cache = RAIZ / "cache" / "paulinia" / f"pagamentos-{ano}.json"
+            if not cache.is_file():
+                self.skipTest("cache de Paulínia ausente; o teste não baixa da rede")
         r = _rodar("contrato", "municipios/paulinia.json")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("Contrato ok: 28093 pagamentos.", r.stdout)
+        esp = cfg["esperado"]
+        n = esp["pagamentos"] + sum(bloco["pagamentos"] for bloco in (esp.get("anos") or {}).values())
+        self.assertIn(f"Contrato ok: {n} pagamentos.", r.stdout)

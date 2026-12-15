@@ -5,6 +5,7 @@ from pathlib import Path
 
 from pipeline.adaptadores.smarapd import pagamentos as pagamentos_smarapd
 from pipeline.contrato import checar
+from pipeline.historico import anos_para_buscar
 from pipeline.run import carregar_config, executar
 
 from testes.apoio import RAIZ, ler
@@ -88,10 +89,11 @@ class PipelineFixture(unittest.TestCase):
 
 class PipelinePaulinia(unittest.TestCase):
     def test_cache_bate_com_esperado(self):
-        cache = RAIZ / "cache" / "paulinia" / "pagamentos-2026.json"
-        if not cache.is_file():
-            self.skipTest("cache de Paulínia ausente; o teste não baixa da rede")
         cfg = carregar_config(RAIZ / "municipios" / "paulinia.json")
+        for ano in anos_para_buscar(cfg):
+            cache = RAIZ / "cache" / "paulinia" / f"pagamentos-{ano}.json"
+            if not cache.is_file():
+                self.skipTest("cache de Paulínia ausente; o teste não baixa da rede")
         pags = pagamentos_smarapd(cfg, RAIZ)
         erros = checar(pags, cfg)
         self.assertEqual(erros, [], "\n".join(erros))
@@ -113,3 +115,11 @@ class PipelinePaulinia(unittest.TestCase):
         self.assertTrue(alertas["itens"])
         self.assertIn("porque", alertas["itens"][0])
         self.assertNotIn("fraude", json.dumps(alertas["itens"], ensure_ascii=False).lower())
+        serie = ler(RAIZ / "data" / "serie.json")
+        self.assertEqual(serie["exercicio"], cfg["exercicio"])
+        self.assertTrue(serie["totais"])
+        self.assertTrue(all(t.get("fonte") for t in serie["totais"]))
+        self.assertEqual(
+            [t["ano"] for t in serie["totais"]],
+            cfg["exercicios"],
+        )

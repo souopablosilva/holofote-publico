@@ -347,8 +347,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -626,10 +626,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "transporte",
               "nome": "Transporte"
             }
@@ -774,10 +770,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "transporte",
               "nome": "Transporte"
@@ -1063,10 +1055,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "transporte",
               "nome": "Transporte"
             },
@@ -1167,10 +1155,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "transporte",
               "nome": "Transporte"
@@ -1313,8 +1297,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "transporte",
+              "nome": "Transporte"
             }
           ]
         },
@@ -1855,6 +1839,10 @@
               "nome": "Educação"
             },
             {
+              "slug": "saude",
+              "nome": "Saúde"
+            },
+            {
               "slug": "seguranca-publica",
               "nome": "Segurança Pública"
             },
@@ -1863,12 +1851,20 @@
               "nome": "Assistência Social"
             },
             {
+              "slug": "transporte",
+              "nome": "Transporte"
+            },
+            {
               "slug": "urbanismo",
               "nome": "Urbanismo"
             },
             {
               "slug": "gestao-ambiental",
               "nome": "Gestão Ambiental"
+            },
+            {
+              "slug": "habitacao",
+              "nome": "Habitação"
             },
             {
               "slug": "essencial-a-justica",
@@ -1881,18 +1877,6 @@
             {
               "slug": "direitos-da-cidadania",
               "nome": "Direitos da Cidadania"
-            },
-            {
-              "slug": "saude",
-              "nome": "Saúde"
-            },
-            {
-              "slug": "transporte",
-              "nome": "Transporte"
-            },
-            {
-              "slug": "habitacao",
-              "nome": "Habitação"
             },
             {
               "slug": "comercio-e-servicos",
@@ -1975,10 +1959,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "transporte",
               "nome": "Transporte"
@@ -2112,10 +2092,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "habitacao",
               "nome": "Habitação"
             }
@@ -2184,10 +2160,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -2361,10 +2333,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -2516,10 +2484,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -2639,10 +2603,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -2744,8 +2704,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -2952,8 +2912,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -3002,8 +2962,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -3030,10 +2990,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -3567,10 +3523,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -3825,10 +3777,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -3924,8 +3872,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -3995,10 +3943,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -4028,10 +3972,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -4405,10 +4345,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -4953,10 +4889,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -5036,10 +4968,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -5076,10 +5004,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -5231,10 +5155,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -5269,10 +5189,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -5487,8 +5403,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -5521,10 +5437,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -5743,10 +5655,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -5841,10 +5749,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -5947,10 +5851,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -6010,10 +5910,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -6165,10 +6061,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -6401,10 +6293,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -6613,8 +6501,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -6670,10 +6558,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -6721,10 +6605,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "transporte",
               "nome": "Transporte"
@@ -6788,10 +6668,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -6870,10 +6746,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -7012,8 +6884,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -7167,8 +7039,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "transporte",
+              "nome": "Transporte"
             }
           ]
         },
@@ -7262,10 +7134,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -7531,8 +7399,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -7566,10 +7434,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -7793,8 +7657,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -7889,10 +7753,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -7918,10 +7778,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -8096,10 +7952,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -8668,10 +8520,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -8843,8 +8691,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -8892,8 +8740,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -8952,10 +8800,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -9091,8 +8935,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -9310,10 +9154,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -9670,10 +9510,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -9725,8 +9561,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -10177,10 +10013,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -10415,8 +10247,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -10522,10 +10354,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -10585,10 +10413,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -10715,8 +10539,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -10772,6 +10596,10 @@
             {
               "slug": "administracao",
               "nome": "Administração"
+            },
+            {
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             },
             {
               "slug": "desporto-e-lazer",
@@ -10939,10 +10767,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -10994,10 +10818,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -11109,8 +10929,8 @@
               "nome": "Cultura"
             },
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -11135,8 +10955,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             },
             {
               "slug": "assistencia-social",
@@ -11165,10 +10985,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -11487,8 +11303,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -11916,10 +11732,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -12009,8 +11821,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -12150,8 +11962,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -12210,10 +12022,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -12289,8 +12097,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -12453,8 +12261,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -12895,8 +12703,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -12922,10 +12730,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -13239,10 +13043,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -13295,8 +13095,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -13347,8 +13147,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -13790,10 +13590,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -13846,10 +13642,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -13878,8 +13670,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -14146,8 +13938,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -14180,8 +13972,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -14252,8 +14044,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -14332,10 +14124,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -14595,8 +14383,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -14620,8 +14408,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -14742,8 +14530,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -14879,8 +14667,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -15025,10 +14813,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -15065,8 +14849,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -15154,10 +14938,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -15243,8 +15023,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -15293,8 +15073,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -15317,8 +15097,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -15398,10 +15178,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -15513,10 +15289,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -15551,10 +15323,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -15617,8 +15385,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             },
             {
               "slug": "cultura",
@@ -15651,10 +15419,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -15712,10 +15476,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -15808,10 +15568,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -15860,8 +15616,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -16016,10 +15772,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -16132,8 +15884,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -16404,10 +16156,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -16513,10 +16261,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -16548,10 +16292,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -16614,10 +16354,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -16647,8 +16383,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -16999,8 +16735,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -17033,10 +16769,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -17088,8 +16820,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -17607,10 +17339,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -17738,10 +17466,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -17792,10 +17516,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -17928,10 +17648,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -18284,6 +18000,10 @@
               "nome": "Segurança Pública"
             },
             {
+              "slug": "saude",
+              "nome": "Saúde"
+            },
+            {
               "slug": "administracao",
               "nome": "Administração"
             }
@@ -18334,8 +18054,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -18832,8 +18552,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -18881,8 +18601,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -18966,8 +18686,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -19130,8 +18850,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -19409,10 +19129,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -19445,10 +19161,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -19608,8 +19320,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -19715,10 +19427,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -20253,8 +19961,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -20399,8 +20107,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             },
             {
               "slug": "cultura",
@@ -20654,10 +20362,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -20770,8 +20474,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -20927,8 +20631,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -20975,8 +20679,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -21262,8 +20966,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -21318,8 +21022,8 @@
               "nome": "Desporto e Lazer"
             },
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -21344,8 +21048,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -21429,10 +21133,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -21576,10 +21276,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -21802,8 +21498,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -21826,8 +21522,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -21884,8 +21580,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -22054,10 +21750,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -22139,8 +21831,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -22401,10 +22093,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -22741,10 +22429,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -22819,8 +22503,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -23291,8 +22975,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             },
             {
               "slug": "cultura",
@@ -23459,8 +23143,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -23690,10 +23374,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -23822,8 +23502,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             },
             {
               "slug": "cultura",
@@ -24116,8 +23796,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -24274,8 +23954,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -24378,10 +24058,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -24584,8 +24260,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -24682,8 +24358,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -24840,10 +24516,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -25225,10 +24897,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -25358,10 +25026,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -25435,8 +25099,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -25536,8 +25200,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -25593,10 +25257,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -25733,10 +25393,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -25795,10 +25451,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -25847,8 +25499,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -25872,8 +25524,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -25896,8 +25548,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -25946,10 +25598,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -26000,8 +25648,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -26285,8 +25933,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             },
             {
               "slug": "cultura",
@@ -26490,8 +26138,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -26515,8 +26163,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -26573,10 +26221,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -26736,8 +26380,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -27017,8 +26661,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -27133,8 +26777,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -27192,12 +26836,12 @@
               "nome": "Administração"
             },
             {
-              "slug": "comercio-e-servicos",
-              "nome": "Comércio e Serviços"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
+            },
+            {
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             }
           ]
         },
@@ -27279,10 +26923,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -27307,8 +26947,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -27478,10 +27118,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -27842,10 +27478,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -28328,8 +27960,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -28756,8 +28388,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -29228,10 +28860,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -29503,10 +29131,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -29540,8 +29164,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "comercio-e-servicos",
+              "nome": "Comércio e Serviços"
             },
             {
               "slug": "cultura",
@@ -29601,8 +29225,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -29659,8 +29283,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -30084,8 +29708,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -30647,10 +30271,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -30905,10 +30525,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -30987,8 +30603,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -31185,8 +30801,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -31464,10 +31080,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -31494,10 +31106,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -31527,10 +31135,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -31707,10 +31311,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -32105,8 +31705,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -32154,10 +31754,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -32208,8 +31804,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -32268,10 +31864,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -32420,8 +32012,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -32987,8 +32579,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -33098,8 +32690,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -33287,8 +32879,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -33460,10 +33052,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -33661,8 +33249,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -33765,8 +33353,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -33789,8 +33377,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -33904,8 +33492,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -34057,8 +33645,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -34182,8 +33770,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -34263,10 +33851,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -34355,8 +33939,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -34427,8 +34011,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -34700,8 +34284,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -34836,10 +34420,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -34864,8 +34444,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "cultura",
+              "nome": "Cultura"
             }
           ]
         },
@@ -34888,10 +34468,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -34917,8 +34493,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -35022,10 +34598,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -35147,8 +34719,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -35753,8 +35325,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -35883,8 +35455,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -35956,8 +35528,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -36280,10 +35852,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -36357,8 +35925,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -36725,8 +36293,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -36829,8 +36397,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         }
@@ -37115,8 +36683,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -37211,8 +36779,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -37235,8 +36803,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -37259,8 +36827,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -37332,8 +36900,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -37356,8 +36924,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -37563,8 +37131,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -37685,8 +37253,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -37714,10 +37282,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -37742,8 +37306,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -37814,8 +37378,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -37970,8 +37534,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -38018,10 +37582,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -38083,10 +37643,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -38409,8 +37965,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -38561,8 +38117,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -38633,8 +38189,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -38739,10 +38295,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -38843,8 +38395,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -39045,8 +38597,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -39328,8 +38880,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -39588,8 +39140,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -39735,8 +39287,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -39839,8 +39391,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -39911,8 +39463,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -40242,8 +39794,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -40546,8 +40098,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -40721,8 +40273,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -40904,10 +40456,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -41447,8 +40995,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -41505,10 +41053,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -41634,10 +41178,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -41758,8 +41298,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -42025,10 +41565,6 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
-            {
               "slug": "saude",
               "nome": "Saúde"
             }
@@ -42290,8 +41826,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -42838,8 +42374,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -42886,8 +42422,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -43150,8 +42686,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -43209,8 +42745,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -43258,8 +42794,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -43402,8 +42938,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -43450,8 +42986,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -43690,10 +43226,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -44052,8 +43584,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -44229,8 +43761,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -44374,8 +43906,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -44423,8 +43955,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -44496,10 +44028,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -44801,8 +44329,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -44953,8 +44481,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -44977,8 +44505,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -45059,8 +44587,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -45155,8 +44683,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -45256,10 +44784,6 @@
             }
           ],
           "areas": [
-            {
-              "slug": "administracao",
-              "nome": "Administração"
-            },
             {
               "slug": "saude",
               "nome": "Saúde"
@@ -45383,8 +44907,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -45504,8 +45028,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -45528,8 +45052,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -45919,8 +45443,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -46237,8 +45761,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -46549,8 +46073,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -46621,8 +46145,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -46868,8 +46392,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },
@@ -46988,8 +46512,8 @@
           ],
           "areas": [
             {
-              "slug": "administracao",
-              "nome": "Administração"
+              "slug": "saude",
+              "nome": "Saúde"
             }
           ]
         },

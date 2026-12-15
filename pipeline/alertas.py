@@ -143,6 +143,20 @@ PADRAO = {
         "severidade_base": 55,
         "max_alertas": 12,
     },
+    "crescimento_repentino": {
+        "habilitada": True,
+        "multiplicador": 3,
+        "min_centavos": 50000000,
+        "min_anterior_centavos": 10000000,
+        "severidade_base": 56,
+    },
+    "pico_pre_eleitoral": {
+        "habilitada": True,
+        "fator": 2.5,
+        "min_centavos": 20000000,
+        "min_outros_meses": 2,
+        "severidade_base": 52,
+    },
 }
 
 REGRAS_TEXTO = {
@@ -168,6 +182,8 @@ REGRAS_TEXTO = {
     "doou_para_campanha": ("Doou para campanha", "Quem doou para uma campanha no município também recebeu da prefeitura, ou é sócio de quem recebeu. O texto diz a confiança do cruzamento."),
     "servidor_socio": ("Servidor é sócio de fornecedor", "O nome completo de um servidor da folha é o mesmo de um sócio de fornecedor, e a empresa fica neste município."),
     "empresa_punida": ("Empresa punida recebeu", "O fornecedor consta no CEIS ou no CNEP com sanção vigente na data do pagamento."),
+    "crescimento_repentino": ("Fornecedor que cresceu de repente", "O total recebido neste ano é várias vezes o do ano anterior, acima do mínimo da config."),
+    "pico_pre_eleitoral": ("Pico nos meses antes da eleição", "Nos meses anteriores à eleição, o fornecedor recebeu bem mais por mês do que no resto do ano."),
 }
 
 # Cada regra pertence a uma camada. A estatística compara o pagamento com outros parecidos.
@@ -201,6 +217,8 @@ CAMADA = {
     "doou_para_campanha": "regra",
     "servidor_socio": "regra",
     "empresa_punida": "regra",
+    "crescimento_repentino": "estatistica",
+    "pico_pre_eleitoral": "estatistica",
 }
 
 
@@ -788,6 +806,138 @@ def _enderecos(por_doc, mapa, rc):
         saida.append(_alerta("mesmo_endereco", sev, principal, porque, valor=soma, pagamentos=ids))
     saida.sort(key=lambda a: -a["severidade"])
     return saida[: rc["max_alertas"]]
+
+
+def _ano_pag(p):
+    if p.get("ano"):
+        return int(p["ano"])
+    data = p.get("data") or 0
+    if data:
+        return int(str(data)[:4])
+    return 0
+
+
+def _nomes_meses(meses):
+    nomes = ["janeiro", "fevereiro", "março", "abril", "maio", "junho",
+             "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+    escolhidos = [nomes[m - 1] for m in meses if 1 <= m <= 12]
+    if not escolhidos:
+        return "os meses anteriores à eleição"
+    if len(escolhidos) == 1:
+        return escolhidos[0]
+    if len(escolhidos) == 2:
+        return f"{escolhidos[0]} e {escolhidos[1]}"
+    return ", ".join(escolhidos[:-1]) + " e " + escolhidos[-1]
+
+
+def regra_crescimento(pagamentos, rc, cfg, anterior=None, ano_alvo=None):
+    """Fornecedor que já recebia e, de um ano para o outro, cresceu várias vezes.
+
+    `anterior` é {documento: centavos} do ano anterior, quando esses pagamentos
+    não estão na lista (atualização semanal, que não rebusca o ano velho).
+    """
+    if not rc.get("habilitada", True):
+        return []
+    ano = int(ano_alvo if ano_alvo is not None else cfg.get("exercicio") or 0)
+    if not ano:
+        return []
+    atual = defaultdict(lambda: {"bruto": 0, "nome": "", "pag": []})
+    antes = {k: int(v) for k, v in (anterior or {}).items()}
+    for p in pagamentos:
+        if p["bucket"] != "fornecedor" or p["bruto"] <= 0 or not p.get("doc"):
+            continue
+        y = _ano_pag(p)
+        if y == ano:
+            a = atual[p["doc"]]
+            a["bruto"] += p["bruto"]
+            a["nome"] = p["nome"]
+            a["pag"].append(p)
+        elif anterior is None and y == ano - 1:
+            antes[p["doc"]] = antes.get(p["doc"], 0) + p["bruto"]
+    saida = []
+    piso = rc["min_centavos"]
+    piso_antes = rc["min_anterior_centavos"]
+    mult = rc["multiplicador"]
+    for doc, a in atual.items():
+        prev = antes.get(doc, 0)
+        if prev < piso_antes or a["bruto"] < piso:
+            continue
+        if a["bruto"] < prev * mult:
+            continue
+        if _excluir_nome(a["nome"]):
+            continue
+        principal = max(a["pag"], key=lambda p: p["bruto"])
+        vezes = a["bruto"] / prev
+        sev = _sev(rc["severidade_base"], a["bruto"], piso)
+        porque = (
+            f"Merece explicação: em {ano} {a['nome']} recebeu {reais(a['bruto'])}, "
+            f"cerca de {vezes:.0f} vezes o que recebeu em {ano - 1} ({reais(prev)}). "
+            f"Pode ser contrato novo, reajuste ou mais serviço. O salto de um ano para o outro é que pede uma frase."
+        )
+        saida.append(_alerta("crescimento_repentino", sev, principal, porque, valor=a["bruto"]))
+    saida.sort(key=lambda x: -x["valor"])
+    return saida
+
+
+def regra_pico_eleitoral(pagamentos, rc, cfg):
+    """Nos anos eleitorais da config, compara os meses anteriores à eleição com o resto do ano."""
+    if not rc.get("habilitada", True):
+        return []
+    eleicoes = cfg.get("eleicoes") or []
+    if not eleicoes:
+        return []
+    por_ano = {}
+    for ele in eleicoes:
+        por_ano[int(ele["ano"])] = ele
+    grupos = defaultdict(lambda: defaultdict(lambda: {"bruto": 0, "nome": "", "pag": [], "meses": defaultdict(int), "texto": []}))
+    for p in pagamentos:
+        if p["bucket"] != "fornecedor" or p["bruto"] <= 0 or not p.get("doc") or not p.get("data"):
+            continue
+        ano = _ano_pag(p)
+        if ano not in por_ano:
+            continue
+        mes = int(str(p["data"])[4:6])
+        g = grupos[ano][p["doc"]]
+        g["bruto"] += p["bruto"]
+        g["nome"] = p["nome"]
+        g["pag"].append(p)
+        g["meses"][mes] += p["bruto"]
+        g["texto"].append(p.get("descricao") or "")
+    saida = []
+    for ano, ele in por_ano.items():
+        meses_pre = [int(m) for m in (ele.get("meses_pre") or [7, 8, 9]) if 1 <= int(m) <= 12]
+        if not meses_pre:
+            continue
+        rotulo = ele.get("rotulo") or f"eleição de {ano}"
+        quando = _nomes_meses(meses_pre)
+        for doc, g in grupos.get(ano, {}).items():
+            if _excluir_nome(g["nome"]):
+                continue
+            pre = sum(g["meses"].get(m, 0) for m in meses_pre)
+            if pre < rc["min_centavos"]:
+                continue
+            texto = dobrar(" ".join(g["texto"]))
+            if "rateio" in texto or "bolsa educacao" in texto or "bolsa educac" in texto:
+                continue
+            outros = [v for m, v in g["meses"].items() if m not in meses_pre and v > 0]
+            if len(outros) < rc["min_outros_meses"]:
+                continue
+            media_pre = pre / len(meses_pre)
+            media_resto = sum(outros) / len(outros)
+            if media_resto <= 0 or media_pre < media_resto * rc["fator"]:
+                continue
+            principal = max(g["pag"], key=lambda p: p["bruto"])
+            vezes = media_pre / media_resto
+            sev = _sev(rc["severidade_base"], pre, rc["min_centavos"])
+            porque = (
+                f"Merece explicação: em {quando} de {ano}, antes da {rotulo.lower()}, "
+                f"{g['nome']} recebeu {reais(pre)}. "
+                f"A média mensal desses meses foi cerca de {vezes:.0f} vezes a dos outros meses do ano. "
+                f"Pode ser o calendário do contrato; o ritmo é que destoa."
+            )
+            saida.append(_alerta("pico_pre_eleitoral", sev, principal, porque, valor=pre))
+    saida.sort(key=lambda x: -x["valor"])
+    return saida
 
 
 def sem_cnpj(pagamentos, cfg):

@@ -1,0 +1,373 @@
+"""Vários exercícios no mesmo município.
+
+A lista vem da config (`exercicios`). O `exercicio` continua sendo o ano que
+o site abre e que a atualização semanal rebusca. Nada aqui é de uma cidade.
+"""
+import calendar
+import json
+import os
+from pathlib import Path
+
+from .agregar import CORES, _cor, _dias, _rotulo_periodo
+from .numeros import data_obj
+
+MESES_PRE_PADRAO = (7, 8, 9)
+
+
+def so_exercicio():
+    """A atualização semanal rebusca só o ano corrente. Os outros ficam no cache."""
+    return os.environ.get("ONDEFOI_SO_EXERCICIO") == "1"
+
+
+def anos_configurados(cfg):
+    bruto = cfg.get("exercicios")
+    if not bruto:
+        return [int(cfg["exercicio"])]
+    anos = sorted({int(a) for a in bruto})
+    return anos or [int(cfg["exercicio"])]
+
+
+def anos_para_buscar(cfg):
+    if so_exercicio():
+        return [int(cfg["exercicio"])]
+    return anos_configurados(cfg)
+
+
+def ano_pagamento(p, cfg):
+    if p.get("ano"):
+        return int(p["ano"])
+    data = p.get("data") or 0
+    if isinstance(data, int) and data >= 19000101:
+        return int(str(data)[:4])
+    return int(cfg["exercicio"])
+
+
+def partir(pagamentos, cfg):
+    grupos = {}
+    for p in pagamentos:
+        grupos.setdefault(ano_pagamento(p, cfg), []).append(p)
+    return grupos
+
+
+def _bloco_esperado(cfg, ano):
+    esp = cfg.get("esperado") or {}
+    anos = esp.get("anos") or {}
+    bloco = anos.get(str(ano))
+    if isinstance(bloco, dict):
+        return bloco
+    if int(ano) == int(cfg["exercicio"]):
+        flat = {k: v for k, v in esp.items() if k != "anos" and not isinstance(v, (dict, list))}
+        return flat or None
+    return None
+
+
+def fonte_do_ano(cfg, ano):
+    bloco = _bloco_esperado(cfg, ano) or {}
+    if bloco.get("fonte"):
+        return str(bloco["fonte"])
+    portal = ((cfg.get("portal") or {}).get("nome")) or "Portal da transparência"
+    return f"{portal}, visão Despesas de Pagamentos, exercício {int(ano)}"
+
+
+def totais_de(pagamentos):
+    orc = sum(p["bruto"] for p in pagamentos if p["bucket"] != "extra")
+    extra = sum(p["bruto"] for p in pagamentos if p["bucket"] == "extra")
+    datas = [p["data"] for p in pagamentos if p["data"]]
+    inicio = min(datas) if datas else 0
+    fim = max(datas) if datas else 0
+    areas = {}
+    for p in pagamentos:
+        if p["bucket"] == "extra":
+            continue
+        areas[p["area_slug"]] = areas.get(p["area_slug"], 0) + p["bruto"]
+    return {
+        "n": len(pagamentos),
+        "orc": orc,
+        "extra": extra,
+        "inicio": inicio,
+        "fim": fim,
+        "areas": areas,
+    }
+
+
+def _parcial(fim, ano, exercicio):
+    """Ano ainda aberto: o exercício corrente que não chegou ao último dia."""
+    if not fim or int(ano) != int(exercicio):
+        return False
+    dia = data_obj(fim)
+    ultimo = calendar.monthrange(dia.year, dia.month)[1]
+    return dia.month < 12 or dia.day < ultimo
+
+
+def erros_do_ano(pagamentos, cfg, ano):
+    """Frases. Lista vazia: o ano bate com o esperado, ou o ano não tem esperado."""
+    esp = _bloco_esperado(cfg, ano)
+    if not esp:
+        return []
+    tot = totais_de(pagamentos)
+    rotulo = str(ano)
+    erros = []
+    if "pagamentos" in esp and tot["n"] != esp["pagamentos"]:
+        erros.append(f"{rotulo} pagamentos: {tot['n']} (esperado {esp['pagamentos']})")
+    if "orcamentario_centavos" in esp and tot["orc"] != esp["orcamentario_centavos"]:
+        erros.append(f"{rotulo} orçamentário: {tot['orc']} (esperado {esp['orcamentario_centavos']})")
+    if "extraorcamentario_centavos" in esp and tot["extra"] != esp["extraorcamentario_centavos"]:
+        erros.append(f"{rotulo} extraorçamentário: {tot['extra']} (esperado {esp['extraorcamentario_centavos']})")
+    if "inicio" in esp and tot["inicio"] != esp["inicio"]:
+        erros.append(f"{rotulo} início: {tot['inicio']} (esperado {esp['inicio']})")
+    if "fim" in esp and tot["fim"] != esp["fim"]:
+        erros.append(f"{rotulo} fim: {tot['fim']} (esperado {esp['fim']})")
+    if "seguranca_centavos" in esp and tot["areas"].get("seguranca-publica") != esp["seguranca_centavos"]:
+        erros.append(
+            f"{rotulo} segurança pública: {tot['areas'].get('seguranca-publica')} "
+            f"(esperado {esp['seguranca_centavos']})"
+        )
+    return erros
+
+
+def validar_todos(por_ano, cfg):
+    erros = []
+    for ano in sorted(por_ano):
+        erros.extend(erros_do_ano(por_ano[ano], cfg, ano))
+    return erros
+
+
+def _meses_orc(pagamentos):
+    meses = [0] * 12
+    for p in pagamentos:
+        if p["bucket"] == "extra" or not p.get("data"):
+            continue
+        meses[int(str(p["data"])[4:6]) - 1] += p["bruto"]
+    return meses
+
+
+def _areas(pagamentos):
+    acc = {}
+    for p in pagamentos:
+        if p["bucket"] == "extra":
+            continue
+        a = acc.setdefault(p["area_slug"], {"slug": p["area_slug"], "nome": p["area"], "bruto": 0})
+        a["bruto"] += p["bruto"]
+        a["nome"] = p["area"] or a["nome"]
+    return sorted(acc.values(), key=lambda a: -a["bruto"])
+
+
+def _fornecedores(pagamentos):
+    acc = {}
+    for p in pagamentos:
+        if p["bucket"] != "fornecedor" or p["bruto"] <= 0 or not p.get("doc"):
+            continue
+        a = acc.setdefault(p["doc"], {"doc": p["doc"], "nome": p["nome"], "bruto": 0})
+        a["bruto"] += p["bruto"]
+        a["nome"] = p["nome"] or a["nome"]
+    return sorted(acc.values(), key=lambda a: -a["bruto"])
+
+
+def resumo_de(pagamentos, cfg, ano):
+    tot = totais_de(pagamentos)
+    rotulo = _rotulo_periodo(tot["inicio"], tot["fim"]) if tot["inicio"] and tot["fim"] else ""
+    dias = _dias(tot["inicio"], tot["fim"]) if tot["inicio"] and tot["fim"] else 0
+    return {
+        "ano": int(ano),
+        "n": tot["n"],
+        "orc": tot["orc"],
+        "extra": tot["extra"],
+        "inicio": tot["inicio"],
+        "fim": tot["fim"],
+        "parcial": _parcial(tot["fim"], ano, cfg["exercicio"]),
+        "rotulo": rotulo,
+        "dias": dias,
+        "fonte": fonte_do_ano(cfg, ano),
+        "areas": _areas(pagamentos),
+        "meses_orc": _meses_orc(pagamentos),
+        "fornecedores": _fornecedores(pagamentos),
+    }
+
+
+def ler_resumos(raiz, pular=None):
+    pasta = Path(raiz) / "data" / "anos"
+    if not pasta.is_dir():
+        return []
+    saida = []
+    for caminho in sorted(pasta.glob("*/resumo.json")):
+        doc = json.loads(caminho.read_text(encoding="utf-8"))
+        if pular is not None and int(doc.get("ano") or 0) == int(pular):
+            continue
+        saida.append(doc)
+    return saida
+
+
+def gravar_resumo(raiz, resumo):
+    pasta = Path(raiz) / "data" / "anos" / str(resumo["ano"])
+    pasta.mkdir(parents=True, exist_ok=True)
+    caminho = pasta / "resumo.json"
+    caminho.write_text(json.dumps(resumo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return caminho
+
+
+def _cor_area(slug, i, cfg):
+    return (cfg.get("cores_area") or {}).get(slug) or _cor(slug, i)
+
+
+def _areas_do_grafico(resumos, cfg):
+    if not resumos:
+        return []
+    ultimo = max(resumos, key=lambda r: r["ano"])
+    g = cfg.get("grafico_areas") or {}
+    max_n = int(g.get("max_nomeadas", 6))
+    incluir = set(g.get("incluir") or [])
+    nomes = {}
+    for res in resumos:
+        for area in res.get("areas") or []:
+            nomes[area["slug"]] = area["nome"]
+    vivas = [a for a in (ultimo.get("areas") or []) if a["bruto"] > 0]
+    pins = [a["slug"] for a in vivas if a["slug"] in incluir]
+    resto = [a["slug"] for a in vivas if a["slug"] not in incluir]
+    if len(pins) >= max_n:
+        escolhidos = pins
+    else:
+        escolhidos = pins + resto[: max_n - len(pins)]
+    return escolhidos, nomes
+
+
+def comparar_eleicao(resumo, eleicao):
+    meses_pre = [int(m) for m in (eleicao.get("meses_pre") or MESES_PRE_PADRAO)]
+    meses_pre = [m for m in meses_pre if 1 <= m <= 12]
+    valores = list(resumo.get("meses_orc") or [0] * 12)
+    if len(valores) < 12:
+        valores = valores + [0] * (12 - len(valores))
+    fim = int(resumo.get("fim") or 0)
+    inicio = int(resumo.get("inicio") or 0)
+    if inicio and fim:
+        cobertos = set(range(int(str(inicio)[4:6]), int(str(fim)[4:6]) + 1))
+    else:
+        cobertos = {i + 1 for i, v in enumerate(valores) if v}
+    pre_idx = [m - 1 for m in meses_pre if m in cobertos]
+    resto_idx = [i for i in range(12) if (i + 1) in cobertos and (i + 1) not in meses_pre]
+    pre = sum(valores[i] for i in pre_idx)
+    resto = sum(valores[i] for i in resto_idx)
+    n_pre = len(pre_idx)
+    n_resto = len(resto_idx)
+    media_pre = pre // n_pre if n_pre else 0
+    media_resto = resto // n_resto if n_resto else 0
+    vezes = (media_pre / media_resto) if media_resto else None
+    return {
+        "ano": int(eleicao["ano"]),
+        "tipo": eleicao.get("tipo") or "",
+        "rotulo": eleicao.get("rotulo") or f"Eleição {eleicao['ano']}",
+        "meses_pre": meses_pre,
+        "pre": {"bruto": pre, "meses": n_pre, "media": media_pre},
+        "resto": {"bruto": resto, "meses": n_resto, "media": media_resto},
+        "vezes": round(vezes, 2) if vezes is not None else None,
+    }
+
+
+def fornecedores_que_cresceram(resumos, cfg, limite=8):
+    """Quem mais aumentou do ano anterior para o mais recente que temos."""
+    if len(resumos) < 2:
+        return []
+    ordenados = sorted(resumos, key=lambda r: r["ano"])
+    atual = ordenados[-1]
+    anterior = next((r for r in ordenados if r["ano"] == atual["ano"] - 1), None)
+    if anterior is None:
+        return []
+    antes = {f["doc"]: f for f in anterior.get("fornecedores") or []}
+    linhas = []
+    for f in atual.get("fornecedores") or []:
+        prev = antes.get(f["doc"])
+        if not prev or prev["bruto"] <= 0:
+            continue
+        delta = f["bruto"] - prev["bruto"]
+        if delta <= 0:
+            continue
+        linhas.append({
+            "doc": f["doc"],
+            "nome": f["nome"],
+            "ano": atual["ano"],
+            "anterior": anterior["ano"],
+            "bruto": f["bruto"],
+            "antes": prev["bruto"],
+            "delta": delta,
+            "vezes": round(f["bruto"] / prev["bruto"], 2),
+        })
+    linhas.sort(key=lambda x: -x["delta"])
+    return linhas[:limite]
+
+
+def montar_serie(resumos, cfg):
+    resumos = sorted(resumos, key=lambda r: int(r["ano"]))
+    anos = [int(r["ano"]) for r in resumos]
+    slugs, nomes = _areas_do_grafico(resumos, cfg)
+    por_ano = {int(r["ano"]): {a["slug"]: a["bruto"] for a in r.get("areas") or []} for r in resumos}
+    areas = []
+    for i, slug in enumerate(slugs):
+        areas.append({
+            "slug": slug,
+            "nome": nomes.get(slug) or slug,
+            "cor": _cor_area(slug, i, cfg) if slug not in CORES else CORES[slug],
+            "valores": [por_ano[ano].get(slug, 0) for ano in anos],
+        })
+    eleicoes = []
+    marcados = {int(e["ano"]): e for e in (cfg.get("eleicoes") or [])}
+    for res in resumos:
+        ele = marcados.get(int(res["ano"]))
+        if ele:
+            eleicoes.append(comparar_eleicao(res, ele))
+    totais = []
+    for res in resumos:
+        totais.append({
+            "ano": int(res["ano"]),
+            "n": res["n"],
+            "orc": res["orc"],
+            "extra": res["extra"],
+            "inicio": res["inicio"],
+            "fim": res["fim"],
+            "parcial": bool(res.get("parcial")),
+            "rotulo": res.get("rotulo") or "",
+            "dias": res.get("dias") or 0,
+            "fonte": res.get("fonte") or fonte_do_ano(cfg, res["ano"]),
+        })
+    return {
+        "exercicio": int(cfg["exercicio"]),
+        "anos": anos,
+        "totais": totais,
+        "areas": areas,
+        "crescimento": fornecedores_que_cresceram(resumos, cfg),
+        "eleicoes": eleicoes,
+    }
+
+
+def gravar_serie(raiz, serie):
+    caminho = Path(raiz) / "data" / "serie.json"
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    caminho.write_text(json.dumps(serie, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return caminho
+
+
+def anotar_municipio(raiz, serie):
+    path = Path(raiz) / "data" / "municipio.json"
+    if not path.is_file():
+        return
+    mun = json.loads(path.read_text(encoding="utf-8"))
+    mun["anos"] = [
+        {
+            "ano": t["ano"],
+            "parcial": t["parcial"],
+            "fonte": t["fonte"],
+            "periodo": {
+                "inicio": t["inicio"],
+                "fim": t["fim"],
+                "rotulo": t["rotulo"],
+                "dias": t["dias"],
+            },
+        }
+        for t in serie.get("totais") or []
+    ]
+    path.write_text(json.dumps(mun, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def publicar_serie(raiz, resumos, cfg):
+    serie = montar_serie(resumos, cfg)
+    gravar_serie(raiz, serie)
+    anotar_municipio(raiz, serie)
+    return serie

@@ -4,12 +4,14 @@ import unittest
 from pipeline.alertas import (
     PADRAO,
     regra_concentracao,
+    regra_crescimento,
     regra_dezembro,
     regra_dispensa,
     regra_fim_de_semana,
     regra_fracionamento,
     regra_mediana,
     regra_objeto,
+    regra_pico_eleitoral,
     regra_repetido,
     regra_repentino,
     regra_sem_processo,
@@ -171,6 +173,60 @@ class FornecedorRepentino(unittest.TestCase):
             regra_repentino([antigo, recente], PADRAO["fornecedor_repentino"], {"periodo_fim": 20261210}),
             [],
         )
+
+
+class CrescimentoRepentino(unittest.TestCase):
+    def test_salta_de_um_ano_para_o_outro(self):
+        antes = pagamento(id=1, data=20250601, ano=2025, bruto=20_000_000)
+        agora = pagamento(id=2, data=20260601, ano=2026, bruto=80_000_000)
+        cfg = {"exercicio": 2026}
+        achados = regra_crescimento([antes, agora], PADRAO["crescimento_repentino"], cfg, ano_alvo=2026)
+        self.assertEqual(_regras(achados), {"crescimento_repentino"})
+        _ok(achados[0])
+
+    def test_dobrar_nao_dispara(self):
+        antes = pagamento(id=1, data=20250601, ano=2025, bruto=20_000_000)
+        agora = pagamento(id=2, data=20260601, ano=2026, bruto=40_000_000)
+        cfg = {"exercicio": 2026}
+        self.assertEqual(
+            regra_crescimento([antes, agora], PADRAO["crescimento_repentino"], cfg, ano_alvo=2026),
+            [],
+        )
+
+    def test_sem_ano_anterior_nao_dispara(self):
+        agora = pagamento(id=2, data=20260601, ano=2026, bruto=80_000_000)
+        self.assertEqual(
+            regra_crescimento([agora], PADRAO["crescimento_repentino"], {"exercicio": 2026}, anterior={}, ano_alvo=2026),
+            [],
+        )
+
+
+class PicoPreEleitoral(unittest.TestCase):
+    def _cfg(self):
+        return {
+            "exercicio": 2024,
+            "eleicoes": [{"ano": 2024, "tipo": "municipal", "rotulo": "Eleição municipal", "meses_pre": [7, 8, 9]}],
+        }
+
+    def test_meses_antes_da_eleicao_disparam(self):
+        itens = []
+        for i, mes in enumerate((3, 6), start=1):
+            itens.append(pagamento(id=i, data=20240000 + mes * 100 + 10, ano=2024, bruto=2_000_000))
+        for i, mes in enumerate((7, 8, 9), start=3):
+            itens.append(pagamento(id=i, data=20240000 + mes * 100 + 10, ano=2024, bruto=15_000_000))
+        achados = regra_pico_eleitoral(itens, PADRAO["pico_pre_eleitoral"], self._cfg())
+        self.assertEqual(_regras(achados), {"pico_pre_eleitoral"})
+        _ok(achados[0])
+        self.assertIn("eleição municipal", achados[0]["porque"])
+
+    def test_ano_sem_eleicao_nao_dispara(self):
+        itens = []
+        for i, mes in enumerate((3, 6), start=1):
+            itens.append(pagamento(id=i, data=20230000 + mes * 100 + 10, ano=2023, bruto=2_000_000))
+        for i, mes in enumerate((7, 8, 9), start=3):
+            itens.append(pagamento(id=i, data=20230000 + mes * 100 + 10, ano=2023, bruto=15_000_000))
+        cfg = {"exercicio": 2023, "eleicoes": [{"ano": 2024, "tipo": "municipal", "rotulo": "Eleição municipal", "meses_pre": [7, 8, 9]}]}
+        self.assertEqual(regra_pico_eleitoral(itens, PADRAO["pico_pre_eleitoral"], cfg), [])
 
 
 class RegrasCnpj(unittest.TestCase):

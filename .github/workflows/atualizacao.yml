@@ -40,6 +40,9 @@ jobs:
 
       - name: Pipeline
         if: steps.cfg.outputs.seguir == 'true'
+        env:
+          # Anos anteriores já estão em data/anos. A semana só rebusca o exercício corrente.
+          ONDEFOI_SO_EXERCICIO: "1"
         run: |
           set +e
           python3 -m pipeline "${{ steps.cfg.outputs.municipio }}" > /tmp/pipeline.log 2>&1

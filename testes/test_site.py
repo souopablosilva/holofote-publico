@@ -84,6 +84,7 @@ class Site(unittest.TestCase):
             ("alertas", "/atencao.html", "O que chama atenção no gasto"),
             ("alerta", "/alertas/objeto_chamativo-163153.html", "Pedir explicação"),
             ("busca", "/busca.html", "Quanto a prefeitura gastou"),
+            ("tendencia", "/tendencia.html", "Como o gasto mudou"),
         ]
 
     def _cores(self, page):
@@ -134,6 +135,11 @@ class Site(unittest.TestCase):
                         self.assertIn('content="og.png"', page.content())
                         page.get_by_text("Novos desta semana").first.wait_for(timeout=5000)
                         page.get_by_text("Atualizado em").first.wait_for(timeout=5000)
+                        page.locator("#anoSel").select_option("2024")
+                        page.wait_for_url("**ano=2024**", timeout=5000)
+                        self.assertIn("2024", page.locator("h1").inner_text())
+                        self.assertNotIn("Novos desta semana", page.locator("#novosLinha").inner_text())
+                        self.assertNotIn("por morador", page.locator("#main").inner_text().lower())
                     if nome == "alertas":
                         botoes = page.locator("#camadas button")
                         for i in range(botoes.count()):
@@ -157,6 +163,11 @@ class Site(unittest.TestCase):
                     if nome == "busca":
                         page.fill("#q", "merenda")
                         page.wait_for_timeout(300)
+                    if nome == "tendencia":
+                        page.locator("#anoSel").wait_for(timeout=5000)
+                        page.get_by_text("Eleição municipal").first.wait_for(timeout=5000)
+                        page.get_by_text("Fonte:").first.wait_for(timeout=5000)
+                        self.assertNotIn("por morador", page.locator("#main").inner_text().lower())
                     if nome == "area" and ler(RAIZ / "data" / "regiao.json").get("habilitada"):
                         bloco = page.locator("#regiaoTxt")
                         bloco.wait_for(timeout=5000)
