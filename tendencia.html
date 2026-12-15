@@ -6,15 +6,15 @@
 <meta name="description" content="Gasto da prefeitura por área ao longo dos anos, quem mais cresceu e os meses anteriores às eleições.">
 <link rel="stylesheet" href="assets/app.css">
 <style>
-.ele{border-color:#E4C48A;margin:0 0 12px}
-.tot-ano{margin:0 0 12px}
-.tot-ano p{margin:6px 0}
+.ele{border-color:#E4C48A;margin:0 0 var(--s-3)}
+.tot-ano{margin:0 0 var(--s-3)}
+.tot-ano p{margin:var(--s-1) 0}
 #chart{height:300px}
 @media(min-width:900px){#chart{height:380px}}
 </style></head><body>
 <main id="main" class="wrap">
-  <p class="eyebrow" id="ey" style="margin-top:18px"></p>
-  <h1 class="display" style="margin-top:8px">Como o gasto mudou</h1>
+  <p class="eyebrow" id="ey" style="margin-top:var(--s-4)"></p>
+  <h1 class="display" style="margin-top:var(--s-2)">Como o gasto mudou</h1>
   <p class="lead" id="lead"></p>
   <div id="chart" class="chart" role="img" aria-label="Gasto orçamentário das maiores áreas em cada ano"></div>
   <p class="small muted" id="legendaEle"></p>
@@ -22,7 +22,7 @@
   <section>
     <h2>Quem mais cresceu</h2>
     <p class="sub" id="subCres"></p>
-    <div class="card" style="padding:6px 16px"><ul class="rows" id="cres"></ul></div>
+    <div id="cres"></div>
   </section>
   <section>
     <h2>Totais por ano</h2>
@@ -32,7 +32,7 @@
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, tituloPagina, load, brlShort, int, esc, titulo, MESES_LONGO } from './assets/lib.js';
+import { boot, tituloPagina, load, brl, brlShort, int, esc, titulo, cartao, duasLinhas, MESES_LONGO } from './assets/lib.js';
 const mun = await boot('tendencia');
 tituloPagina('Como o gasto mudou');
 const s = await load('serie');
@@ -60,7 +60,7 @@ document.getElementById('ele').innerHTML = eleicoes.map(e => {
         : 'A média desses meses ficou perto da do resto do ano.';
     comp = 'A média mensal foi ' + brlShort(e.pre.media) + '. No resto do ano, ' + brlShort(e.resto.media) + '. ' + rel;
   }
-  return '<article class="card ele"><div class="eyebrow">' + esc(e.rotulo) + ' · ' + e.ano + '</div><h2 style="margin-top:6px">' + esc(nomesMes(e.meses_pre)) + '</h2><p>Esses meses, antes do primeiro turno, somaram <b>' + brlShort(e.pre.bruto) + '</b> do gasto orçamentário. ' + comp + '</p><p class="small muted">É uma comparação de ritmo. O ano está marcado porque houve eleição.</p></article>';
+  return '<article class="card ele"><div class="eyebrow">' + esc(e.rotulo) + ' · ' + e.ano + '</div><h2 style="margin-top:var(--s-1)">' + esc(nomesMes(e.meses_pre)) + '</h2><p>Esses meses, antes do primeiro turno, somaram <b>' + brlShort(e.pre.bruto) + '</b> do gasto orçamentário. ' + comp + '</p><p class="small muted">É uma comparação de ritmo. O ano está marcado porque houve eleição.</p></article>';
 }).join('');
 const cres = s.crescimento || [];
 const anoCres = cres[0] && cres[0].ano;
@@ -69,8 +69,8 @@ document.getElementById('subCres').textContent = cres.length
   ? 'De ' + cres[0].anterior + ' para ' + cres[0].ano + (totAno && totAno.parcial ? ' (ano ainda aberto no portal)' : '') + ', quem mais aumentou em reais. Salários não entram.'
   : 'Ainda não há dois anos seguidos para comparar.';
 document.getElementById('cres').innerHTML = cres.length
-  ? cres.map((f, i) => '<li><a class="row" href="empresa.html?id=' + encodeURIComponent(f.doc) + '&ano=' + f.ano + '"><span class="t">' + (i + 1) + '. ' + esc(titulo(f.nome)) + '</span><span class="v">' + brlShort(f.delta) + '</span><span class="s">de ' + brlShort(f.antes) + ' para ' + brlShort(f.bruto) + ' · ' + String(f.vezes).replace('.', ',') + ' vezes</span><span class="bar"><i style="width:' + (f.delta / cres[0].delta * 100) + '%"></i></span></a></li>').join('')
-  : '<li><p class="small muted">Sem comparação publicada.</p></li>';
+  ? '<div class="lista-cards">' + cres.slice(0, 6).map(f => cartao({href:'empresa.html?id=' + encodeURIComponent(f.doc) + '&ano=' + f.ano, olho:'Empresa', titulo:esc(duasLinhas(titulo(f.nome))), valor:brl(f.delta), meta:'de ' + brl(f.antes) + ' para ' + brl(f.bruto), ir:'Ver empresa'})).join('') + '</div>'
+  : '<p class="estado">Sem comparação publicada.</p>';
 document.getElementById('totais').innerHTML = (s.totais || []).map(t => {
   const ele = eleicoes.find(e => e.ano === t.ano);
   return '<article class="card tot-ano"><div class="eyebrow">' + t.ano + (t.parcial ? ' · até agora' : '') + (ele ? ' · ' + esc(ele.rotulo) : '') + '</div><p><b>' + brlShort(t.orc) + '</b> orçamentário · ' + brlShort(t.extra) + ' fora do orçamento · ' + int(t.n) + ' pagamentos</p><p class="small">' + esc(t.rotulo || '') + '</p><p class="small muted">Fonte: ' + esc(t.fonte) + '</p></article>';

@@ -1,22 +1,14 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="assets/icone.svg" type="image/svg+xml"><link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/icone-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1D2025"><meta property="og:image" content="og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pagamentos que merecem explicação</title><link rel="stylesheet" href="assets/app.css">
 <style>
-.hero{padding:24px 0 8px}
-.hero h1{font-size:clamp(28px,6vw,44px)}
-.filtros{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px}
-.lista{display:grid;gap:12px;margin-top:16px}
-.achado{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
-.achado .topo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.achado .valor{font-family:var(--display);font-size:clamp(22px,6.2vw,32px);letter-spacing:-.02em;color:var(--warn);white-space:nowrap;flex:none}
-.achado p{margin:0;color:var(--ink2)}
-.vazio{padding:8px 0 24px}
-@media(min-width:900px){.achado .valor{font-size:32px}}
+.hero{padding:var(--s-5) 0 var(--s-2)}
+.filtros{display:flex;flex-direction:column;gap:var(--s-2);margin:var(--s-2) 0 var(--s-1)}
 </style></head><body>
 <main id="main" class="wrap">
 <div class="hero">
   <div class="eyebrow">Pagamentos que merecem explicação</div>
   <h1 class="display">O que chama atenção no gasto</h1>
-  <p class="lead">Não é acusação. Cada item é uma pergunta: o objeto, o valor ou o jeito de contratar pede uma frase da prefeitura. Os números saem dos dados públicos.</p>
+  <p class="lead">Não é acusação. Cada item pede uma frase da prefeitura. Os números saem dos dados públicos.</p>
 </div>
 <p class="small muted" id="resumo"></p>
 <div class="filtros">
@@ -26,14 +18,22 @@
   <div class="chips scroll" id="camadas" role="group" aria-label="Camada"></div>
   <div class="chips scroll" id="regras" role="group" aria-label="Regra"></div>
 </div>
-<div class="lista" id="alertas"></div>
-<p class="vazio muted" id="vazio" hidden>Nenhum pagamento neste filtro.</p>
+<div class="lista-cards" id="esqueleto" aria-hidden="true"><div class="ficha esqueleto"></div><div class="ficha esqueleto"></div><div class="ficha esqueleto"></div></div>
+<div class="lista-cards" id="alertas"></div>
+<p class="estado" id="vazio" hidden>Nenhum pagamento neste filtro.</p>
+<p class="estado" id="erro" hidden>Não foi possível abrir a lista. Atualize a página.</p>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, brl, brlShort, int, esc, titulo, dataCurta } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, frase, dataBR, cartao, duasLinhas } from './assets/lib.js';
 const mun = await boot('atencao');
 tituloPagina('Pagamentos que merecem explicação');
-const A = await load('alertas');
+let A = null;
+try { A = await load('alertas'); }
+catch (e) {
+  document.getElementById('esqueleto').remove();
+  document.getElementById('erro').hidden = false;
+}
+if (A) {
 let statusDoc = {legenda:[], itens:{}};
 let novosDoc = {ids: [], rotulo: ''};
 try {
@@ -45,6 +45,8 @@ try {
   if (rn.ok) novosDoc = await rn.json();
 } catch (e) { /* a lista segue sem o recorte da semana */ }
 const novosIds = new Set(novosDoc.ids || []);
+let porId = new Map();
+try { porId = new Map((await pagamentos()).map(p => [p.id, p])); } catch (e) { porId = new Map(); }
 const faixas = A.faixas || {alta:70, media:45};
 const nomeRegra = Object.fromEntries((A.regras||[]).map(r=>[r.id, r.titulo]));
 const rotuloCamadaMap = Object.fromEntries((A.camadas||[]).map(c=>[c.id, c.titulo]));
@@ -88,22 +90,24 @@ function desenha(){
   chips(document.getElementById('camadas'), [['todas','Todas as camadas']].concat(camadasPresentes().map(id=>[id, nomeCamada(id)])), camada, v=>{camada=v;});
   const regs = [['todas','Todas as regras']].concat((A.regras||[]).map(r=>[r.id, r.titulo+' ('+int(r.n)+')']));
   chips(document.getElementById('regras'), regs, regra, v=>{regra=v;});
+  document.getElementById('esqueleto')?.remove();
   const L = (A.itens||[]).filter(passa);
   const box = document.getElementById('alertas');
   document.getElementById('vazio').hidden = L.length>0;
   box.innerHTML = L.map(a=>{
     const href = 'alertas/'+encodeURIComponent(a.id)+'.html';
+    const pag = porId.get(a.pagamento_id);
     const st = statusDe(a);
-    const selo = '<span class="pill" data-status="'+esc(st.status)+'">'+esc(rotuloStatus[st.status]||st.status)+'</span>';
-    const links = (a.pagamentos||[a.pagamento_id]).slice(0,4).map(id=>'<a href="pagamento.html?id='+id+'">pagamento '+int(id)+'</a>').join(' · ');
-    const cams = (a.camadas||[a.camada]).filter(Boolean).map(nomeCamada).join(' + ');
-    const extra = a.consorcio ? ' · consórcio, exclusividade esperada' : '';
-    const nota = st.nota ? '<p class="small">'+esc(st.nota)+(st.fonte?' · <a href="'+esc(st.fonte)+'" rel="noopener">fonte</a>':'')+'</p>' : '';
-    return '<article class="achado alerta"><div class="topo"><div><div class="linha-selo"><a class="eyebrow" href="'+href+'" style="color:var(--warn)">'+esc(nomeRegra[a.regra]||a.regra)+esc(extra)+'</a>'+selo+'</div><a class="nome-alerta" href="'+href+'">'+esc(titulo(a.nome))+'</a><div class="small muted">'+dataCurta(a.data)+' · severidade '+a.severidade+' · '+esc(cams)+'</div></div><div class="valor">'+brlShort(a.valor)+'</div></div><p>'+esc(a.porque)+'</p>'+nota+'<p class="small">'+links+' · <a href="'+href+'">abrir o alerta</a></p></article>';
+    const olho = esc((pag && pag.area) || nomeRegra[a.regra] || 'Pagamento');
+    const nome = esc(duasLinhas(frase(a.descricao || (pag && pag.desc) || a.nome || '')));
+    const cams = (a.camadas||[a.camada]).filter(Boolean).map(nomeCamada).join(' · ');
+    const meta = esc(a.nome||'')+' · '+esc(rotuloStatus[st.status]||'Em aberto')+(cams?' · '+esc(cams):'');
+    return cartao({href, olho, titulo: nome, valor: brl(a.valor), meta, ir: 'Ver gasto'});
   }).join('');
   const tot = (A.itens||[]).length;
   const quando = novosDoc.rotulo ? 'Atualizado em '+novosDoc.rotulo+'. ' : '';
   document.getElementById('resumo').textContent = quando+int(L.length)+' de '+int(tot)+' achados neste filtro. Ordenados do mais chamativo para o mais discreto.';
 }
 desenha();
+}
 </script></body></html>

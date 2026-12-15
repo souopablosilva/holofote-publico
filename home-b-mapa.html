@@ -1,35 +1,35 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="assets/icone.svg" type="image/svg+xml"><link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/icone-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1D2025"><meta property="og:image" content="og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Explorar</title><link rel="stylesheet" href="assets/app.css">
 <style>
-.hero{padding:28px 0 4px}
-.seg{display:inline-flex;background:#ECEAE3;border-radius:999px;padding:4px;gap:4px;margin:14px 0}
-.seg button{border:0;background:none;font:inherit;font-weight:600;font-size:14px;padding:0 14px;min-height:40px;border-radius:999px;cursor:pointer;color:var(--ink2)}
+.hero{padding:var(--s-5) 0 var(--s-1)}
+.seg{display:inline-flex;background:#ECEAE3;border-radius:var(--r-pill);padding:var(--s-1);gap:var(--s-1);margin:var(--s-3) 0}
+.seg button{border:0;background:none;font:inherit;font-weight:600;font-size:var(--fs-xs);padding:0 var(--s-3);min-height:40px;border-radius:var(--r-pill);cursor:pointer;color:var(--ink2)}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
 #tree{height:58vh;min-height:360px;max-height:560px}
 #sankey{height:620px}
-.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
-.head .kpi b{font-size:34px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:var(--s-3);flex-wrap:wrap}
+.head .kpi b{font-size:var(--fs-lg)}
 #meses{height:150px}
-.layout{display:grid;gap:20px}
+.layout{display:grid;gap:var(--s-4)}
 @media(min-width:960px){.layout{grid-template-columns:1.6fr 1fr}#tree{height:560px}}
-.pay{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.pay{display:block;padding:var(--s-3) 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
 .pay b{float:right}
 </style></head><body>
 <main id="main" class="wrap">
 <div class="hero">
   <div class="eyebrow">Explorar</div>
-  <h1 class="display" style="font-size:clamp(28px,6vw,44px)">Explore para onde vai o dinheiro</h1>
+  <h1 class="display" style="font-size:clamp(var(--fs-md),6vw,var(--fs-xl))">Explore para onde vai o dinheiro</h1>
   <p class="lead">Cada bloco é proporcional ao valor. Toque para abrir: área → tipo de serviço → quem recebeu → pagamentos.</p>
   <div class="seg" role="group" aria-label="Visão"><button aria-pressed="true" data-v="tree">Para onde foi</button><button aria-pressed="false" data-v="sankey">De onde veio</button></div>
 </div>
 <div id="v-tree">
-  <div class="card" style="padding:14px 14px 4px">
+  <div class="card" style="padding:var(--s-3) var(--s-3) var(--s-1)">
     <div class="head"><div class="kpi"><span id="ctx">Todo o orçamento</span><b class="num" id="valor">…</b><span id="ctx2"></span></div>
     <button class="chip" id="limpaMes" hidden>✕ Ver o ano todo</button></div>
     <nav class="crumbs" id="crumbs" aria-label="Caminho"></nav>
-    <div class="layout"><div id="tree" role="img" aria-label="Mapa de blocos do gasto. A lista ao lado traz os mesmos números."></div><div><h3 style="margin:4px 0" id="listTitle">Áreas</h3><ul class="rows" id="list"></ul></div></div>
+    <div class="layout"><div id="tree" role="img" aria-label="Mapa de blocos do gasto. A lista ao lado traz os mesmos números."></div><div><h3 style="margin:var(--s-1) 0" id="listTitle">Áreas</h3><ul class="rows" id="list"></ul></div></div>
   </div>
-  <div class="card" style="margin-top:16px"><h3>Mês a mês</h3><p class="small muted" style="margin:4px 0 0">Toque num mês para filtrar o mapa. Dezembro vai até o dia 10.</p><div id="meses"></div></div>
+  <div class="card" style="margin-top:var(--s-4)"><h3>Mês a mês</h3><p class="small muted" style="margin:var(--s-1) 0 0">Toque num mês para filtrar o mapa. Dezembro vai até o dia 10.</p><div id="meses"></div></div>
 </div>
 <div id="v-sankey" hidden>
   <div class="card"><h3>De onde veio → em que área → para quem</h3><p class="small muted">Fonte do recurso informada em cada pagamento. Passe o dedo ou o mouse nas faixas.</p><div id="sankey"></div></div>
@@ -38,7 +38,7 @@
 <div class="sheet-bg" id="sbg"></div><aside class="sheet" id="sheet" aria-label="Pagamentos"><div class="grab"></div><div id="sheetBody"></div></aside>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { textoSobre, boot, tituloPagina, load, pagamentos, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, dataCurta } from './assets/lib.js';
+import { textoSobre, boot, tituloPagina, load, pagamentos, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, dataCurta, cartao, duasLinhas } from './assets/lib.js';
 const mun = await boot('explorar');
 tituloPagina('Explorar');
 const [b, P] = await Promise.all([load('base'), pagamentos()]);
@@ -75,7 +75,7 @@ function render(){
       itemStyle:{borderColor:'#fff',borderWidth:3,gapWidth:3,borderRadius:8},
       data:shown.map((x,i)=>{const color=x.id==='__outros'?'#CFCBC0':path.length===0?corArea(x.id):shade(base,i,shown.length); return {id:x.id,name:x.name,value:x.value,itemStyle:{color},label:{color:textoSobre(color)}};})}],animationDurationUpdate:350},true);
   const mx=itens[0]?.value||1;
-  document.getElementById('list').innerHTML=itens.slice(0,12).map(x=>'<li><button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;text-align:left" data-id="'+esc(x.id)+'"><span class="t">'+esc(x.name)+'</span><span class="v">'+brlShort(x.value)+'</span><span class="s">'+pct(x.value/tot)+' · '+int(x.n)+' pagamentos</span><span class="bar"><i style="width:'+(x.value/mx*100)+'%;background:'+(path.length===0?corArea(x.id):base)+'"></i></span></button></li>').join('')+(itens.length>12?'<li class="small muted" style="padding:10px 4px">+ '+(itens.length-12)+' itens menores no mapa</li>':'');
+  document.getElementById('list').innerHTML=itens.slice(0,12).map(x=>'<li><button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;text-align:left" data-id="'+esc(x.id)+'"><span class="t">'+esc(x.name)+'</span><span class="v">'+brlShort(x.value)+'</span><span class="s">'+pct(x.value/tot)+' · '+int(x.n)+' pagamentos</span><span class="bar"><i style="width:'+(x.value/mx*100)+'%;background:'+(path.length===0?corArea(x.id):base)+'"></i></span></button></li>').join('')+(itens.length>12?'<li class="small muted" style="padding:var(--s-2) var(--s-1)">+ '+(itens.length-12)+' itens menores no mapa</li>':'');
   const pm=new Array(12).fill(0); let r2=orcRows; if(path[0]) r2=r2.filter(p=>p.areaSlug===path[0]); if(path[1]) r2=r2.filter(p=>(p.sub||'Não informada')===path[1]); r2.forEach(p=>pm[p.mes]+=p.bruto);
   barras.setOption({color:['#34445A','#A8703A','#7D6BA8','#B7791F','#565A63'],grid:{left:4,right:4,top:10,bottom:22},xAxis:{type:'category',data:MESES,axisTick:{show:false},axisLine:{show:false}},yAxis:{show:false},
     tooltip:{trigger:'axis',formatter:a=>MESES_LONGO[a[0].dataIndex]+(a[0].dataIndex===11?' (até dia 10)':'')+'<br><b>'+brlShort(a[0].value)+'</b>'},
@@ -87,9 +87,9 @@ function abrir(id){ if(id==='__outros') return;
   if(id==='Outros') return;
   const rows=nivel().rows.filter(p=>who(p)[0]===id).sort((a,b)=>b.bruto-a.bruto);
   const nome=who(rows[0])[1];
-  document.getElementById('sheetBody').innerHTML='<div class="eyebrow">'+esc(areaNome[path[0]])+' › '+esc(path[1])+'</div><h2 style="margin:6px 0">'+esc(nome)+'</h2><p class="kpi"><b>'+brl(rows.reduce((s,p)=>s+p.bruto,0))+'</b><span>'+int(rows.length)+' pagamentos'+(mes!==null?' em '+MESES_LONGO[mes]:' em '+mun.exercicio)+'</span></p>'+
+  document.getElementById('sheetBody').innerHTML='<div class="eyebrow">'+esc(areaNome[path[0]])+' › '+esc(path[1])+'</div><h2 style="margin:var(--s-1) 0">'+esc(nome)+'</h2><p class="kpi"><b>'+brl(rows.reduce((s,p)=>s+p.bruto,0))+'</b><span>'+int(rows.length)+' pagamentos'+(mes!==null?' em '+MESES_LONGO[mes]:' em '+mun.exercicio)+'</span></p>'+
    (id.length>6?'<p><a class="btn ghost" href="empresa.html?id='+id+'">Ver tudo sobre quem recebeu</a></p>':'<p class="note">Salários e previdência aparecem somados por folha. O portal não mostra nomes de servidores aqui.</p>')+
-   '<h3 style="margin-top:16px">Maiores pagamentos</h3>'+rows.slice(0,25).map(p=>'<a class="pay" href="pagamento.html?id='+p.id+'"><b class="num">'+brlShort(p.bruto)+'</b>'+esc(frase(p.desc))+'<br><span class="small muted">'+dataCurta(p.data)+'</span></a>').join('');
+   '<h3 style="margin-top:var(--s-4)">Maiores pagamentos</h3><div class="lista-cards">'+rows.slice(0,6).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(p.area||'Pagamento'), titulo:esc(duasLinhas(frase(p.desc))), valor:brl(p.bruto), meta:dataCurta(p.data)+' · '+esc(titulo(p.fav||'')), ir:'Ver pagamento'})).join('')+'</div>';
   sheet(true);
 }
 function sheet(o){ document.getElementById('sheet').classList.toggle('open',o); document.getElementById('sbg').classList.toggle('open',o); }
