@@ -70,6 +70,49 @@ export const FAM = {
 };
 export const titulo = (s) => (s||'').toLowerCase().replace(/(^|[\s(/&-])([a-zà-ú])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E|Em|Para)\b/g, w => w.toLowerCase()).replace(/\b(Ltda|S\/a|Me|Epp|Eireli)\b/gi, w => w.toUpperCase());
 export function frase(desc){ const d=(desc||'').split(' | ')[0].trim(); if(!d) return 'Pagamento sem descrição'; const t=d.toLowerCase(); return t.charAt(0).toUpperCase()+t.slice(1); }
+const TIPOS_ELEMENTO = {
+  '18': 'Bolsas', '30': 'Materiais', '32': 'Distribuição', '35': 'Consultoria',
+  '40': 'Tecnologia', '51': 'Obras', '52': 'Equipamentos', '71': 'Dívida',
+};
+const TIPOS_TEXTO = [
+  ['Eventos', ['show', 'apresenta', 'artist', 'decora', 'natal', 'palco', 'tenda', 'espetac', 'festival', 'atrac', 'sonoriz', 'ecad', 'infla', 'brinquedo', 'campeonato', 'e-sport', 'e sport']],
+  ['Alimentação', ['buffet', 'coffee', 'coffe']],
+  ['Locação de imóvel', ['locacao de imovel', 'locacao do imovel', 'locacao de imoveis']],
+  ['Limpeza', ['limpeza', 'lavanderia']],
+  ['Obras', ['demoli', 'construc', 'reforma', 'manutenc', 'conserva', 'revitaliz']],
+  ['Transporte', ['transporte coletivo', 'transporte escolar']],
+];
+function semAcento(s){
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+export function tipoGasto(nat, desc, funcao){
+  const m = String(nat || '').match(/(\d)\.(\d)\.(\d{2})\.(\d{2})/);
+  const code = m ? m[4] : '';
+  if (code && code !== '39' && code !== '36' && code !== '37') return TIPOS_ELEMENTO[code] || 'Serviços';
+  const d = semAcento(desc);
+  for (const [nome, chaves] of TIPOS_TEXTO) {
+    if (chaves.some(k => d.includes(k))) return nome;
+  }
+  const area = String(funcao || '').trim();
+  if (area && area !== 'Sem área definida') return area;
+  return 'Serviços';
+}
+export function dataNum(d){
+  const s = String(d || '');
+  if (s.length < 8) return s;
+  return s.slice(6, 8) + '/' + s.slice(4, 6) + '/' + s.slice(0, 4);
+}
+export function duasLinhas(texto, limite = 88){
+  const t = String(texto || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= limite) return t;
+  const corte = t.slice(0, limite);
+  const esp = corte.lastIndexOf(' ');
+  const base = (esp > 40 ? corte.slice(0, esp) : corte).replace(/[\s.,;:–-]+$/, '');
+  return base + '…';
+}
+export function cartao({ href, olho, titulo, valor, meta, ir }){
+  return '<a class="ficha" href="'+href+'"><p class="olho">'+olho+'</p><p class="nome">'+titulo+'</p><p class="preco">'+valor+'</p><p class="meta">'+meta+'</p><p class="ir">'+ir+'</p></a>';
+}
 export const qs = (k) => new URLSearchParams(location.search).get(k);
 export const $ = (s, el = document) => el.querySelector(s);
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

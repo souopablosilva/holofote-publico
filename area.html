@@ -1,16 +1,16 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="assets/icone.svg" type="image/svg+xml"><link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/icone-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1D2025"><meta property="og:image" content="og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Área</title><link rel="stylesheet" href="assets/app.css">
 <style>
-.hero{padding:20px 0 8px}
-.hero .big{font-size:clamp(40px,10vw,68px);margin:10px 0 4px}
+.hero{padding:var(--s-4) 0 var(--s-2)}
+.hero .big{font-size:clamp(var(--fs-lg),10vw,var(--fs-2xl));margin:var(--s-2) 0 var(--s-1)}
 #meses{height:180px}
-.pay{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.pay{display:grid;grid-template-columns:1fr auto;gap:var(--s-1) var(--s-3);padding:var(--s-3) var(--s-1);border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
 .pay:hover{background:#fff}
 .pay b{font-variant-numeric:tabular-nums}
 .pay span{grid-column:1/-1}
-.stepn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;margin-right:8px}
-.secao h2{display:flex;align-items:center;font-size:22px;margin-bottom:10px}
-.filtro{position:sticky;top:56px;z-index:6;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.stepn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:var(--fs-xs);font-weight:700;margin-right:var(--s-2)}
+.secao h2{display:flex;align-items:center;font-size:var(--fs-md);margin-bottom:var(--s-2)}
+.filtro{position:sticky;top:56px;z-index:6;background:var(--bg);padding:var(--s-2) 0;border-bottom:1px solid var(--line)}
 </style></head><body>
 <main id="main" class="wrap">
 <nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="home-b-mapa.html">Explorar</a><span class="sep">›</span><b id="cNome"></b></nav>
@@ -21,22 +21,22 @@
   <div class="big num" id="valor"></div>
   <div id="sub" class="muted"></div>
 </div>
-<div class="card" id="regiaoCard" hidden style="margin-bottom:16px"><h3 id="regiaoTit">Como se compara</h3><p class="small" id="regiaoTxt"></p></div>
-<div class="card"><h3 style="margin-bottom:4px">Como esse dinheiro se divide</h3><div class="stack" id="stack" style="height:18px;margin-top:10px"></div><div class="legend" id="leg"></div><p class="small muted" style="margin:10px 0 0" id="tipoTxt"></p></div>
+<div class="card" id="regiaoCard" hidden style="margin-bottom:var(--s-4)"><h3 id="regiaoTit">Como se compara</h3><p class="small" id="regiaoTxt"></p></div>
+<div class="card"><h3 style="margin-bottom:var(--s-1)">Como esse dinheiro se divide</h3><div class="stack" id="stack" style="height:18px;margin-top:var(--s-2)"></div><div class="legend" id="leg"></div><p class="small muted" style="margin:var(--s-2) 0 0" id="tipoTxt"></p></div>
 <div class="filtro">
-  <div class="small muted" style="margin-bottom:6px">Filtrar por tipo de serviço</div>
+  <div class="small muted" style="margin-bottom:var(--s-1)">Filtrar por tipo de serviço</div>
   <div class="chips scroll" id="subs" role="group" aria-label="Tipo de serviço"></div>
 </div>
-<section class="secao" style="padding-top:20px"><div class="card"><h2><span class="stepn">1</span>Quando foi pago</h2><p class="small muted" style="margin:0">Toque num mês para filtrar o resto da página.</p><div id="meses"></div><div id="mesInfo" class="small"></div></div></section>
+<section class="secao" style="padding-top:var(--s-4)"><div class="card"><h2><span class="stepn">1</span>Quando foi pago</h2><p class="small muted" style="margin:0">Toque num mês para filtrar o resto da página.</p><div id="meses"></div><div id="mesInfo" class="small"></div></div></section>
 <div class="grid g-side">
-<section class="secao" style="padding-top:0"><div class="card"><h2><span class="stepn">2</span>Quem recebeu</h2><ul class="rows" id="quem"></ul><button class="chip" id="mais" style="margin-top:12px">Ver mais</button></div></section>
-<section class="secao" style="padding-top:0"><div class="card"><h2><span class="stepn">3</span>Maiores pagamentos</h2><div id="pags"></div></div></section>
+<section class="secao" style="padding-top:0"><div class="card"><h2><span class="stepn">2</span>Quem recebeu</h2><ul class="rows" id="quem"></ul><button class="chip" id="mais" style="margin-top:var(--s-3)">Ver mais</button></div></section>
+<section class="secao" style="padding-top:0"><div class="card"><h2><span class="stepn">3</span>Maiores pagamentos</h2><div class="lista-cards" id="pags"></div></div></section>
 </div>
 </main>
 <div class="sheet-bg" id="sbg"></div><aside class="sheet" id="sheet" aria-label="Pagamentos"><div class="grab"></div><button class="chip" id="fecha" style="float:right">Fechar</button><div id="sheetBody"></div></aside>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, dataCurta, municipio, anoVista, exercicioAtual } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, cartao, duasLinhas, tipoGasto, dataNum, municipio, anoVista, exercicioAtual } from './assets/lib.js';
 await boot('explorar');
 const slug=qs('a')||'educacao';
 const [b,P,RG]=await Promise.all([load('base'),pagamentos(),load('regiao')]);
@@ -77,7 +77,7 @@ function render(){
   document.getElementById('quem').innerHTML=L.slice(0,limite).map(x=>'<li><button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;text-align:left" data-id="'+esc(x.id)+'"><span class="t">'+esc(x.n)+'</span><span class="v">'+brlShort(x.v)+'</span><span class="s">'+pct(x.v/tot)+' · '+int(x.c)+' pagamentos</span><span class="bar"><i style="width:'+(x.v/mx*100)+'%;background:'+(x.id==='folha'?TIPO.folha[2]:x.id==='iprev'?TIPO.iprev[2]:cor)+'"></i></span></button></li>').join('');
   document.getElementById('mais').hidden=L.length<=limite; document.getElementById('mais').textContent='Ver mais ('+(L.length-limite)+')';
   // pagamentos
-  document.getElementById('pags').innerHTML=R.filter(p=>p.bucket==='fornecedor').sort((a,b)=>b.bruto-a.bruto).slice(0,10).map(p=>'<a class="pay" href="pagamento.html?id='+p.id+'"><span style="grid-column:auto"><b style="font-weight:600">'+esc(frase(p.desc))+'</b></span><b>'+brlShort(p.bruto)+'</b><span class="small muted">'+esc(titulo(p.fav))+' · '+dataCurta(p.data)+'</span></a>').join('')||'<p class="muted">Sem pagamentos a empresas neste filtro.</p>';
+  document.getElementById('pags').innerHTML=R.filter(p=>p.bucket==='fornecedor').sort((a,b)=>b.bruto-a.bruto).slice(0,9).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(tipoGasto(p.nat, p.desc, p.area)), titulo:esc(duasLinhas(frase(p.desc))), valor:brl(p.bruto), meta:esc(titulo(p.fav))+' · '+dataNum(p.data), ir:'Ver pagamento'})).join('')||'<p class="estado">Sem pagamentos a empresas neste filtro.</p>';
 }
 document.getElementById('subs').onclick=e=>{const c=e.target.closest('[data-s]'); if(!c) return; sub=c.dataset.s||null; limite=8; render(); c.scrollIntoView({inline:'center',block:'nearest'});};
 chart.getZr().on('click',e=>{const i=chart.convertFromPixel({gridIndex:0},[e.offsetX,e.offsetY])[0]; if(i>=0&&i<12){mes=mes===i?null:i; render();}});
@@ -85,9 +85,9 @@ document.getElementById('mesInfo').onclick=e=>{if(e.target.id==='limpa'){mes=nul
 document.getElementById('mais').onclick=()=>{limite+=15;render();};
 document.getElementById('quem').onclick=e=>{const c=e.target.closest('[data-id]'); if(!c) return; abrir(c.dataset.id);};
 function abrir(id){ const R=filtrados().filter(p=>who(p)[0]===id).sort((a,b)=>b.bruto-a.bruto); const n=who(R[0])[1];
-  document.getElementById('sheetBody').innerHTML='<div class="eyebrow">'+esc(A.nome)+(sub?' › '+esc(sub):'')+'</div><h2 style="margin:6px 0">'+esc(n)+'</h2><div class="kpi"><b>'+brl(R.reduce((s,p)=>s+p.bruto,0))+'</b><span>'+int(R.length)+' pagamentos'+(mes!==null?' em '+MESES_LONGO[mes]:' em '+municipio.exercicio)+'</span></div>'+
+  document.getElementById('sheetBody').innerHTML='<div class="eyebrow">'+esc(A.nome)+(sub?' › '+esc(sub):'')+'</div><h2 style="margin:var(--s-1) 0">'+esc(n)+'</h2><div class="kpi"><b>'+brl(R.reduce((s,p)=>s+p.bruto,0))+'</b><span>'+int(R.length)+' pagamentos'+(mes!==null?' em '+MESES_LONGO[mes]:' em '+municipio.exercicio)+'</span></div>'+
   (id.length>6?'<p><a class="btn ghost" href="empresa.html?id='+id+'">Ver a ficha completa</a></p>':'<p class="note">A folha aparece somada. Este site não mostra salários por servidor.</p>')+
-  R.slice(0,30).map(p=>'<a class="pay" href="pagamento.html?id='+p.id+'"><span style="grid-column:auto">'+esc(frase(p.desc))+'</span><b>'+brlShort(p.bruto)+'</b><span class="small muted">'+dataCurta(p.data)+(p.sub?' · '+esc(p.sub):'')+'</span></a>').join('');
+  '<div class="lista-cards">'+R.slice(0,9).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(tipoGasto(p.nat, p.desc, p.area)), titulo:esc(duasLinhas(frase(p.desc))), valor:brl(p.bruto), meta:esc(titulo(p.fav))+' · '+dataNum(p.data), ir:'Ver pagamento'})).join('')+'</div>';
   sheet(true); }
 function sheet(o){document.getElementById('sheet').classList.toggle('open',o);document.getElementById('sbg').classList.toggle('open',o);}
 document.getElementById('sbg').onclick=document.getElementById('fecha').onclick=()=>sheet(false);

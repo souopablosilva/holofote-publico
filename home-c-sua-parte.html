@@ -1,36 +1,36 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="assets/icone.svg" type="image/svg+xml"><link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/icone-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1D2025"><meta property="og:image" content="og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E se fossem R$ 100?</title><link rel="stylesheet" href="assets/app.css">
 <style>
-.hero{padding:28px 0 8px}
-.calc{display:grid;gap:16px}
+.hero{padding:var(--s-5) 0 var(--s-2)}
+.calc{display:grid;gap:var(--s-4)}
 @media(min-width:960px){.calc{grid-template-columns:380px 1fr;align-items:start}.ctl{position:sticky;top:96px}}
-.out .big{font-size:clamp(40px,10vw,72px)}
-.ticker{font-family:var(--display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
-.ctl label{font-weight:600;display:block;margin:4px 0 6px}
+.out .big{font-size:clamp(var(--fs-lg),10vw,var(--fs-2xl))}
+.ticker{font-family:var(--display);font-size:var(--fs-md);font-weight:700;font-variant-numeric:tabular-nums}
+.ctl label{font-weight:600;display:block;margin:var(--s-1) 0 var(--s-1)}
 .areaRow{border-bottom:1px solid var(--line)}
 .areaRow button.row{width:100%;background:none;border:0;font:inherit;text-align:left;border-bottom:0}
-.areaRow .subs{padding:0 4px 12px 22px;display:none}
+.areaRow .subs{padding:0 var(--s-1) var(--s-3) var(--s-5);display:none}
 .areaRow.open .subs{display:block}
-.subs div{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:5px 0;color:var(--ink2)}
+.subs div{display:flex;justify-content:space-between;gap:var(--s-3);font-size:var(--fs-xs);padding:var(--s-1) 0;color:var(--ink2)}
 .subs b{color:var(--ink)}
-.stack{height:22px;margin:14px 0 4px}
+.stack{height:22px;margin:var(--s-3) 0 var(--s-1)}
 </style></head><body>
 <main id="main" class="wrap">
 <div class="hero">
   <div class="eyebrow">Calculadora</div>
-  <h1 class="display" style="font-size:clamp(30px,6vw,48px)">E se fossem R$ 100?</h1>
+  <h1 class="display" style="font-size:clamp(var(--fs-lg),6vw,var(--fs-xl))">E se fossem R$ 100?</h1>
   <p class="lead" id="leadCalc">Digite um valor, como R$ 100 ou o seu IPTU, e veja como ele se divide, na mesma proporção do que a prefeitura gastou.</p>
 </div>
 <div class="calc">
   <div class="card ctl">
     <label for="valor">Valor em reais</label>
     <input type="number" id="valor" inputmode="decimal" value="100" min="1">
-    <div class="chips" style="margin-top:10px" role="group" aria-label="Valores prontos">
+    <div class="chips" style="margin-top:var(--s-2)" role="group" aria-label="Valores prontos">
       <button class="chip" data-v="100" aria-pressed="true">R$ 100</button>
       <button class="chip" data-v="500">R$ 500</button>
       <button class="chip" data-v="1000">R$ 1.000</button>
     </div>
-    <p class="small muted" style="margin:12px 0 0">É uma comparação com o gasto da prefeitura. Não é o que você paga de imposto.</p>
+    <p class="small muted" style="margin:var(--s-3) 0 0">É uma comparação com o gasto da prefeitura. Não é o que você paga de imposto.</p>
   </div>
   <div class="out">
     <div class="card">
@@ -38,19 +38,19 @@
       <div class="big num" id="total">…</div>
       <div class="stack" id="stack" aria-hidden="true"></div>
       <div class="legend" id="leg"></div>
-      <p class="note" style="margin-top:14px" id="frase"></p>
+      <p class="note" style="margin-top:var(--s-3)" id="frase"></p>
     </div>
-    <div class="card" style="margin-top:16px">
-      <h3>Divisão por área</h3><p class="small muted" style="margin:4px 0 6px">Toque numa área para ver o detalhe.</p>
+    <div class="card" style="margin-top:var(--s-4)">
+      <h3>Divisão por área</h3><p class="small muted" style="margin:var(--s-1) 0 var(--s-1)">Toque numa área para ver o detalhe.</p>
       <div id="areas"></div>
     </div>
-    <details class="card" style="margin-top:16px" id="secMorador">
+    <details class="card" style="margin-top:var(--s-4)" id="secMorador">
       <summary>Outra conta: dividir o gasto pelo número de moradores</summary>
       <p class="small muted">Se os <span id="orcT"></span> gastos em <span id="anoT"></span> fossem divididos igualmente pelos <span id="popT"></span> moradores de <span id="cidadeT"></span>, daria <b id="pmT"></b> para cada um. É só uma média para comparar cidades, não o que cada pessoa pagou ou recebeu.</p>
       <button class="chip" id="usarMorador">Ver a divisão desse valor</button>
-      <div id="m-familia" style="margin-top:10px"><label for="pessoas">Ou multiplicar pelas pessoas da casa: <span id="pv">3</span></label><input type="range" id="pessoas" min="1" max="8" value="3"><button class="chip" id="usarCasa">Ver a divisão para a casa</button></div>
+      <div id="m-familia" style="margin-top:var(--s-2)"><label for="pessoas">Ou multiplicar pelas pessoas da casa: <span id="pv">3</span></label><input type="range" id="pessoas" min="1" max="8" value="3"><button class="chip" id="usarCasa">Ver a divisão para a casa</button></div>
     </details>
-    <div class="card" style="margin-top:16px"><div class="small muted">Enquanto você está nesta página, a prefeitura pagou em média</div><div class="ticker" id="ticker" aria-live="off">R$ 0</div><div class="small muted" id="ritmo"></div></div>
+    <div class="card" style="margin-top:var(--s-4)"><div class="small muted">Enquanto você está nesta página, a prefeitura pagou em média</div><div class="ticker" id="ticker" aria-live="off">R$ 0</div><div class="small muted" id="ritmo"></div></div>
   </div>
 </div>
 </main>
