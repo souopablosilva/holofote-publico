@@ -101,7 +101,7 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
    <div class="card"><div id="cres"></div><p style="margin:var(--s-3) 0 0"><a href="home-c-sua-parte.html">Abrir a calculadora completa →</a></p></div></div></section>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, frase, cartao, duasLinhas, MESES, comAno, anoVista, exercicioAtual } from './assets/lib.js';
+import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, frase, cartao, duasLinhas, tipoGasto, dataNum, MESES, comAno, anoVista, exercicioAtual } from './assets/lib.js';
 const mun = await boot('inicio');
 tituloPagina();
 document.getElementById('ey').textContent = 'Prefeitura de '+mun.nome+' · '+mun.periodo.rotulo;
@@ -142,7 +142,7 @@ const c=b.concentracao;
 const meses=b.meses, mx=Math.max(...meses.map(m=>m.orc)); const cheios=meses.filter(m=>!m.parcial); const media=cheios.reduce((s,m)=>s+m.orc,0)/cheios.length;
 const destaque=(b.alertas&&b.alertas.destaques||[])[0];
 const cardAlerta = destaque
-  ? cartao({href:'alertas/'+encodeURIComponent(destaque.id)+'.html', olho:'Merece explicação', titulo:esc(duasLinhas(frase(destaque.descricao||destaque.nome))), valor:brl(destaque.valor), meta:esc(titulo(destaque.nome)), ir:'Ver gasto'})
+  ? cartao({href:'alertas/'+encodeURIComponent(destaque.id)+'.html', olho:tipoGasto('', destaque.descricao||'', ''), titulo:esc(duasLinhas(frase(destaque.descricao||destaque.nome))), valor:brl(destaque.valor), meta:esc(titulo(destaque.nome))+(destaque.data?' · '+dataNum(destaque.data):''), ir:'Ver gasto'})
   : '';
 const fimS=String(mun.periodo.fim); const diaFim=+fimS.slice(6); const mesFim=MESES[+fimS.slice(4,6)-1];
 const svg='<svg viewBox="0 0 240 56" preserveAspectRatio="none" role="img" aria-label="Gasto em cada mês de '+mun.exercicio+'">'+meses.map((m,i)=>{const h=Math.max(3,m.orc/mx*50);return '<rect x="'+(i*20+2)+'" y="'+(54-h)+'" width="16" height="'+h+'" rx="3" fill="'+(m.parcial?'#C9CED6':'#34445A')+'"><title>'+MESES[i]+': '+brlShort(m.orc)+(m.parcial?' (até dia '+diaFim+')':'')+'</title></rect>';}).join('')+'</svg>';

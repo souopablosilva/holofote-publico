@@ -32,7 +32,7 @@
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, FAM, MESES, MESES_LONGO, esc, titulo, frase, dataCurta, dataBR, cartao, duasLinhas } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, FAM, MESES, MESES_LONGO, esc, titulo, frase, dataBR, cartao, duasLinhas, tipoGasto, dataNum } from './assets/lib.js';
 const mun = await boot('explorar');
 let id=qs('id')||'';
 const [b,E,P,PR,RG]=await Promise.all([load('base'),load('emp'),pagamentos(),load('proc'),load('regiao')]);
@@ -72,7 +72,7 @@ const PL=[...procs.values()].sort((a,b)=>b.v-a.v);
 document.getElementById('procs').innerHTML=PL.length? PL.slice(0,8).map(x=>{const q=PR.proc[x.id]; return '<div class="proc"><div style="display:flex;justify-content:space-between;gap:var(--s-2)"><b>'+esc(q.mod)+' · processo '+esc(q.proc)+'</b><b class="num">'+brlShort(x.v)+'</b></div><div class="small">'+esc((q.objeto||'').slice(0,220))+'</div><div class="small muted">'+esc(q.amparo||'')+' · <a href="'+q.url+'" rel="noopener">abrir no PNCP</a></div></div>';}).join('') : '<p class="note warn" style="margin-top:var(--s-2)">Nenhum pagamento desta empresa foi ligado a um processo publicado no PNCP. Isso não quer dizer que o processo não exista: pode estar só no Diário Oficial ou ser anterior a 2021.</p>';
 let lim=12; const q=document.getElementById('q');
 function lista(){ const t=q.value.trim().toLowerCase(); const L=R.filter(p=>!t||(p.desc||'').toLowerCase().includes(t));
-  document.getElementById('pags').innerHTML=L.slice(0,lim).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(p.area||'Pagamento'), titulo:esc(duasLinhas(frase(p.desc))), valor:brl(p.bruto), meta:dataCurta(p.data), ir:'Ver pagamento'})).join('')||'<p class="estado">Nada encontrado.</p>';
+  document.getElementById('pags').innerHTML=L.slice(0,lim).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(tipoGasto(p.nat, p.desc, p.area)), titulo:esc(duasLinhas(frase(p.desc))), valor:brl(p.bruto), meta:esc(titulo(p.fav))+' · '+dataNum(p.data), ir:'Ver pagamento'})).join('')||'<p class="estado">Nada encontrado.</p>';
   const m=document.getElementById('mais'); m.hidden=L.length<=lim; m.textContent='Ver mais ('+(L.length-lim)+')'; }
 q.oninput=()=>{lim=12;lista();}; document.getElementById('mais').onclick=()=>{lim+=24;lista();}; lista();
 </script></body></html>

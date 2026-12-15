@@ -24,7 +24,7 @@
 <p class="estado" id="erro" hidden>Não foi possível abrir a lista. Atualize a página.</p>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, frase, dataBR, cartao, duasLinhas } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, frase, cartao, duasLinhas, tipoGasto, dataNum } from './assets/lib.js';
 const mun = await boot('atencao');
 tituloPagina('Pagamentos que merecem explicação');
 let A = null;
@@ -98,10 +98,11 @@ function desenha(){
     const href = 'alertas/'+encodeURIComponent(a.id)+'.html';
     const pag = porId.get(a.pagamento_id);
     const st = statusDe(a);
-    const olho = esc((pag && pag.area) || nomeRegra[a.regra] || 'Pagamento');
+    const olho = esc(tipoGasto(pag && pag.nat, a.descricao || (pag && pag.desc) || '', pag && pag.area));
     const nome = esc(duasLinhas(frase(a.descricao || (pag && pag.desc) || a.nome || '')));
-    const cams = (a.camadas||[a.camada]).filter(Boolean).map(nomeCamada).join(' · ');
-    const meta = esc(a.nome||'')+' · '+esc(rotuloStatus[st.status]||'Em aberto')+(cams?' · '+esc(cams):'');
+    const rotulo = rotuloStatus[st.status] || '';
+    const mostraStatus = (st.status && st.status !== 'em_aberto') || st.nota;
+    const meta = [titulo(a.nome), dataNum(a.data), mostraStatus ? rotulo : ''].filter(Boolean).map(esc).join(' · ');
     return cartao({href, olho, titulo: nome, valor: brl(a.valor), meta, ir: 'Ver gasto'});
   }).join('');
   const tot = (A.itens||[]).length;

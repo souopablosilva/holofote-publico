@@ -18,7 +18,7 @@
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, brl, brlShort, brlInt, int, pct, corArea, MESES, MESES_LONGO, esc, titulo, frase, dataCurta, cartao, duasLinhas } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, brl, brlShort, brlInt, int, pct, corArea, MESES, MESES_LONGO, esc, titulo, frase, cartao, duasLinhas, tipoGasto, dataNum } from './assets/lib.js';
 const mun = await boot('buscar');
 tituloPagina('Buscar');
 const [b,P]=await Promise.all([load('base'),pagamentos()]);
@@ -37,7 +37,7 @@ function buscar(rx,rot){
   const pm=new Array(12).fill(0); L.forEach(p=>pm[p.mes]+=p.bruto);
   el.innerHTML='<div class="card"><div class="small muted">'+esc(rot)+'</div><div class="big num display">'+brlShort(tot)+'</div><p class="lead" style="margin:var(--s-1) 0 0">em <b>'+int(L.length)+' pagamentos</b> a '+int(Q.length)+(Q.length===1?' fornecedor.':' fornecedores.')+' Isso é <b>R$ '+(tot/b.orc.bruto*100).toFixed(2).replace('.',',')+'</b> de cada R$ 100 gastos pela prefeitura.</p><div id="meses"></div></div>'+
   '<h2 class="display" style="margin-top:var(--s-5)">Quem recebeu</h2><div class="lista-cards">'+Q.slice(0,6).map(x=>cartao({href:'empresa.html?id='+x.id, olho:'Empresa', titulo:esc(duasLinhas(x.n)), valor:brl(x.v), meta:pct(x.v/tot,0)+' · '+int(x.c)+' pagamentos', ir:'Ver empresa'})).join('')+'</div>'+
-  '<h2 class="display" style="margin-top:var(--s-5)">Maiores pagamentos</h2><div class="lista-cards">'+L.slice(0,6).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(p.area||'Pagamento'), titulo:esc(duasLinhas(frase(p.desc))), valor:brl(p.bruto), meta:esc(titulo(p.fav))+' · '+dataCurta(p.data), ir:'Ver pagamento'})).join('')+'</div>'+
+  '<h2 class="display" style="margin-top:var(--s-5)">Maiores pagamentos</h2><div class="lista-cards">'+L.slice(0,6).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(tipoGasto(p.nat, p.desc, p.area)), titulo:esc(duasLinhas(frase(p.desc))), valor:brl(p.bruto), meta:esc(titulo(p.fav))+' · '+dataNum(p.data), ir:'Ver pagamento'})).join('')+'</div>'+
   '<p class="small muted">A busca olha a descrição do pagamento, a ação do orçamento, o nome e o CNPJ, só em pagamentos a empresas. Palavras parecidas podem trazer itens a mais.</p>';
   ch?.dispose(); ch=echarts.init(document.getElementById('meses'));
   ch.setOption({color:['#34445A','#A8703A','#7D6BA8'],grid:{left:4,right:4,top:14,bottom:22},xAxis:{type:'category',data:MESES,axisTick:{show:false},axisLine:{show:false}},yAxis:{show:false},tooltip:{trigger:'axis',formatter:a=>MESES_LONGO[a[0].dataIndex]+'<br><b>'+brlShort(a[0].value)+'</b>'},series:[{type:'bar',data:pm,barWidth:'60%',itemStyle:{color:'#34445A',borderRadius:[4,4,0,0]}}]});

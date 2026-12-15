@@ -368,7 +368,7 @@ class TelaGenerica(unittest.TestCase):
                     page.locator("#status button", has_text="Em aberto").click()
                     page.get_by_text("Nenhum pagamento neste filtro.").wait_for(timeout=5000)
                     page.locator("#status button", has_text="Descartado").click()
-                    page.get_by_text("ESTELAR ILUMINACAO LTDA").first.wait_for(timeout=5000)
+                    page.get_by_text("Estelar Iluminacao LTDA").first.wait_for(timeout=5000)
                     page.goto(base + "/alertas/regra_inventada-9.html", wait_until="networkidle")
                     page.get_by_text("Pedir explicação").first.wait_for(timeout=10000)
                     self.assertIn("99/2026", page.locator("#pedido").input_value())
