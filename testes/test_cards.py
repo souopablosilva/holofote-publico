@@ -114,13 +114,40 @@ class Cards(unittest.TestCase):
                     self.assertEqual(len(pesos_pe), 1, f"rodapés com estilo diferente: {med['pes']}")
                     for p in med["pes"]:
                         self.assertGreaterEqual(p["gap"], 16, f"vão do rodapé < 16px em {largura}px: {p}")
-                    if largura >= 900 and len(med["pes"]) >= 2:
-                        tops = [p["top"] for p in med["pes"]]
-                        self.assertLessEqual(
-                            max(tops) - min(tops),
-                            1,
-                            f"rodapés desalinhados em {largura}px: {tops}",
-                        )
+                    grid = page.evaluate(
+                        """() => {
+                          const cards = document.getElementById('cards');
+                          const cs = getComputedStyle(cards);
+                          const overflow = cs.overflowX;
+                          const cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
+                          const scroll = cards.scrollWidth > cards.clientWidth + 1;
+                          const hol = document.querySelector('#card-holofote .nome');
+                          return {cols, overflow, scroll, titulo: hol && hol.textContent.trim()};
+                        }"""
+                    )
+                    self.assertFalse(grid["scroll"], f"cards com scroll horizontal em {largura}px")
+                    if largura < 760:
+                        self.assertEqual(grid["cols"], 1)
+                    elif largura < 900:
+                        self.assertEqual(grid["cols"], 2)
+                    else:
+                        self.assertEqual(grid["cols"], 4)
+                    if grid["titulo"]:
+                        self.assertLessEqual(len(grid["titulo"].split()), 6)
+                        self.assertNotIn("Contratação de empresa", grid["titulo"])
+                    # rodapés alinhados dentro de cada linha do grid
+                    if largura >= 760 and len(med["pes"]) >= 2:
+                        por_linha = 2 if largura < 900 else 4
+                        for i in range(0, len(med["pes"]), por_linha):
+                            faixa = med["pes"][i : i + por_linha]
+                            if len(faixa) < 2:
+                                continue
+                            tops = [p["top"] for p in faixa]
+                            self.assertLessEqual(
+                                max(tops) - min(tops),
+                                1,
+                                f"rodapés desalinhados na linha em {largura}px: {tops}",
+                            )
 
                     page.goto(base + "/atencao.html", wait_until="networkidle")
                     page.locator("a.ficha").first.wait_for(timeout=15000)
