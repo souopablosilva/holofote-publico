@@ -260,10 +260,17 @@ class PaginaPublicada(unittest.TestCase):
         self.assertIn("Por que merece explicação", html)
         self.assertIn("Pagamentos ligados", html)
         self.assertIn("análise da ia", html.lower())
+        self.assertIn("tem por objeto", html.lower())
+        self.assertIn("prefeitura pode esclarecer", html.lower())
+        self.assertIn("DERIVAÇÃO DA REDE ELÉTRICA", html)
+        self.assertIn("Ver descrição completa", html)
+        self.assertNotIn("enfeite", html.lower())
+        self.assertNotIn("não é uma conclusão", html.lower())
         self.assertNotIn("Camadas que dispararam", html)
         self.assertNotIn("severidade", html.lower())
         self.assertNotIn("por morador", html.lower())
         self.assertNotIn("fraude", html.lower())
+        self.assertNotIn("irregularidade", html.lower())
         self.assertNotIn('type="email"', html)
 
     def test_lista_nao_grava_regra_no_html(self):
@@ -278,11 +285,12 @@ class PaginaPublicada(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
             (raiz / "data").mkdir()
-            for nome in ("alertas.json", "pag.json"):
+            for nome in ("alertas.json", "pag.json", "titulos_ia.json"):
                 shutil.copy(RAIZ / "data" / nome, raiz / "data" / nome)
             mun = raiz / "municipios" / "paulinia"
             mun.mkdir(parents=True)
             shutil.copy(RAIZ / "municipios" / "paulinia" / "status-alertas.json", mun / "status-alertas.json")
+            shutil.copy(RAIZ / "municipios" / "paulinia" / "pncp.json", mun / "pncp.json")
             gerar(raiz, cfg)
             gerado = (raiz / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")
             publicado = (RAIZ / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")

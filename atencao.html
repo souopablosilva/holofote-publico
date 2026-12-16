@@ -79,6 +79,7 @@
 </div>
 <div class="chips-ativos" id="chipsAtivos" role="list"></div>
 <p class="ordem" id="resumo"></p>
+<p class="estado" id="excesso" hidden>Há muitos gastos neste recorte. Refine período, tipo ou nível.</p>
 
 <div class="lista-cards" id="esqueleto" aria-hidden="true"><div class="ficha esqueleto"></div><div class="ficha esqueleto"></div><div class="ficha esqueleto"></div></div>
 <div class="lista-cards" id="alertas"></div>
@@ -88,7 +89,6 @@
   <button class="btn" type="button" id="limparVazio">Limpar tudo</button>
 </div>
 <p class="estado" id="erro" hidden>Não foi possível abrir os gastos. Tente de novo.</p>
-<p class="estado" id="excesso" hidden>Há muitos gastos neste recorte. Refine período, tipo ou nível.</p>
 <p class="estado" id="carregando" hidden>Os gastos vêm agora.</p>
 </main>
 
@@ -212,7 +212,7 @@ function mostraStatus(st){
   return (st.status && st.status !== 'em_aberto') || st.nota;
 }
 
-const gastos = agrupar(A.itens || [], faixas).map(g => {
+let gastos = agrupar(A.itens || [], faixas).map(g => {
   const pag = porId.get(g.pagamento_id);
   const desc = g.principal.descricao || (pag && pag.desc) || '';
   const tipo = tipoGasto(pag && pag.nat, desc, pag && pag.area);
@@ -433,5 +433,17 @@ document.getElementById('chipsAtivos')?.addEventListener('click', e => {
 });
 
 desenha();
+
+window.__holofote = {
+  desenha,
+  filtrados,
+  getLimite: () => LIMITE,
+  setFiltros(novo) {
+    if ('mes' in novo) mes = novo.mes;
+    if ('tipo' in novo) tipo = novo.tipo;
+    if ('nivel' in novo) nivel = novo.nivel;
+  },
+  setGastos(lista) { gastos = lista; },
+};
 }
 </script></body></html>

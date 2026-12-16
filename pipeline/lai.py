@@ -30,8 +30,10 @@ def _linha(rotulo, valor):
     return f"- {rotulo}: {valor}"
 
 
-def pedido(alerta, pagamento, cfg):
+def pedido(alerta, pagamento, cfg, titulo=None):
     """Texto educado e específico. pagamento pode ser None."""
+    from .titulos import paragrafos_porque
+
     pag = pagamento or {}
     portal = cfg.get("portal") or {}
     nome_portal = portal.get("nome") or "portal da transparência"
@@ -48,7 +50,6 @@ def pedido(alerta, pagamento, cfg):
     modalidade = str(pag.get("mod") or "").strip()
     orgao = str(pag.get("org") or "").strip()
     descricao = re.sub(r"\s+", " ", (pag.get("desc") or alerta.get("descricao") or "")).strip()
-    porque = re.sub(r"\s+", " ", (alerta.get("porque") or "")).strip()
     onde = nome_portal + (f" ({url_portal})" if url_portal else "")
     fatos = [
         _linha("Favorecido", empresa),
@@ -69,11 +70,11 @@ def pedido(alerta, pagamento, cfg):
         faltas.append("o número do processo, se houver")
     pedido_extra = ""
     if len(faltas) == 1:
-        pedido_extra = f"Peço também {faltas[0]}, porque este resumo do portal não o traz separado.\n"
+        pedido_extra = f"Peço também {faltas[0]}, ausente neste resumo do portal.\n"
     elif faltas:
-        pedido_extra = "Peço também " + " e ".join(faltas) + ", porque este resumo do portal não os traz separados.\n"
+        pedido_extra = "Peço também " + " e ".join(faltas) + ", ausentes neste resumo do portal.\n"
     bloco = "\n".join(x for x in fatos if x)
-    contexto = porque or "O pagamento chamou atenção pelos critérios públicos deste site. Não é uma conclusão: é um pedido de contexto."
+    contexto = paragrafos_porque(alerta, pag, titulo)[0]
     texto = (
         f"À Prefeitura Municipal de {cfg.get('nome') or 'o município'}\n"
         "Serviço de Informação ao Cidadão\n"
@@ -102,13 +103,15 @@ def pedido(alerta, pagamento, cfg):
     return re.sub(r"\n{3,}", "\n\n", texto).strip() + "\n"
 
 
-def resumo_og(alerta, cfg, limite=200):
+def resumo_og(alerta, cfg, limite=200, titulo=None, pag=None):
     """Descrição curta para WhatsApp e X. Sem acusação."""
+    from .titulos import paragrafos_porque
+
     empresa = (alerta.get("nome") or "").strip()
     quando = data_br(alerta.get("data"))
     valor = reais(alerta.get("valor"))
-    porque = re.sub(r"\s+", " ", (alerta.get("porque") or "")).strip()
-    base = f"{valor} em {quando} para {empresa}. {porque}".strip()
+    contexto = paragrafos_porque(alerta, pag or {}, titulo)[0]
+    base = f"{valor} em {quando} para {empresa}. {contexto}".strip()
     base = re.sub(r"\s+", " ", base)
     if len(base) <= limite:
         return base

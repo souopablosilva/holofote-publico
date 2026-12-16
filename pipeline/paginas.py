@@ -17,9 +17,8 @@ from .numeros import formatar_doc
 from .status_alertas import ROTULOS, caminho_municipio, gravar_site, ler
 from .tipogasto import tipo_gasto
 from .titulos import (
-    fecho_porque,
     fonte_cadastro,
-    textos_porque,
+    paragrafos_porque,
     titulo_do_gasto,
 )
 
@@ -61,6 +60,66 @@ def catalogo_camadas(resumo):
 
 def _e(valor):
     return html.escape("" if valor is None else str(valor), quote=True)
+
+
+_LIMITE_DESC_CURTA = 220
+
+
+def _indice_pncp(raiz, cfg):
+    """Mapa pagamento_id -> objeto do PNCP, quando o município tem o arquivo."""
+    mid = (cfg or {}).get("id") or ""
+    path = Path(raiz) / "municipios" / mid / "pncp.json"
+    if not mid or not path.is_file():
+        return {}
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    processos = {p.get("id"): p for p in (doc.get("processos") or []) if p.get("id")}
+    saida = {}
+    for pid, lig in (doc.get("porPagamento") or {}).items():
+        proc = processos.get((lig or {}).get("processoId") or "")
+        objeto = (proc or {}).get("objeto") or ""
+        if objeto:
+            saida[str(pid)] = re.sub(r"\s+", " ", objeto).strip()
+    return saida
+
+
+def descricao_portal(pag, alerta, pncp=None):
+    """Descrição do portal; completa com o objeto do PNCP se o texto veio cortado."""
+    base = ((pag or {}).get("desc") or (alerta or {}).get("descricao") or "").strip()
+    base = re.sub(r"\s+", " ", base).strip()
+    pid = str((alerta or {}).get("pagamento_id") or (pag or {}).get("id") or "")
+    completa = (pncp or {}).get(pid) or ""
+    if not completa:
+        return base
+    if not base:
+        return completa
+    base_limp = base.rstrip(".…")
+    if completa.startswith(base_limp) or base_limp.startswith(completa[: max(40, len(completa) // 3)]):
+        if len(completa) > len(base_limp):
+            return completa
+    # Portal cortou no meio da palavra: o PNCP continua a mesma frase.
+    if len(base_limp) >= 40 and completa.upper().startswith(base_limp[:40].upper()):
+        return completa
+    return base if len(base) >= len(completa) else completa
+
+
+def html_descricao_portal(desc):
+    """Mostra a descrição inteira; se longa, fica atrás de 'Ver descrição completa'."""
+    if not desc:
+        return '<p class="small muted">Descrição no portal: sem descrição.</p>'
+    if len(desc) <= _LIMITE_DESC_CURTA:
+        return f'<p class="small muted">Descrição no portal: {_e(desc)}</p>'
+    return (
+        '<div class="desc-portal">'
+        '<p class="small muted">Descrição no portal</p>'
+        "<details>"
+        "<summary>Ver descrição completa</summary>"
+        f'<p class="small">{_e(desc)}</p>'
+        "</details>"
+        "</div>"
+    )
 
 
 _MIUDAS = {"de", "da", "do", "das", "dos", "e", "em", "para"}
@@ -180,7 +239,7 @@ def render_alerta(alerta, ctx):
     grupo = ctx.get("grupo") or [alerta]
     faixas = ctx.get("faixas") or {"alta": 70, "media": 45}
     titulo = ctx.get("titulo_gasto") or titulo_nome(alerta.get("nome")) or "Pagamento"
-    descricao = resumo_og(alerta, cfg)
+    descricao = resumo_og(alerta, cfg, titulo=titulo, pag=pag)
     aid = alerta["id"]
     caminho = "alertas/" + nome_arquivo(aid)
     site = ((cfg.get("site") or {}).get("url") or "").rstrip("/")
@@ -266,8 +325,10 @@ def render_alerta(alerta, ctx):
         f"<dt>{_e(k)}</dt><dd>{_e(v)}</dd>" for k, v in fatos_origem if v not in (None, "", 0, "0")
     )
 
-    tipo = tipo_gasto(pag.get("nat"), pag.get("desc") or alerta.get("descricao") or "", pag.get("area"))
-    desc_original = (pag.get("desc") or alerta.get("descricao") or "").strip()
+    desc_original = ctx.get("desc_portal") or descricao_portal(
+        pag, alerta, ctx.get("pncp")
+    )
+    tipo = tipo_gasto(pag.get("nat"), desc_original or "", pag.get("area"))
     bruto = alerta.get("valor") if alerta.get("valor") is not None else pag.get("bruto")
     descontos = pag.get("descontos")
     liquido = pag.get("liquido")
@@ -284,11 +345,9 @@ def render_alerta(alerta, ctx):
     if pag.get("proc"):
         quando_detalhe += f" Processo {_e(pag.get('proc'))}."
 
-    porques = textos_porque(grupo)
-    porque_html = "".join(f"<p>{_e(p)}</p>" for p in porques) or (
-        f"<p>{_e('A análise da IA do Holofote aponta este pagamento.')}</p>"
-    )
-    porque_html += f"<p>{_e(fecho_porque())}</p>"
+    porques = paragrafos_porque(alerta, pag, titulo, grupo)
+    porque_html = "".join(f"<p>{_e(p)}</p>" for p in porques)
+    desc_html = html_descricao_portal(desc_original)
 
     status_bloco = ""
     if mostra_status:
@@ -387,7 +446,7 @@ def render_alerta(alerta, ctx):
   <h1 class="display">{_e(titulo)}</h1>
   <p class="meta">{meta_html}</p>
   {nota_html}
-  <p class="small muted" style="margin-top:var(--s-2)">Descrição no portal: {_e(desc_original) if desc_original else "sem descrição"}.</p>
+  <div style="margin-top:var(--s-2)">{desc_html}</div>
 </section>
 
 <section class="bloco" id="quanto">
@@ -488,6 +547,7 @@ def gerar(raiz, cfg):
     titulos_doc = carregar_titulos(
         raiz / ((cfg.get("ia") or {}).get("titulos") or "data/titulos_ia.json")
     )
+    pncp = _indice_pncp(raiz, cfg)
     for caminho_alerta, caminho_pag in _pares_alertas(raiz, cfg):
         doc = _carregar_json(caminho_alerta)
         pag = _carregar_json(caminho_pag) if caminho_pag.is_file() else {"fields": [], "dicts": {}, "rows": []}
@@ -498,11 +558,14 @@ def gerar(raiz, cfg):
         for alerta in itens:
             nome = nome_arquivo(alerta["id"])
             esperados.add(nome)
-            pag_item = por_id.get(alerta.get("pagamento_id"))
+            pag_item = dict(por_id.get(alerta.get("pagamento_id")) or {})
+            desc_completa = descricao_portal(pag_item, alerta, pncp)
+            if desc_completa:
+                pag_item["desc"] = desc_completa
             irmaos = _irmaos(alerta, itens)
             grupo = _mesmo_pagamento(alerta, itens)
             status = overrides.get(alerta["id"]) or {"status": "em_aberto", "data": "", "nota": "", "fonte": ""}
-            desc = (pag_item or {}).get("desc") or alerta.get("descricao") or ""
+            desc = desc_completa or alerta.get("descricao") or ""
             titulo = titulo_do_gasto(
                 cfg, alerta.get("pagamento_id"), desc, doc=titulos_doc, raiz=raiz
             )
@@ -513,12 +576,14 @@ def gerar(raiz, cfg):
                 "irmaos": irmaos,
                 "grupo": grupo,
                 "status": status,
-                "pedido": pedido(alerta, pag_item, cfg),
+                "pedido": pedido(alerta, pag_item, cfg, titulo=titulo),
                 "faixas": faixas,
                 "titulo_gasto": titulo,
                 "titulos_doc": titulos_doc,
                 "por_pagamento": por_id,
                 "raiz": raiz,
+                "pncp": pncp,
+                "desc_portal": desc_completa,
             }
             (pasta / nome).write_text(render_alerta(alerta, ctx), encoding="utf-8")
     # O status publicado segue o ano que o site abre. Anos anteriores não

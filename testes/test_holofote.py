@@ -1,5 +1,6 @@
 """No holofote: um gasto por pagamento, títulos e filtros."""
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,12 +9,21 @@ from pipeline.titulos import (
     agrupar_gastos,
     carregar,
     limpar_porque,
+    paragrafos_porque,
     titulo_do_gasto,
     titulo_ia_de,
     titulo_limpo,
 )
 from pipeline.tipogasto import tipo_gasto
 from testes.apoio import RAIZ, ler as ler_json
+
+_TITULO_SEM_ACENTO = re.compile(
+    r"(?i)(?:\bao\s|\bcao\b|\bate\s|\bremocao\b|\blocacao\b|\bcontratacao\b|"
+    r"\bmanutencao\b|\bconservacao\b|\bpredio\b|\biluminacao\b)"
+)
+_TITULO_GRUDADO = re.compile(
+    r"(?i)(?:limpezade|eatividades|paraimplant|empresasespecial|frotaMunicipal)"
+)
 
 
 class AgruparGastos(unittest.TestCase):
@@ -99,6 +109,39 @@ class TitulosIa(unittest.TestCase):
         self.assertNotIn("leitura", limpo.lower())
         self.assertNotIn("nota 92", limpo.lower())
         self.assertIn("Decoração", limpo)
+
+    def test_titulos_sem_acento_comum_nem_grudado(self):
+        mapa = carregar(RAIZ / "data" / "titulos_ia.json")["por_pagamento"]
+        for pid, titulo in mapa.items():
+            with self.subTest(pid=pid, titulo=titulo):
+                self.assertFalse(
+                    _TITULO_SEM_ACENTO.search(titulo),
+                    f"título sem acento comum: {titulo}",
+                )
+                self.assertFalse(
+                    _TITULO_GRUDADO.search(titulo),
+                    f"palavras grudadas: {titulo}",
+                )
+                self.assertLessEqual(len(str(titulo).split()), 6)
+                self.assertFalse(re.search(r"(?i)\b(lote|item)\s*\d+", titulo))
+
+    def test_porque_neutro_dois_paragrafos(self):
+        alerta = {
+            "valor": 321036270,
+            "porque": "O enfeite não é serviço essencial. Não é uma irregularidade — conclusão.",
+            "regra": "objeto_chamativo",
+        }
+        pags = paragrafos_porque(alerta, {"bruto": 321036270}, "Decoração natalina")
+        self.assertEqual(len(pags), 2)
+        texto = " ".join(pags).lower()
+        self.assertIn("r$", texto)
+        self.assertIn("decoração natalina", texto)
+        self.assertIn("prefeitura pode esclarecer", texto)
+        self.assertNotIn("enfeite", texto)
+        self.assertNotIn("irregularidade", texto)
+        self.assertNotIn("conclusão", texto)
+        self.assertNotIn("—", " ".join(pags))
+        self.assertNotIn("pedido", texto)
 
 
 class TipoGastoFiltro(unittest.TestCase):

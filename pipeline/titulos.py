@@ -140,13 +140,10 @@ _METODO = re.compile(
     re.I,
 )
 _PREFIXO_MERECE = re.compile(r"(?i)^merece explica[cç][aã]o\s*[:—-]?\s*")
-_FECHO = (
-    "Não é uma conclusão. É um pedido para a prefeitura dizer o que foi contratado e por quê."
-)
 
 
 def limpar_porque(texto):
-    """Tira método, nota e score. O cidadão só vê a análise."""
+    """Tira método, nota e score. Mantido para testes e legado."""
     bruto = (texto or "").strip()
     if not bruto:
         return ""
@@ -165,7 +162,7 @@ def limpar_porque(texto):
 
 
 def textos_porque(alertas):
-    """Um parágrafo por apontamento do mesmo pagamento, sem método."""
+    """Legado: um parágrafo por apontamento, sem método."""
     saida = []
     vistos = set()
     for item in alertas or []:
@@ -191,5 +188,32 @@ def fonte_cadastro(alerta):
     return None
 
 
+def paragrafos_porque(alerta, pag, titulo, grupo=None):
+    """Dois parágrafos curtos e neutros: o que chamou atenção e o que esclarecer."""
+    from .lai import reais
+
+    bruto = alerta.get("valor") if alerta.get("valor") is not None else (pag or {}).get("bruto")
+    valor = reais(bruto)
+    objeto = (titulo or "").strip() or "o objeto publicado no portal"
+    if objeto and objeto[0].isupper() and not objeto[:3].isupper():
+        objeto_frase = objeto[:1].lower() + objeto[1:]
+    else:
+        objeto_frase = objeto
+    p1 = f"O pagamento de {valor} tem por objeto {objeto_frase}."
+    cadastro = None
+    for item in grupo or [alerta]:
+        cadastro = fonte_cadastro(item)
+        if cadastro:
+            break
+    if cadastro:
+        p1 = f"{p1} {cadastro}"
+    p2 = (
+        "A prefeitura pode esclarecer o que foi contratado, "
+        "a quantidade e como o preço foi formado."
+    )
+    return [p1, p2]
+
+
 def fecho_porque():
-    return _FECHO
+    """Removido do site. Mantido vazio para não quebrar imports antigos."""
+    return ""
