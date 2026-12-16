@@ -118,7 +118,7 @@
 </div>
 
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, cartao, tipoGasto, comAno, municipio, anoVista, exercicioAtual, MESES_LONGO } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, cartao, tipoGasto, comAno, municipio, anoVista, exercicioAtual, MESES_LONGO, dataNum } from './assets/lib.js';
 
 const mun = await boot('atencao');
 tituloPagina('No holofote');
@@ -368,7 +368,7 @@ function desenha(){
   box.innerHTML = mostra.map(g => {
     const a = g.principal;
     const st = statusDe(a);
-    const partes = [titulo(a.nome), dataExtenso(a.data)];
+    const partes = [titulo(a.nome), dataNum(a.data)];
     if (!nivel || g.chave !== nivel) partes.push(g.nivel);
     if (mostraStatus(st)) partes.push(rotuloStatus[st.status] || st.status);
     const meta = partes.filter(Boolean).map(esc).join(' · ');
