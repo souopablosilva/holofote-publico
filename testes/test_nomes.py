@@ -9,7 +9,7 @@ class TituloNome(unittest.TestCase):
         bruto = "CISMETRO - CONSORCIO INT. DE SAUDE NA REG. METR."
         self.assertEqual(
             titulo_nome(bruto),
-            "Cismetro - Consórcio INT. de Saúde na REG. METR.",
+            "Cismetro - Consórcio Int. de Saúde na Reg. Metr.",
         )
 
     def test_cidade_vem_da_config(self):
@@ -32,6 +32,9 @@ class TituloNome(unittest.TestCase):
             "Consórcio Giz&Lápis LTDA",
         )
         self.assertEqual(titulo_nome("EMPRESA S.A."), "Empresa S.A.")
+        self.assertEqual(titulo_nome("OBRAS SP LTDA"), "Obras SP LTDA")
+        self.assertNotEqual(titulo_nome("CONSORCIO INT. DE SAUDE")[-20:], "INT. DE Saúde")
+        self.assertIn("Int. de Saúde", titulo_nome("CONSORCIO INT. DE SAUDE"))
 
     def test_estudios_e_plural_da_cidade(self):
         self.assertEqual(

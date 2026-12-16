@@ -71,8 +71,10 @@ export const FAM = {
 };
 const MIUDAS_NOME = new Set(['de','da','do','das','dos','e','em','na','no','nas','nos','para','com','a','o','ao','aos','por']);
 const SIGLAS_NOME = {
-  ltda:'LTDA', 'ltda.':'LTDA', 's/a':'S.A.', 's.a':'S.A.', 's.a.':'S.A.', sa:'S.A.',
-  me:'ME', epp:'EPP', eireli:'EIRELI', mei:'MEI'
+  ltda:'LTDA', 'ltda.':'LTDA', 's/a':'S/A', 's.a':'S.A.', 's.a.':'S.A.', sa:'S.A.',
+  me:'ME', epp:'EPP', eireli:'EIRELI', mei:'MEI',
+  cnpj:'CNPJ', cpf:'CPF', sp:'SP', rj:'RJ', mg:'MG',
+  spe:'SPE', ong:'ONG', onu:'ONU', ue:'UE', eu:'EU'
 };
 const ACENTOS_NOME = {
   consorcio:'Consórcio', consorcios:'Consórcios',
@@ -116,7 +118,8 @@ function palavraTitulo(parte, i, cidade){
   if (i && MIUDAS_NOME.has(baixo)) return baixo;
   if (SIGLAS_NOME[baixo] || SIGLAS_NOME[chave]) return SIGLAS_NOME[baixo] || SIGLAS_NOME[chave];
   if (ACENTOS_NOME[chave]) return ACENTOS_NOME[chave];
-  if (/^[a-zà-ú]{1,5}\.$/i.test(bruto) && bruto === bruto.toUpperCase()) return bruto.toUpperCase();
+  // abreviações com ponto (Int., Reg.) viram title case — só a whitelist fica em caixa alta
+  if (baixo.endsWith('.')) return baixo.charAt(0).toUpperCase() + baixo.slice(1);
   return baixo.charAt(0).toUpperCase() + baixo.slice(1);
 }
 /** Nome de exibição pt-BR. O dado bruto fica no JSON e no bloco fonte do gasto. */

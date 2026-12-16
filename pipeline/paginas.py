@@ -169,7 +169,7 @@ _MIUDAS = {
 _SIGLAS = {
     "ltda": "LTDA",
     "ltda.": "LTDA",
-    "s/a": "S.A.",
+    "s/a": "S/A",
     "s.a": "S.A.",
     "s.a.": "S.A.",
     "sa": "S.A.",
@@ -177,6 +177,16 @@ _SIGLAS = {
     "epp": "EPP",
     "eireli": "EIRELI",
     "mei": "MEI",
+    "cnpj": "CNPJ",
+    "cpf": "CPF",
+    "sp": "SP",
+    "rj": "RJ",
+    "mg": "MG",
+    "spe": "SPE",
+    "ong": "ONG",
+    "onu": "ONU",
+    "ue": "UE",
+    "eu": "EU",
 }
 _ACENTOS = {
     "consorcio": "Consórcio",
@@ -241,13 +251,7 @@ def _palavra_titulo(parte, i, cidade):
         return _SIGLAS.get(baixo) or _SIGLAS[chave]
     if chave in _ACENTOS:
         return _ACENTOS[chave]
-    if (
-        1 < len(bruto) <= 5
-        and bruto.endswith(".")
-        and bruto == bruto.upper()
-        and bruto[0].isalpha()
-    ):
-        return bruto
+    # Int., Reg. etc. em title case — só a whitelist fica em caixa alta
     return baixo[:1].upper() + baixo[1:]
 
 
