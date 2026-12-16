@@ -106,4 +106,14 @@ document.getElementById('compartilhar')?.addEventListener('click', async () => {
   aviso('aviso-link', ok, 'Link copiado.', 'Selecione o endereço e copie.');
 });
 
+document.querySelectorAll('.desc-portal .desc-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const box = btn.closest('.desc-portal');
+    if (!box) return;
+    const aberta = box.classList.toggle('aberta');
+    btn.setAttribute('aria-expanded', aberta ? 'true' : 'false');
+    btn.textContent = aberta ? 'Ver menos' : 'Ver descrição completa';
+  });
+});
+
 await lerStatus();

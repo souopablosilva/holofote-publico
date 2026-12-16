@@ -18,6 +18,7 @@
 .campo-filtro{display:flex;flex-direction:column;gap:var(--s-1);flex:1;min-width:0}
 .campo-filtro span{font-size:var(--fs-xs);font-weight:700;color:var(--brand)}
 .campo-filtro .par{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.folha .par{grid-template-columns:1fr}
 .chips-ativos{display:flex;flex-wrap:wrap;gap:var(--s-2);margin:0 0 var(--s-2)}
 .chips-ativos:empty{display:none}
 .chip.x{gap:var(--s-1)}
@@ -246,26 +247,27 @@ function filtrados(){
   });
 }
 
-function rotuloAno(a){
+function rotuloAno(a, curto){
+  if (curto) return String(a.ano);
   const ate = a.parcial ? ' (até agora)' : '';
   return String(a.ano) + ate;
 }
 
 function preencherSelects(){
   const anos = mun.anos || [];
-  const optsAno = anos.map(a => {
+  const optsAno = (curto) => anos.map(a => {
     const sel = String(a.ano) === String(mun.exercicio) ? ' selected' : '';
-    return '<option value="'+a.ano+'"'+sel+'>'+esc(rotuloAno(a))+'</option>';
+    return '<option value="'+a.ano+'"'+sel+'>'+esc(rotuloAno(a, curto))+'</option>';
   }).join('');
   const optsMes = MESES_OP.map(([v, r]) => '<option value="'+v+'"'+(String(mes)===String(v)?' selected':'')+'>'+r+'</option>').join('');
   const baseTipos = filtradosSemTipo();
   const optsTipo = [['', 'Todos os tipos']].concat(contagemTipos(baseTipos).map(([n, c]) => [n, n+' ('+c+')']))
     .map(([v, r]) => '<option value="'+esc(v)+'"'+(tipo===v?' selected':'')+'>'+esc(r)+'</option>').join('');
   const optsNivel = NIVEIS.map(([v, r]) => '<option value="'+v+'"'+(nivel===v?' selected':'')+'>'+r+'</option>').join('');
-  for (const id of ['anoFiltro','anoFiltroMovel']) {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = optsAno;
-  }
+  const anoLargo = document.getElementById('anoFiltro');
+  if (anoLargo) anoLargo.innerHTML = optsAno(false);
+  const anoMovel = document.getElementById('anoFiltroMovel');
+  if (anoMovel) anoMovel.innerHTML = optsAno(true);
   for (const id of ['mesFiltro','mesFiltroMovel']) {
     const el = document.getElementById(id);
     if (el) el.innerHTML = optsMes;

@@ -65,6 +65,19 @@ def _e(valor):
 _LIMITE_DESC_CURTA = 220
 
 
+def _rotulo_contratacao(texto):
+    """O portal corta 'ELETRÔNICO' em 'ELETRÔNI' (31 caracteres). Completa na tela."""
+    bruto = re.sub(r"\s+", " ", (texto or "")).strip()
+    if not bruto:
+        return bruto
+
+    def _troca(m):
+        palavra = "ELETRÔNICO" if m.group(0).isupper() else "eletrônico"
+        return f"{m.group(1)} {palavra}"
+
+    return re.sub(r"(?i)\b(preg[aã]o)\s+eletr[oô]ni\b(?!\w)", _troca, bruto)
+
+
 def _indice_pncp(raiz, cfg):
     """Mapa pagamento_id -> objeto do PNCP, quando o município tem o arquivo."""
     mid = (cfg or {}).get("id") or ""
@@ -106,18 +119,23 @@ def descricao_portal(pag, alerta, pncp=None):
 
 
 def html_descricao_portal(desc):
-    """Mostra a descrição inteira; se longa, fica atrás de 'Ver descrição completa'."""
+    """Prévia de ~3 linhas; o botão abre o texto inteiro ou volta a 'Ver menos'."""
     if not desc:
         return '<p class="small muted">Descrição no portal: sem descrição.</p>'
     if len(desc) <= _LIMITE_DESC_CURTA:
-        return f'<p class="small muted">Descrição no portal: {_e(desc)}</p>'
+        return (
+            '<div class="desc-portal">'
+            '<p class="small muted">Descrição no portal</p>'
+            f'<p class="small desc-texto">{_e(desc)}</p>'
+            "</div>"
+        )
     return (
         '<div class="desc-portal">'
         '<p class="small muted">Descrição no portal</p>'
-        "<details>"
-        "<summary>Ver descrição completa</summary>"
-        f'<p class="small">{_e(desc)}</p>'
-        "</details>"
+        f'<p class="small desc-texto">{_e(desc)}</p>'
+        '<button type="button" class="desc-toggle" aria-expanded="false">'
+        "Ver descrição completa"
+        "</button>"
         "</div>"
     )
 
@@ -316,7 +334,7 @@ def render_alerta(alerta, ctx):
 
     fatos_origem = []
     if pag.get("mod"):
-        fatos_origem.append(("Contratação publicada", pag.get("mod")))
+        fatos_origem.append(("Contratação publicada", _rotulo_contratacao(pag.get("mod"))))
     if pag.get("proc"):
         fatos_origem.append(("Processo", pag.get("proc")))
     if pag.get("empenho") or alerta.get("empenho"):
