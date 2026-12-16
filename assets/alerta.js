@@ -27,18 +27,26 @@ async function lerStatus() {
   const info = (doc.itens || {})[id];
   if (!info) return;
   const rotulo = Object.fromEntries((doc.legenda || []).map(s => [s.id, s.rotulo]));
-  const pill = document.querySelector('.ap-hero .pill[data-status]');
-  if (pill) {
-    pill.dataset.status = info.status || 'em_aberto';
-    pill.textContent = rotulo[info.status] || info.status || 'Em aberto';
-  }
+  const st = info.status || 'em_aberto';
+  const texto = rotulo[st] || st || 'Pedido em aberto';
+  const mostra = st !== 'em_aberto' || info.nota;
   const nota = document.getElementById('nota-status');
+  const meta = document.getElementById('meta-status');
+  if (!mostra) {
+    if (nota) nota.hidden = true;
+    return;
+  }
+  if (meta) {
+    meta.innerHTML = '<span class="ponto slate" aria-hidden="true"></span>' + esc(texto)
+      + (info.nota ? '. ' + esc(info.nota) : (st === 'em_aberto' ? '. Ainda não há resposta registrada aqui.' : ''));
+  }
   if (!nota) return;
   const partes = [];
   const quando = dataStatus(info.data);
   if (quando) partes.push(esc(quando) + '.');
   if (info.nota) partes.push(esc(info.nota));
   if (info.fonte) partes.push('<a href="' + esc(info.fonte) + '" rel="noopener">Fonte da explicação</a>');
+  nota.hidden = partes.length === 0;
   nota.innerHTML = partes.join(' ');
 }
 

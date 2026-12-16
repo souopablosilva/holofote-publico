@@ -70,7 +70,7 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
     <p id="lead"></p>
     <p class="small" id="novosLinha"></p>
     <div class="acts"><a class="btn" href="home-b-mapa.html">Explorar</a><a class="btn ghost" href="home-a-historia.html">Entenda em 1 minuto</a></div>
-    <p class="small" style="margin:var(--s-2) 0 0"><a href="tendencia.html">Ver como o gasto mudou ao longo dos anos</a></p>
+    <p class="small" style="margin:var(--s-2) 0 0"><a href="tendencia.html">Comparar anos</a></p>
    </div>
    <div class="card dest">
     <h2>Imagine que foram R$ 100. Para onde foi cada real:</h2>
@@ -116,7 +116,7 @@ try {
 const nNovos = (novosDoc.ids || []).length;
 const quandoNovos = novosDoc.rotulo || mun.sinc || '';
 document.getElementById('novosLinha').innerHTML = anoVista === exercicioAtual
-  ? 'Atualizado em <b>'+esc(quandoNovos)+'</b>. <a href="atencao.html#novos=1">Novos desta semana: '+int(nNovos)+'</a>.'
+  ? 'Atualizado em <b>'+esc(quandoNovos)+'</b>. <a href="atencao.html">Novos desta semana: '+int(nNovos)+'</a>.'
   : 'Ano já encerrado no portal. A lista de atenção deste ano usa o histórico.';
 const orc = b.orc.bruto;
 const areas = b.areas.filter(a=>a.bruto>0);

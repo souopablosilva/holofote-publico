@@ -439,6 +439,11 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz, pasta=None, comple
         "excluirRanking": excluir,
         "receita": receita,
     }
+    ia_cfg = cfg.get("ia") or {}
+    municipio["ia"] = {
+        "habilitada": bool(ia_cfg.get("habilitada", True)),
+        "titulos": ia_cfg.get("titulos") or "data/titulos_ia.json",
+    }
     pncp = _pncp((cfg.get("fonte") or {}).get("pncp") if eh_atual else None)
     base = {
         "cidade": nome, "uf": cfg.get("uf") or "", "pop": pop, "sinc": sinc,

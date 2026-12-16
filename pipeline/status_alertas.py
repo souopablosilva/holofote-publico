@@ -8,10 +8,10 @@ import re
 from pathlib import Path
 
 STATUS = (
-    ("em_aberto", "Em aberto"),
+    ("em_aberto", "Pedido em aberto"),
     ("prefeitura_explicou", "Prefeitura explicou"),
-    ("confirmado", "Confirmado como problema"),
-    ("descartado", "Descartado"),
+    ("confirmado", "Explicação insuficiente"),
+    ("descartado", "Fora da lista"),
 )
 STATUS_IDS = {item[0] for item in STATUS}
 ROTULOS = dict(STATUS)

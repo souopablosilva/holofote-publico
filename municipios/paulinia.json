@@ -155,6 +155,7 @@
     "modo": "arquivo",
     "candidatos": "municipios/paulinia/ia/candidatos.json",
     "rotulos": "municipios/paulinia/ia/rotulos.json",
+    "titulos": "data/titulos_ia.json",
     "lote": 40,
     "min_centavos": 500000,
     "nota_minima": 60,

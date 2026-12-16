@@ -126,4 +126,13 @@ a.ficha:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @keyframes pulso{0%{background-position:100% 0}100%{background-position:-100% 0}}
 .estado{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s-5);margin-top:var(--s-4)}
 .estado h2{font-size:var(--fs-md);margin-bottom:var(--s-2)}
+.gasto .bloco{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s-4) var(--s-5);margin:var(--s-3) 0;box-shadow:var(--shadow)}
+.gasto .bloco .olho{margin-bottom:var(--s-2)}
+.gasto .bloco h2{font-size:var(--fs-md);margin:var(--s-1) 0}
+.gasto .meta{margin:var(--s-2) 0 0;font-size:var(--fs-sm);color:var(--ink)}
+.ponto{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 6px 1px 0;vertical-align:middle}
+.ponto.terra{background:var(--warn)}
+.ponto.ocre{background:var(--accent)}
+.ponto.slate{background:var(--brand)}
+.ap-valor{color:var(--warn);margin:var(--s-1) 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

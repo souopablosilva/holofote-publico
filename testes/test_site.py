@@ -81,10 +81,10 @@ class Site(unittest.TestCase):
             ("area", "/area.html?a=educacao", "Educação"),
             ("empresa", f"/empresa.html?id={self.emp_id}", "Como foi contratada"),
             ("pagamento", f"/pagamento.html?id={self.pag_id}", "Por que foi gasto"),
-            ("alertas", "/atencao.html", "O que chama atenção no gasto"),
+            ("alertas", "/atencao.html", "Gastos que merecem explicação"),
             ("alerta", "/alertas/objeto_chamativo-163153.html", "Pedir explicação"),
             ("busca", "/busca.html", "Quanto a prefeitura gastou"),
-            ("tendencia", "/tendencia.html", "Como o gasto mudou"),
+            ("tendencia", "/tendencia.html", "Comparar anos"),
         ]
 
     def _cores(self, page):
@@ -141,20 +141,30 @@ class Site(unittest.TestCase):
                         self.assertNotIn("Novos desta semana", page.locator("#novosLinha").inner_text())
                         self.assertNotIn("por morador", page.locator("#main").inner_text().lower())
                     if nome == "alertas":
-                        botoes = page.locator("#camadas button")
-                        for i in range(botoes.count()):
-                            botoes.nth(i).click()
-                        page.locator("#faixas button").nth(1).click()
-                        page.locator("#status button", has_text="Descartado").click()
-                        page.get_by_text("Nenhum pagamento neste filtro.").wait_for(timeout=5000)
-                        page.locator("#status button", has_text="Em aberto").click()
-                        page.locator("a[href='alertas/objeto_chamativo-163153.html']").first.wait_for(timeout=5000)
+                        page.get_by_text("Gastos que merecem explicação").first.wait_for(timeout=5000)
+                        page.get_by_text("Como classificamos").first.wait_for(timeout=5000)
+                        if largura < 760:
+                            page.locator("#abrirFiltro").click()
+                            page.locator("#tipoFiltroMovel").select_option(label="Dívida (1)")
+                            page.locator("#nivelFiltroMovel").select_option("media")
+                            page.locator("#aplicarFiltro").click()
+                        else:
+                            page.locator("#tipoFiltro").select_option(label="Dívida (1)")
+                            page.locator("#nivelFiltro").select_option("media")
+                        page.get_by_text("Nenhum gasto com esses filtros").wait_for(timeout=5000)
+                        page.locator("#limparVazio").click()
+                        page.locator("a.ficha", has_text="Ver gasto").first.wait_for(timeout=5000)
                         page.get_by_text("Atualizado em").first.wait_for(timeout=5000)
-                        page.locator("#novos button", has_text="Novos desta semana").click()
-                        page.get_by_text("Nenhum pagamento neste filtro.").wait_for(timeout=5000)
+                        page.locator("main").get_by_text("Comparar anos").first.wait_for(timeout=5000)
+                        self.assertGreaterEqual(page.locator("a.ficha").count(), 1)
+                        hrefs = page.locator("a.ficha").evaluate_all("els => els.map(e => e.getAttribute('href'))")
+                        self.assertEqual(len(hrefs), len(set(hrefs)))
                     if nome == "alerta":
                         self.assertIn("3.210.362,70", page.content())
                         self.assertIn("og:title", page.content())
+                        self.assertIn("Decoração natalina", page.content())
+                        page.get_by_text("Por que merece explicação").first.wait_for(timeout=5000)
+                        page.get_by_text("Pagamentos ligados").first.wait_for(timeout=5000)
                         page.locator("#copiar").click()
                         page.locator("#aviso-copia").wait_for(timeout=5000)
                         page.locator("#compartilhar").click()

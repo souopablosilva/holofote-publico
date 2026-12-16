@@ -1,114 +1,437 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="assets/icone.svg" type="image/svg+xml"><link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/icone-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1D2025"><meta property="og:image" content="og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pagamentos que merecem explicação</title><link rel="stylesheet" href="assets/app.css">
+<title>No holofote</title><link rel="stylesheet" href="assets/app.css">
 <style>
-.hero{padding:var(--s-5) 0 var(--s-2)}
-.filtros{display:flex;flex-direction:column;gap:var(--s-2);margin:var(--s-2) 0 var(--s-1)}
+.hero-hol{padding:var(--s-5) 0 var(--s-2)}
+.hero-hol .lado{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);flex-wrap:wrap}
+.hero-hol .lado a{font-weight:700;white-space:nowrap}
+.apoio{margin:var(--s-1) 0 0;color:var(--ink2)}
+.como{margin:var(--s-3) 0 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s-3) var(--s-4);box-shadow:var(--shadow)}
+.como summary{list-style:none;cursor:pointer;min-height:44px;display:block}
+.como summary::-webkit-details-marker{display:none}
+.como .rot{font-weight:700;color:var(--brand)}
+.como .curto{display:block;margin-top:var(--s-1);font-weight:500;line-height:1.35;color:var(--ink)}
+.como .mais{margin-top:var(--s-2)}
+.como .mais p{margin:var(--s-2) 0 0;color:var(--ink2)}
+.barra-movel{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-4) 0 var(--s-2)}
+.barra-movel .ativos{margin:0;font-size:var(--fs-sm);font-weight:600;line-height:1.3;min-height:44px;display:flex;align-items:center}
+.barra-larga{display:none;gap:var(--s-3);margin:var(--s-4) 0 var(--s-2);align-items:end}
+.campo-filtro{display:flex;flex-direction:column;gap:var(--s-1);flex:1;min-width:0}
+.campo-filtro span{font-size:var(--fs-xs);font-weight:700;color:var(--brand)}
+.campo-filtro .par{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.chips-ativos{display:flex;flex-wrap:wrap;gap:var(--s-2);margin:0 0 var(--s-2)}
+.chips-ativos:empty{display:none}
+.chip.x{gap:var(--s-1)}
+.limpar{flex:0 0 auto;background:none;border:0;color:var(--brand);font:inherit;font-weight:700;min-height:44px;padding:0 var(--s-2);text-decoration:underline;cursor:pointer}
+.ordem{margin:var(--s-2) 0 0;color:var(--ink2);font-size:var(--fs-sm)}
+.folha{position:fixed;inset:0;z-index:45;background:rgba(29,32,37,.45);display:flex;align-items:flex-end}
+.folha[hidden]{display:none!important}
+.folha .painel{background:var(--bg);width:100%;max-height:88vh;overflow:auto;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:var(--s-3) var(--s-4) var(--s-6)}
+.folha header{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-bottom:var(--s-3)}
+.folha h2{font-size:var(--fs-md)}
+.folha .campo-filtro{margin-bottom:var(--s-3)}
+.folha .acoes-folha{display:flex;gap:var(--s-2);margin-top:var(--s-4)}
+@media(min-width:760px){
+  .barra-movel{display:none}
+  .barra-larga{display:flex}
+  .folha{display:none!important}
+}
+.vazio-box h2{font-size:var(--fs-md);margin:0 0 var(--s-2)}
+.vazio-box p{margin:0 0 var(--s-3);color:var(--ink2)}
 </style></head><body>
 <main id="main" class="wrap">
-<div class="hero">
-  <div class="eyebrow">Pagamentos que merecem explicação</div>
-  <h1 class="display">O que chama atenção no gasto</h1>
-  <p class="lead">Não é acusação. Cada item pede uma frase da prefeitura. Os números saem dos dados públicos.</p>
+<div class="hero-hol">
+  <div class="lado">
+    <h1 class="display">No holofote</h1>
+    <a href="tendencia.html">Comparar anos</a>
+  </div>
+  <p class="apoio">Gastos que merecem explicação</p>
+  <details class="como" id="como">
+    <summary>
+      <span class="rot">Como classificamos</span>
+      <span class="curto">Comparamos com o histórico, os preços e cadastros públicos. É um ponto de atenção, não uma acusação.</span>
+    </summary>
+    <div class="mais">
+      <p>A análise da IA do Holofote compara cada pagamento com o histórico da prefeitura, com preços e com cadastros públicos, como sanções e doações eleitorais.</p>
+      <p><b>Atenção alta.</b> O pagamento se distancia bastante do histórico, do preço ou de um cadastro público.</p>
+      <p><b>Atenção média.</b> O afastamento pede explicação e é menor que o da alta.</p>
+      <p><b>Atenção baixa.</b> O afastamento é pequeno, e o gasto continua na lista.</p>
+    </div>
+  </details>
 </div>
-<p class="small muted" id="resumo"></p>
-<div class="filtros">
-  <div class="chips scroll" id="novos" role="group" aria-label="Novos desta semana"></div>
-  <div class="chips scroll" id="faixas" role="group" aria-label="Severidade"></div>
-  <div class="chips scroll" id="status" role="group" aria-label="Status"></div>
-  <div class="chips scroll" id="camadas" role="group" aria-label="Camada"></div>
-  <div class="chips scroll" id="regras" role="group" aria-label="Regra"></div>
+
+<div class="barra-movel">
+  <button class="btn" type="button" id="abrirFiltro">Filtrar</button>
+  <p class="ativos" id="ativosMovel"></p>
 </div>
+<div class="barra-larga" id="filtrosLargos">
+  <div class="campo-filtro"><span>Período</span>
+    <div class="par">
+      <select id="anoFiltro" aria-label="Ano"></select>
+      <select id="mesFiltro" aria-label="Mês"></select>
+    </div>
+  </div>
+  <label class="campo-filtro"><span>Tipo de gasto</span>
+    <select id="tipoFiltro" aria-label="Tipo de gasto"></select>
+  </label>
+  <label class="campo-filtro"><span>Nível de atenção</span>
+    <select id="nivelFiltro" aria-label="Nível de atenção"></select>
+  </label>
+</div>
+<div class="chips-ativos" id="chipsAtivos" role="list"></div>
+<p class="ordem" id="resumo"></p>
+
 <div class="lista-cards" id="esqueleto" aria-hidden="true"><div class="ficha esqueleto"></div><div class="ficha esqueleto"></div><div class="ficha esqueleto"></div></div>
 <div class="lista-cards" id="alertas"></div>
-<p class="estado" id="vazio" hidden>Nenhum pagamento neste filtro.</p>
-<p class="estado" id="erro" hidden>Não foi possível abrir a lista. Atualize a página.</p>
+<div class="estado vazio-box" id="vazio" hidden>
+  <h2>Nenhum gasto com esses filtros</h2>
+  <p id="vazioTexto">Este recorte não tem gasto. Limpar tudo volta aos gastos do ano.</p>
+  <button class="btn" type="button" id="limparVazio">Limpar tudo</button>
+</div>
+<p class="estado" id="erro" hidden>Não foi possível abrir os gastos. Tente de novo.</p>
+<p class="estado" id="excesso" hidden>Há muitos gastos neste recorte. Refine período, tipo ou nível.</p>
+<p class="estado" id="carregando" hidden>Os gastos vêm agora.</p>
 </main>
+
+<div class="folha" id="folha" hidden>
+  <div class="painel" role="dialog" aria-modal="true" aria-labelledby="folhaTitulo">
+    <header>
+      <h2 id="folhaTitulo">Filtrar</h2>
+      <button class="btn ghost" type="button" id="fecharFiltro">Fechar</button>
+    </header>
+    <div class="campo-filtro"><span>Período</span>
+      <div class="par">
+        <select id="anoFiltroMovel" aria-label="Ano"></select>
+        <select id="mesFiltroMovel" aria-label="Mês"></select>
+      </div>
+    </div>
+    <label class="campo-filtro"><span>Tipo de gasto</span>
+      <select id="tipoFiltroMovel" aria-label="Tipo de gasto"></select>
+    </label>
+    <label class="campo-filtro"><span>Nível de atenção</span>
+      <select id="nivelFiltroMovel" aria-label="Nível de atenção"></select>
+    </label>
+    <div class="acoes-folha">
+      <button class="btn" type="button" id="aplicarFiltro">Ver gastos</button>
+      <button class="limpar" type="button" id="limparFolha">Limpar tudo</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, frase, cartao, duasLinhas, tipoGasto, dataNum } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, cartao, tipoGasto, comAno, municipio, anoVista, exercicioAtual, MESES_LONGO } from './assets/lib.js';
+
 const mun = await boot('atencao');
-tituloPagina('Pagamentos que merecem explicação');
+tituloPagina('No holofote');
+
+const LIMITE = 400;
+const MESES_OP = [['', 'Ano todo']].concat(MESES_LONGO.map((n, i) => [String(i + 1), n.charAt(0).toUpperCase() + n.slice(1)]));
+const NIVEIS = [
+  ['', 'Toda a atenção'],
+  ['alta', 'Atenção alta'],
+  ['media', 'Atenção média'],
+  ['baixa', 'Atenção baixa'],
+];
+
+function dataExtenso(d){
+  const s = String(d || '');
+  if (s.length < 8) return s;
+  const dia = +s.slice(6, 8);
+  const mes = MESES_LONGO[+s.slice(4, 6) - 1] || '';
+  return dia + ' de ' + mes + ' de ' + s.slice(0, 4);
+}
+
+function agrupar(itens, faixas){
+  const alta = (faixas && faixas.alta) || 70;
+  const media = (faixas && faixas.media) || 45;
+  const grupos = new Map();
+  for (const a of itens || []) {
+    const pid = a.pagamento_id;
+    if (!grupos.has(pid)) grupos.set(pid, []);
+    grupos.get(pid).push(a);
+  }
+  const gastos = [];
+  for (const [pid, lista] of grupos) {
+    lista.sort((a, b) => (b.severidade || 0) - (a.severidade || 0) || String(a.id).localeCompare(String(b.id)));
+    const principal = lista[0];
+    const sev = principal.severidade || 0;
+    let ordem, nivel, chave;
+    if (sev >= alta) { ordem = 0; nivel = 'Atenção alta'; chave = 'alta'; }
+    else if (sev >= media) { ordem = 1; nivel = 'Atenção média'; chave = 'media'; }
+    else { ordem = 2; nivel = 'Atenção baixa'; chave = 'baixa'; }
+    gastos.push({ pagamento_id: pid, principal, alertas: lista, ordem, nivel, chave, valor: principal.valor || 0 });
+  }
+  gastos.sort((a, b) => a.ordem - b.ordem || b.valor - a.valor || String(a.pagamento_id).localeCompare(String(b.pagamento_id)));
+  return gastos;
+}
+
+function tituloIa(mapa, iaOn, pid, desc){
+  if (iaOn && mapa && mapa[String(pid)]) return mapa[String(pid)];
+  const bruto = String(desc || '').split('|')[0].trim();
+  const limpo = bruto
+    .replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '')
+    .replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '');
+  const corte = limpo.split(/[:;,.]/)[0].trim() || 'Pagamento sem descrição';
+  return corte.charAt(0).toUpperCase() + corte.slice(1).toLowerCase();
+}
+
 let A = null;
 try { A = await load('alertas'); }
 catch (e) {
   document.getElementById('esqueleto').remove();
   document.getElementById('erro').hidden = false;
 }
+
 if (A) {
 let statusDoc = {legenda:[], itens:{}};
 let novosDoc = {ids: [], rotulo: ''};
+let titulosDoc = {habilitada: true, por_pagamento: {}};
 try {
   const resp = await fetch('data/status-alertas.json');
   if (resp.ok) statusDoc = await resp.json();
-} catch (e) { /* a lista segue sem o selo */ }
+} catch (e) { /* lista segue */ }
 try {
   const rn = await fetch('data/novos.json');
   if (rn.ok) novosDoc = await rn.json();
-} catch (e) { /* a lista segue sem o recorte da semana */ }
-const novosIds = new Set(novosDoc.ids || []);
+} catch (e) { /* lista segue */ }
+try {
+  const rt = await fetch('data/titulos_ia.json');
+  if (rt.ok) titulosDoc = await rt.json();
+} catch (e) { /* fallback limpo */ }
+
+const iaOn = ((mun.ia && mun.ia.habilitada !== false) && (titulosDoc.habilitada !== false));
+const mapaTitulos = titulosDoc.por_pagamento || titulosDoc;
 let porId = new Map();
 try { porId = new Map((await pagamentos()).map(p => [p.id, p])); } catch (e) { porId = new Map(); }
+
 const faixas = A.faixas || {alta:70, media:45};
-const nomeRegra = Object.fromEntries((A.regras||[]).map(r=>[r.id, r.titulo]));
-const rotuloCamadaMap = Object.fromEntries((A.camadas||[]).map(c=>[c.id, c.titulo]));
-const ROTULO_CAMADA = {regra:'Regra', estatistica:'Estatística', regiao:'Região', ia:'IA'};
-function nomeCamada(id){ return rotuloCamadaMap[id] || ROTULO_CAMADA[id] || id; }
-function camadasPresentes(){
-  const ids = [], visto = new Set();
-  const add = id => { if(id && !visto.has(id)){ visto.add(id); ids.push(id); } };
-  (A.camadas||[]).forEach(c=>add(c.id));
-  (A.regras||[]).forEach(r=>add(r.camada));
-  (A.itens||[]).forEach(a=>(a.camadas||[a.camada]).forEach(add));
-  return ids;
-}
 const rotuloStatus = Object.fromEntries((statusDoc.legenda||[]).map(s=>[s.id, s.rotulo]));
 function statusDe(a){
   return (statusDoc.itens||{})[a.id] || {status:'em_aberto'};
 }
-const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
-let faixa = 'todas', regra = hash.get('regra') || 'todas', camada = hash.get('camada') || 'todas', status = hash.get('status') || 'todos', soNovos = hash.get('novos') === '1';
-function nivel(s){ return s>=faixas.alta ? 'alta' : s>=faixas.media ? 'media' : 'baixa'; }
-function passa(a){
-  if(regra!=='todas' && a.regra!==regra) return false;
-  if(faixa==='alta' && nivel(a.severidade)!=='alta') return false;
-  if(faixa==='media' && nivel(a.severidade)!=='media') return false;
-  const cams = a.camadas || [a.camada];
-  if(camada!=='todas' && !cams.includes(camada)) return false;
-  if(status!=='todos' && statusDe(a).status!==status) return false;
-  if(soNovos && !novosIds.has(a.id)) return false;
+function mostraStatus(st){
+  return (st.status && st.status !== 'em_aberto') || st.nota;
+}
+
+const gastos = agrupar(A.itens || [], faixas).map(g => {
+  const pag = porId.get(g.pagamento_id);
+  const desc = g.principal.descricao || (pag && pag.desc) || '';
+  const tipo = tipoGasto(pag && pag.nat, desc, pag && pag.area);
+  const mes = String(g.principal.data || '').slice(4, 6);
+  return {
+    ...g,
+    tipo,
+    mes: mes ? String(+mes) : '',
+    titulo: tituloIa(mapaTitulos, iaOn, g.pagamento_id, desc),
+    href: 'alertas/' + encodeURIComponent(g.principal.id) + '.html',
+  };
+});
+
+const params = new URLSearchParams(location.search);
+let mes = params.get('mes') || '';
+let tipo = params.get('tipo') || '';
+let nivel = params.get('nivel') || '';
+
+function contagemTipos(lista){
+  const c = new Map();
+  for (const g of lista) c.set(g.tipo, (c.get(g.tipo) || 0) + 1);
+  return [...c.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+function filtrados(){
+  return gastos.filter(g => {
+    if (mes && g.mes !== String(+mes)) return false;
+    if (tipo && g.tipo !== tipo) return false;
+    if (nivel && g.chave !== nivel) return false;
+    return true;
+  });
+}
+
+function rotuloAno(a){
+  const ate = a.parcial ? ' (até agora)' : '';
+  return String(a.ano) + ate;
+}
+
+function preencherSelects(){
+  const anos = mun.anos || [];
+  const optsAno = anos.map(a => {
+    const sel = String(a.ano) === String(mun.exercicio) ? ' selected' : '';
+    return '<option value="'+a.ano+'"'+sel+'>'+esc(rotuloAno(a))+'</option>';
+  }).join('');
+  const optsMes = MESES_OP.map(([v, r]) => '<option value="'+v+'"'+(String(mes)===String(v)?' selected':'')+'>'+r+'</option>').join('');
+  const baseTipos = filtradosSemTipo();
+  const optsTipo = [['', 'Todos os tipos']].concat(contagemTipos(baseTipos).map(([n, c]) => [n, n+' ('+c+')']))
+    .map(([v, r]) => '<option value="'+esc(v)+'"'+(tipo===v?' selected':'')+'>'+esc(r)+'</option>').join('');
+  const optsNivel = NIVEIS.map(([v, r]) => '<option value="'+v+'"'+(nivel===v?' selected':'')+'>'+r+'</option>').join('');
+  for (const id of ['anoFiltro','anoFiltroMovel']) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = optsAno;
+  }
+  for (const id of ['mesFiltro','mesFiltroMovel']) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = optsMes;
+  }
+  for (const id of ['tipoFiltro','tipoFiltroMovel']) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = optsTipo;
+  }
+  for (const id of ['nivelFiltro','nivelFiltroMovel']) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = optsNivel;
+  }
+}
+
+function filtradosSemTipo(){
+  return gastos.filter(g => {
+    if (mes && g.mes !== String(+mes)) return false;
+    if (nivel && g.chave !== nivel) return false;
+    return true;
+  });
+}
+
+function resumoAtivos(){
+  const ano = String(mun.exercicio);
+  const mesR = mes ? (MESES_LONGO[+mes - 1] || mes) : 'ano todo';
+  const tipoR = tipo || 'todos os tipos';
+  const nivelR = nivel ? (NIVEIS.find(x => x[0] === nivel) || [,nivel])[1].toLowerCase() : 'toda a atenção';
+  return ano + ' · ' + mesR + ' · ' + tipoR + ' · ' + nivelR;
+}
+
+function chips(){
+  const box = document.getElementById('chipsAtivos');
+  const itens = [];
+  if (mes) itens.push(['mes', (MESES_LONGO[+mes - 1] || mes)]);
+  if (tipo) itens.push(['tipo', tipo]);
+  if (nivel) {
+    const rot = (NIVEIS.find(x => x[0] === nivel) || [,nivel])[1];
+    itens.push(['nivel', rot]);
+  }
+  if (!itens.length) { box.innerHTML = ''; return; }
+  box.innerHTML = itens.map(([k, r]) =>
+    '<button type="button" class="chip x" data-limpar="'+k+'" role="listitem">'+esc(r)+' ×</button>'
+  ).join('') + '<button type="button" class="limpar" id="limparChips">Limpar tudo</button>';
+}
+
+function sincronizarUrl(){
+  const url = new URL(location.href);
+  if (String(mun.exercicio) !== String(exercicioAtual)) url.searchParams.set('ano', String(mun.exercicio));
+  else url.searchParams.delete('ano');
+  if (mes) url.searchParams.set('mes', mes); else url.searchParams.delete('mes');
+  if (tipo) url.searchParams.set('tipo', tipo); else url.searchParams.delete('tipo');
+  if (nivel) url.searchParams.set('nivel', nivel); else url.searchParams.delete('nivel');
+  history.replaceState(null, '', url.pathname + url.search + url.hash);
+}
+
+function limparTudo(){
+  mes = '';
+  tipo = '';
+  nivel = '';
+  desenha();
+}
+
+function lerFiltrosDaFolha(){
+  mes = document.getElementById('mesFiltroMovel').value;
+  tipo = document.getElementById('tipoFiltroMovel').value;
+  nivel = document.getElementById('nivelFiltroMovel').value;
+  const novoAno = document.getElementById('anoFiltroMovel').value;
+  if (novoAno && novoAno !== String(mun.exercicio)) {
+    const url = new URL(location.href);
+    if (novoAno === String(exercicioAtual)) url.searchParams.delete('ano');
+    else url.searchParams.set('ano', novoAno);
+    if (mes) url.searchParams.set('mes', mes); else url.searchParams.delete('mes');
+    if (tipo) url.searchParams.set('tipo', tipo); else url.searchParams.delete('tipo');
+    if (nivel) url.searchParams.set('nivel', nivel); else url.searchParams.delete('nivel');
+    location.href = url.pathname + url.search;
+    return false;
+  }
   return true;
 }
-function chips(el, itens, atual, set){
-  el.innerHTML = itens.map(([id,rotulo])=>'<button class="chip" data-k="'+id+'" aria-pressed="'+(id===atual)+'">'+rotulo+'</button>').join('');
-  el.onclick = e=>{ const b=e.target.closest('[data-k]'); if(!b) return; set(b.dataset.k); desenha(); };
-}
+
 function desenha(){
-  const nNovos = (novosDoc.ids||[]).length;
-  chips(document.getElementById('novos'), [['todos','Todos os alertas'],['novos','Novos desta semana ('+int(nNovos)+')']], soNovos?'novos':'todos', v=>{soNovos=v==='novos';});
-  chips(document.getElementById('faixas'), [['todas','Todas'],['alta','Mais chamativas'],['media','Chama atenção']], faixa, v=>{faixa=v;});
-  const sts = [['todos','Todos os status']].concat((statusDoc.legenda||[]).map(s=>[s.id, s.rotulo]));
-  chips(document.getElementById('status'), sts, status, v=>{status=v;});
-  chips(document.getElementById('camadas'), [['todas','Todas as camadas']].concat(camadasPresentes().map(id=>[id, nomeCamada(id)])), camada, v=>{camada=v;});
-  const regs = [['todas','Todas as regras']].concat((A.regras||[]).map(r=>[r.id, r.titulo+' ('+int(r.n)+')']));
-  chips(document.getElementById('regras'), regs, regra, v=>{regra=v;});
+  preencherSelects();
+  chips();
+  sincronizarUrl();
+  document.getElementById('ativosMovel').textContent = resumoAtivos();
   document.getElementById('esqueleto')?.remove();
-  const L = (A.itens||[]).filter(passa);
+  document.getElementById('carregando').hidden = true;
+  const L = filtrados();
   const box = document.getElementById('alertas');
-  document.getElementById('vazio').hidden = L.length>0;
-  box.innerHTML = L.map(a=>{
-    const href = 'alertas/'+encodeURIComponent(a.id)+'.html';
-    const pag = porId.get(a.pagamento_id);
+  const vazio = document.getElementById('vazio');
+  const excesso = document.getElementById('excesso');
+  excesso.hidden = L.length <= LIMITE;
+  vazio.hidden = L.length > 0;
+  if (!L.length) {
+    const ano = mun.exercicio;
+    document.getElementById('vazioTexto').textContent =
+      'Em ' + ano + ', este recorte não tem gasto. Limpar tudo volta aos ' + int(gastos.length) + ' gastos do ano.';
+  }
+  const mostra = L.slice(0, LIMITE);
+  box.innerHTML = mostra.map(g => {
+    const a = g.principal;
     const st = statusDe(a);
-    const olho = esc(tipoGasto(pag && pag.nat, a.descricao || (pag && pag.desc) || '', pag && pag.area));
-    const nome = esc(duasLinhas(frase(a.descricao || (pag && pag.desc) || a.nome || '')));
-    const rotulo = rotuloStatus[st.status] || '';
-    const mostraStatus = (st.status && st.status !== 'em_aberto') || st.nota;
-    const meta = [titulo(a.nome), dataNum(a.data), mostraStatus ? rotulo : ''].filter(Boolean).map(esc).join(' · ');
-    return cartao({href, olho, titulo: nome, valor: brl(a.valor), meta, ir: 'Ver gasto'});
+    const partes = [titulo(a.nome), dataExtenso(a.data)];
+    if (!nivel || g.chave !== nivel) partes.push(g.nivel);
+    if (mostraStatus(st)) partes.push(rotuloStatus[st.status] || st.status);
+    const meta = partes.filter(Boolean).map(esc).join(' · ');
+    return cartao({href: comAno(g.href), olho: esc(g.tipo), titulo: esc(g.titulo), valor: brl(g.valor), meta, ir: 'Ver gasto'});
   }).join('');
-  const tot = (A.itens||[]).length;
-  const quando = novosDoc.rotulo ? 'Atualizado em '+novosDoc.rotulo+'. ' : '';
-  document.getElementById('resumo').textContent = quando+int(L.length)+' de '+int(tot)+' achados neste filtro. Ordenados do mais chamativo para o mais discreto.';
+  const quando = novosDoc.rotulo ? 'Atualizado em ' + novosDoc.rotulo + (novosDoc.ids && novosDoc.ids.length ? ', com ' + int(novosDoc.ids.length) + ' novos esta semana' : '') + '. ' : '';
+  document.getElementById('resumo').textContent =
+    int(L.length) + ' gasto' + (L.length === 1 ? '' : 's') + '. ' + quando + 'Atenção alta primeiro, depois o maior valor.';
+  const btnAplicar = document.getElementById('aplicarFiltro');
+  if (btnAplicar) btnAplicar.textContent = 'Ver ' + int(L.length) + ' gasto' + (L.length === 1 ? '' : 's');
 }
+
+function trocarAno(sel){
+  const novo = sel.value;
+  if (novo === String(mun.exercicio)) return;
+  const url = new URL(location.href);
+  if (novo === String(exercicioAtual)) url.searchParams.delete('ano');
+  else url.searchParams.set('ano', novo);
+  if (mes) url.searchParams.set('mes', mes);
+  if (tipo) url.searchParams.set('tipo', tipo);
+  if (nivel) url.searchParams.set('nivel', nivel);
+  location.href = url.pathname + url.search;
+}
+
+document.getElementById('anoFiltro')?.addEventListener('change', e => trocarAno(e.target));
+document.getElementById('mesFiltro')?.addEventListener('change', e => { mes = e.target.value; desenha(); });
+document.getElementById('tipoFiltro')?.addEventListener('change', e => { tipo = e.target.value; desenha(); });
+document.getElementById('nivelFiltro')?.addEventListener('change', e => { nivel = e.target.value; desenha(); });
+
+document.getElementById('abrirFiltro')?.addEventListener('click', () => {
+  preencherSelects();
+  document.getElementById('folha').hidden = false;
+});
+document.getElementById('fecharFiltro')?.addEventListener('click', () => {
+  document.getElementById('folha').hidden = true;
+});
+document.getElementById('folha')?.addEventListener('click', e => {
+  if (e.target.id === 'folha') document.getElementById('folha').hidden = true;
+});
+document.getElementById('aplicarFiltro')?.addEventListener('click', () => {
+  if (!lerFiltrosDaFolha()) return;
+  document.getElementById('folha').hidden = true;
+  desenha();
+});
+document.getElementById('limparFolha')?.addEventListener('click', () => {
+  document.getElementById('mesFiltroMovel').value = '';
+  document.getElementById('tipoFiltroMovel').value = '';
+  document.getElementById('nivelFiltroMovel').value = '';
+});
+document.getElementById('limparVazio')?.addEventListener('click', limparTudo);
+document.getElementById('chipsAtivos')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-limpar]');
+  if (b) {
+    const k = b.dataset.limpar;
+    if (k === 'mes') mes = '';
+    if (k === 'tipo') tipo = '';
+    if (k === 'nivel') nivel = '';
+    desenha();
+    return;
+  }
+  if (e.target.id === 'limparChips' || e.target.closest('#limparChips')) limparTudo();
+});
+
 desenha();
 }
 </script></body></html>

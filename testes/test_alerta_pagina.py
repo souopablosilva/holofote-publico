@@ -154,14 +154,15 @@ class PaginaEstatica(unittest.TestCase):
 
     def test_regra_nova_entra_sem_modelo_proprio(self):
         html = self._html()
-        self.assertIn("Regra inventada", html)
-        self.assertIn("Cruzamento", html)
+        self.assertIn("No holofote", html)
+        self.assertIn("Este gasto", html)
+        self.assertIn("Por que merece explicação", html)
+        self.assertIn("Pagamentos ligados", html)
         self.assertIn('property="og:title"', html)
-        self.assertIn("Holofote Público · Vila Teste", html)
         self.assertIn('property="og:description"', html)
         self.assertIn('name="twitter:title"', html)
-        self.assertIn("alertas/regra_inventada-9.html", html)
         self.assertIn("data-alerta=\"regra_inventada-9\"", html)
+        self.assertNotIn("Camadas que dispararam", html)
         self.assertNotIn("fraude", html.lower())
         self.assertNotIn("por morador", html.lower())
         self.assertNotIn('type="email"', html)
@@ -169,8 +170,7 @@ class PaginaEstatica(unittest.TestCase):
 
     def test_selo_e_canal(self):
         html = self._html(status="descartado", data="2026-12-01", nota="Caso encerrado na origem.", fonte="")
-        self.assertIn("Descartado", html)
-        self.assertIn("data-status=\"descartado\"", html)
+        self.assertIn("Fora da lista", html)
         self.assertIn("Caso encerrado na origem.", html)
         self.assertIn("https://exemplo.invalid/esic", html)
         self.assertIn("e-SIC de Vila Teste", html)
@@ -228,11 +228,12 @@ class GeracaoNoDisco(unittest.TestCase):
             n = gerar(raiz, _cfg())
             self.assertEqual(n, 1)
             html = (raiz / "alertas" / "regra_inventada-9.html").read_text(encoding="utf-8")
-            self.assertIn("Confirmado como problema", html)
+            self.assertIn("Explicação insuficiente", html)
             self.assertIn("33267/2025", html)
+            self.assertIn("No holofote", html)
             status = ler_json(raiz / "data" / "status-alertas.json")
             self.assertEqual(status["itens"]["regra_inventada-9"]["status"], "confirmado")
-            self.assertIn("Em aberto", json.dumps(status["legenda"]))
+            self.assertIn("Pedido em aberto", json.dumps(status["legenda"], ensure_ascii=False))
             (raiz / "alertas" / "velho.html").write_text("x", encoding="utf-8")
             gerar(raiz, _cfg())
             self.assertFalse((raiz / "alertas" / "velho.html").exists())
@@ -243,29 +244,34 @@ class PaginaPublicada(unittest.TestCase):
         html = (RAIZ / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")
         self.assertIn('property="og:title"', html)
         self.assertIn('property="og:description"', html)
+        self.assertIn("Decoração natalina", html)
         self.assertIn("R$ 3.210.362,70", html)
-        self.assertIn("23/03/2026", html)
+        self.assertIn("23 de março de 2026", html)
         self.assertIn("33267/2025", html)
         self.assertIn("163153", html)
-        self.assertIn("ESTELAR ILUMINACAO LTDA", html)
+        self.assertIn("Estelar Iluminacao LTDA", html)
         self.assertIn("05.313.061/0001-22", html)
         self.assertIn("12.527", html)
         self.assertIn("20 dias", html)
         self.assertIn("prorrogáveis por mais 10", html)
         self.assertIn("https://www.paulinia.sp.gov.br/portal/sic", html)
-        self.assertIn("Em aberto", html)
         self.assertIn("Pedir explicação", html)
         self.assertIn("não pede nem guarda", html)
-        self.assertIn("alertas/ia_objeto-163153.html", html)
+        self.assertIn("Por que merece explicação", html)
+        self.assertIn("Pagamentos ligados", html)
+        self.assertIn("análise da ia", html.lower())
+        self.assertNotIn("Camadas que dispararam", html)
+        self.assertNotIn("severidade", html.lower())
         self.assertNotIn("por morador", html.lower())
         self.assertNotIn("fraude", html.lower())
         self.assertNotIn('type="email"', html)
 
     def test_lista_nao_grava_regra_no_html(self):
         tela = (RAIZ / "atencao.html").read_text(encoding="utf-8")
-        self.assertIn("A.regras", tela)
         self.assertIn("status-alertas.json", tela)
+        self.assertIn("titulos_ia.json", tela)
         self.assertNotIn("objeto_chamativo", tela)
+        self.assertNotIn("id=\"camadas\"", tela)
 
     def test_pagina_publicada_bate_com_o_gerador(self):
         cfg = carregar_config(RAIZ / "municipios" / "paulinia.json")
@@ -315,11 +321,17 @@ class TelaGenerica(unittest.TestCase):
                     "nota": "A pergunta foi respondida.",
                 }],
             }), encoding="utf-8")
-            (raiz / "data" / "municipio.json").write_text(json.dumps(_municipio_minimo()), encoding="utf-8")
             (raiz / "data" / "novos.json").write_text(
                 json.dumps({"atualizado_em": "2026-12-14", "rotulo": "14/12/2026", "ids": []}),
                 encoding="utf-8",
             )
+            (raiz / "data" / "titulos_ia.json").write_text(
+                json.dumps({"habilitada": True, "por_pagamento": {"9": "Decoração natalina"}}),
+                encoding="utf-8",
+            )
+            mun = _municipio_minimo()
+            mun["ia"] = {"habilitada": True, "titulos": "data/titulos_ia.json"}
+            (raiz / "data" / "municipio.json").write_text(json.dumps(mun), encoding="utf-8")
             (raiz / "data" / "alertas.json").write_text(json.dumps({
                 "faixas": {"alta": 70, "media": 45},
                 "regras": _regras(),
@@ -362,15 +374,23 @@ class TelaGenerica(unittest.TestCase):
                     page.on("console", lambda msg: erros.append(msg.text) if msg.type == "error" else None)
                     base = f"http://127.0.0.1:{porta}"
                     page.goto(base + "/atencao.html", wait_until="networkidle")
-                    page.get_by_text("Regra inventada").first.wait_for(timeout=10000)
-                    page.get_by_text("Cruzamento").first.wait_for(timeout=5000)
-                    page.get_by_text("Descartado").first.wait_for(timeout=5000)
-                    page.locator("#status button", has_text="Em aberto").click()
-                    page.get_by_text("Nenhum pagamento neste filtro.").wait_for(timeout=5000)
-                    page.locator("#status button", has_text="Descartado").click()
+                    page.locator("h1.display", has_text="No holofote").wait_for(timeout=10000)
+                    page.get_by_text("Gastos que merecem explicação").first.wait_for(timeout=5000)
+                    page.get_by_text("Estelar Iluminacao LTDA").first.wait_for(timeout=5000)
+                    page.get_by_text("Fora da lista").first.wait_for(timeout=5000)
+                    # No fixture só há atenção alta; nível média zera a lista.
+                    if largura < 760:
+                        page.locator("#abrirFiltro").click()
+                        page.locator("#nivelFiltroMovel").select_option("media")
+                        page.locator("#aplicarFiltro").click()
+                    else:
+                        page.locator("#nivelFiltro").select_option("media")
+                    page.get_by_text("Nenhum gasto com esses filtros").wait_for(timeout=5000)
+                    page.locator("#limparVazio").click()
                     page.get_by_text("Estelar Iluminacao LTDA").first.wait_for(timeout=5000)
                     page.goto(base + "/alertas/regra_inventada-9.html", wait_until="networkidle")
                     page.get_by_text("Pedir explicação").first.wait_for(timeout=10000)
+                    page.get_by_text("Por que merece explicação").first.wait_for(timeout=5000)
                     self.assertIn("99/2026", page.locator("#pedido").input_value())
                     page.locator("#copiar").click()
                     page.locator("#aviso-copia").wait_for(timeout=5000)
