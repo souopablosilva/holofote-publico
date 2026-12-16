@@ -162,22 +162,115 @@ def html_descricao_portal(desc):
     )
 
 
-_MIUDAS = {"de", "da", "do", "das", "dos", "e", "em", "para"}
-_SIGLAS = {"ltda": "LTDA", "s/a": "S/A", "me": "ME", "epp": "EPP", "eireli": "EIRELI"}
+_MIUDAS = {
+    "de", "da", "do", "das", "dos", "e", "em", "na", "no", "nas", "nos",
+    "para", "com", "a", "o", "ao", "aos", "por",
+}
+_SIGLAS = {
+    "ltda": "LTDA",
+    "ltda.": "LTDA",
+    "s/a": "S.A.",
+    "s.a": "S.A.",
+    "s.a.": "S.A.",
+    "sa": "S.A.",
+    "me": "ME",
+    "epp": "EPP",
+    "eireli": "EIRELI",
+    "mei": "MEI",
+}
+_ACENTOS = {
+    "consorcio": "Consórcio",
+    "consorcios": "Consórcios",
+    "saude": "Saúde",
+    "servicos": "Serviços",
+    "servico": "Serviço",
+    "construcao": "Construção",
+    "construcoes": "Construções",
+    "iluminacao": "Iluminação",
+    "producoes": "Produções",
+    "producao": "Produção",
+    "telecomunicacoes": "Telecomunicações",
+    "informatica": "Informática",
+    "comercio": "Comércio",
+    "farmaceuticos": "Farmacêuticos",
+    "farmaceutico": "Farmacêutico",
+    "quimicos": "Químicos",
+    "quimico": "Químico",
+    "reabilitacao": "Reabilitação",
+    "administracao": "Administração",
+    "proprios": "Próprios",
+    "proprio": "Próprio",
+    "solucoes": "Soluções",
+    "solucao": "Solução",
+    "comunicacoes": "Comunicações",
+    "nutricao": "Nutrição",
+    "clinica": "Clínica",
+    "cinematograficas": "Cinematográficas",
+    "temporarias": "Temporárias",
+    "representacoes": "Representações",
+    "lapis": "Lápis",
+    "estudios": "Estúdios",
+    "estudio": "Estúdio",
+}
 
 
-def titulo_nome(texto):
-    """Nome de exibição. O pedido de LAI continua com a grafia do portal."""
+def _sem_acento(texto):
+    import unicodedata
+
+    return "".join(
+        c for c in unicodedata.normalize("NFD", texto or "") if unicodedata.category(c) != "Mn"
+    ).lower()
+
+
+def _palavra_titulo(parte, i, cidade):
+    bruto = parte or ""
+    if not bruto:
+        return ""
+    baixo = bruto.lower()
+    chave = "".join(c for c in _sem_acento(bruto) if c.isalnum() or c in "./")
+    if cidade:
+        ck = _sem_acento(cidade)
+        bk = _sem_acento(bruto)
+        if bk == ck:
+            return cidade
+        if bk == ck + "s":
+            return cidade + "s"
+    if i and baixo in _MIUDAS:
+        return baixo
+    if baixo in _SIGLAS or chave in _SIGLAS:
+        return _SIGLAS.get(baixo) or _SIGLAS[chave]
+    if chave in _ACENTOS:
+        return _ACENTOS[chave]
+    if (
+        1 < len(bruto) <= 5
+        and bruto.endswith(".")
+        and bruto == bruto.upper()
+        and bruto[0].isalpha()
+    ):
+        return bruto
+    return baixo[:1].upper() + baixo[1:]
+
+
+def titulo_nome(texto, cidade=None):
+    """Nome de exibição. O pedido de LAI e os dados brutos guardam a grafia do portal."""
     saida = []
     for i, parte in enumerate((texto or "").split()):
-        baixo = parte.lower()
-        if i and baixo in _MIUDAS:
-            saida.append(baixo)
-        elif baixo in _SIGLAS:
-            saida.append(_SIGLAS[baixo])
-        elif baixo:
-            saida.append(baixo[:1].upper() + baixo[1:])
-    return " ".join(saida)
+        if "&" in parte or "/" in parte:
+            pedacos = []
+            buf = ""
+            for ch in parte:
+                if ch in "&/":
+                    pedacos.append(_palavra_titulo(buf, i, cidade))
+                    pedacos.append(ch)
+                    buf = ""
+                else:
+                    buf += ch
+            if buf:
+                pedacos.append(_palavra_titulo(buf, i, cidade))
+            saida.append("".join(pedacos))
+        else:
+            saida.append(_palavra_titulo(parte, i, cidade))
+    return " ".join(p for p in saida if p)
 
 
 def indice_pagamentos(pag):
@@ -278,7 +371,8 @@ def render_alerta(alerta, ctx):
     status = ctx.get("status") or {"status": "em_aberto"}
     grupo = ctx.get("grupo") or [alerta]
     faixas = ctx.get("faixas") or {"alta": 70, "media": 45}
-    titulo = ctx.get("titulo_gasto") or titulo_nome(alerta.get("nome")) or "Pagamento"
+    cidade = cfg.get("nome") or ""
+    titulo = ctx.get("titulo_gasto") or titulo_nome(alerta.get("nome"), cidade) or "Pagamento"
     descricao = resumo_og(alerta, cfg, titulo=titulo, pag=pag)
     pid = alerta.get("pagamento_id") or pag.get("id") or ""
     caminho = caminho_gasto(pid)
@@ -419,7 +513,7 @@ def render_alerta(alerta, ctx):
         if str(outro_id) == str(pid):
             nome_card = titulo
             valor_card = reais(bruto)
-            quem_card = titulo_nome(alerta.get("nome") or pag.get("fav") or "")
+            quem_card = titulo_nome(alerta.get("nome") or pag.get("fav") or "", cidade)
             quando_card = quando_txt
             href = pagamento_href
         else:
@@ -433,7 +527,7 @@ def render_alerta(alerta, ctx):
                 raiz=ctx.get("raiz"),
             )
             valor_card = reais(outro.get("bruto"))
-            quem_card = titulo_nome(outro.get("fav") or "")
+            quem_card = titulo_nome(outro.get("fav") or "", cidade)
             quando_card = _data_extenso(outro.get("data"))
             ano_o = int(str(outro.get("data") or "0")[:4] or 0)
             suf = ""
@@ -496,7 +590,7 @@ def render_alerta(alerta, ctx):
 
 <section class="bloco" id="quem">
   <p class="olho">Quem</p>
-  <h2>{_e(titulo_nome(alerta.get("nome") or pag.get("fav") or "—"))}</h2>
+  <h2>{_e(titulo_nome(alerta.get("nome") or pag.get("fav") or "—", cidade))}</h2>
   <p class="small muted">{_e(doc_fmt)}</p>
   <p class="acoes">{f'<a class="btn ghost" href="{_e(empresa_href)}">Ver quem recebeu</a>' if empresa_href else ""}{f'<a class="btn ghost" href="{_e(pagamento_href)}">Ver o pagamento</a>' if pagamento_href else ""}</p>
 </section>

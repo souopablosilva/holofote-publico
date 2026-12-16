@@ -25,9 +25,10 @@ export const int = (n) => nf0.format(n);
 export const pct = (x, d = 1) => (d ? nf1 : nf0).format(x * 100) + '%';
 export function brlShort(c) {
   const v = c / 100, a = Math.abs(v);
-  if (a >= 1e9) return 'R$ ' + nf2.format(v / 1e9) + ' bi';
-  if (a >= 1e6) return 'R$ ' + nf1.format(v / 1e6) + ' mi';
-  if (a >= 1e4) return 'R$ ' + nf1.format(v / 1e3) + ' mil';
+  const nb = '\u00a0';
+  if (a >= 1e9) return 'R$ ' + nf2.format(v / 1e9) + nb + 'bi';
+  if (a >= 1e6) return 'R$ ' + nf1.format(v / 1e6) + nb + 'mi';
+  if (a >= 1e4) return 'R$ ' + nf1.format(v / 1e3) + nb + 'mil';
   return 'R$ ' + nf0.format(v);
 }
 export function brlExtenso(c){ const v=c/100,a=Math.abs(v); if(a>=1e9) return 'R$ '+nf2.format(v/1e9)+' bilhões'; if(a>=1e6) return 'R$ '+nf1.format(v/1e6)+' milhões'; if(a>=1e3) return 'R$ '+nf1.format(v/1e3)+' mil'; return 'R$ '+nf2.format(v); }
@@ -68,7 +69,70 @@ export const FAM = {
   nao_se_aplica:{nome:'Não se aplica', disputa:null, txt:'Pagamentos que não passam por licitação, como salários, impostos, contas e dívidas.'},
   nao_informada:{nome:'Não informada', disputa:null, txt:'O portal da prefeitura não informou a forma de contratação.'}
 };
-export const titulo = (s) => (s||'').toLowerCase().replace(/(^|[\s(/&-])([a-zà-ú])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E|Em|Para)\b/g, w => w.toLowerCase()).replace(/\b(Ltda|S\/a|Me|Epp|Eireli)\b/gi, w => w.toUpperCase());
+const MIUDAS_NOME = new Set(['de','da','do','das','dos','e','em','na','no','nas','nos','para','com','a','o','ao','aos','por']);
+const SIGLAS_NOME = {
+  ltda:'LTDA', 'ltda.':'LTDA', 's/a':'S.A.', 's.a':'S.A.', 's.a.':'S.A.', sa:'S.A.',
+  me:'ME', epp:'EPP', eireli:'EIRELI', mei:'MEI'
+};
+const ACENTOS_NOME = {
+  consorcio:'Consórcio', consorcios:'Consórcios',
+  saude:'Saúde',
+  servicos:'Serviços', servico:'Serviço',
+  construcao:'Construção', construcoes:'Construções',
+  iluminacao:'Iluminação',
+  producoes:'Produções', producao:'Produção',
+  telecomunicacoes:'Telecomunicações',
+  informatica:'Informática',
+  comercio:'Comércio',
+  farmaceuticos:'Farmacêuticos', farmaceutico:'Farmacêutico',
+  quimicos:'Químicos', quimico:'Químico',
+  reabilitacao:'Reabilitação',
+  administracao:'Administração',
+  proprios:'Próprios', proprio:'Próprio',
+  solucoes:'Soluções', solucao:'Solução',
+  comunicacoes:'Comunicações',
+  nutricao:'Nutrição', clinica:'Clínica',
+  cinematograficas:'Cinematográficas',
+  temporarias:'Temporárias',
+  representacoes:'Representações',
+  lapis:'Lápis',
+  estudios:'Estúdios',
+  estudio:'Estúdio'
+};
+function semAcento(s){
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+function palavraTitulo(parte, i, cidade){
+  const bruto = String(parte || '');
+  if (!bruto) return '';
+  const baixo = bruto.toLowerCase();
+  const chave = semAcento(bruto).replace(/[^a-z0-9./]/g, '');
+  if (cidade) {
+    const ck = semAcento(cidade);
+    const bk = semAcento(bruto);
+    if (bk === ck) return cidade;
+    if (bk === ck + 's') return cidade + 's';
+  }
+  if (i && MIUDAS_NOME.has(baixo)) return baixo;
+  if (SIGLAS_NOME[baixo] || SIGLAS_NOME[chave]) return SIGLAS_NOME[baixo] || SIGLAS_NOME[chave];
+  if (ACENTOS_NOME[chave]) return ACENTOS_NOME[chave];
+  if (/^[a-zà-ú]{1,5}\.$/i.test(bruto) && bruto === bruto.toUpperCase()) return bruto.toUpperCase();
+  return baixo.charAt(0).toUpperCase() + baixo.slice(1);
+}
+/** Nome de exibição pt-BR. O dado bruto fica no JSON e no bloco fonte do gasto. */
+export function titulo(s){
+  const cidade = (municipio && municipio.nome) || '';
+  const partes = String(s || '').trim().split(/\s+/).filter(Boolean);
+  return partes.map((parte, i) => {
+    if (parte.includes('&') || parte.includes('/')) {
+      return parte.split(/([&/])/).map((pedaco, j) => {
+        if (pedaco === '&' || pedaco === '/') return pedaco;
+        return palavraTitulo(pedaco, i || j, cidade);
+      }).join('');
+    }
+    return palavraTitulo(parte, i, cidade);
+  }).join(' ');
+}
 export function frase(desc){ const d=(desc||'').split(' | ')[0].trim(); if(!d) return 'Pagamento sem descrição'; const t=d.toLowerCase(); return t.charAt(0).toUpperCase()+t.slice(1); }
 const TIPOS_ELEMENTO = {
   '18': 'Bolsas', '30': 'Materiais', '32': 'Distribuição', '35': 'Consultoria',
@@ -82,9 +146,6 @@ const TIPOS_TEXTO = [
   ['Obras', ['demoli', 'construc', 'reforma', 'manutenc', 'conserva', 'revitaliz']],
   ['Transporte', ['transporte coletivo', 'transporte escolar']],
 ];
-function semAcento(s){
-  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
 export function tipoGasto(nat, desc, funcao){
   const m = String(nat || '').match(/(\d)\.(\d)\.(\d{2})\.(\d{2})/);
   const code = m ? m[4] : '';
@@ -111,7 +172,8 @@ export function duasLinhas(texto, limite = 88){
   return base + '…';
 }
 export function cartao({ href, olho, titulo, valor, meta, ir }){
-  return '<a class="ficha" href="'+href+'"><p class="olho">'+olho+'</p><p class="nome">'+titulo+'</p><p class="preco">'+valor+'</p><p class="meta">'+meta+'</p><p class="ir">'+ir+'</p></a>';
+  const nomeCheio = String(titulo || '').replace(/<[^>]+>/g, '');
+  return '<a class="ficha" href="'+href+'"><p class="olho">'+olho+'</p><p class="nome" title="'+esc(nomeCheio)+'">'+titulo+'</p><p class="preco">'+valor+'</p><p class="meta">'+meta+'</p><p class="ir">'+ir+'</p></a>';
 }
 export const qs = (k) => new URLSearchParams(location.search).get(k);
 export const $ = (s, el = document) => el.querySelector(s);

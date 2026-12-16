@@ -258,7 +258,8 @@ class PaginaPublicada(unittest.TestCase):
         self.assertIn("23 de março de 2026", html)
         self.assertIn("33267/2025", html)
         self.assertIn("163153", html)
-        self.assertIn("Estelar Iluminacao LTDA", html)
+        self.assertIn("Estelar Iluminação LTDA", html)
+        self.assertIn("ESTELAR ILUMINACAO LTDA", html)
         self.assertIn("05.313.061/0001-22", html)
         self.assertIn("12.527", html)
         self.assertIn("20 dias", html)
@@ -421,7 +422,7 @@ class TelaGenerica(unittest.TestCase):
                     page.goto(base + "/atencao.html", wait_until="networkidle")
                     page.locator("h1.display", has_text="No holofote").wait_for(timeout=10000)
                     page.get_by_text("Gastos que merecem explicação").first.wait_for(timeout=5000)
-                    page.get_by_text("Estelar Iluminacao LTDA").first.wait_for(timeout=5000)
+                    page.get_by_text("Estelar Iluminação LTDA").first.wait_for(timeout=5000)
                     page.get_by_text("Fora da lista").first.wait_for(timeout=5000)
                     # No fixture só há atenção alta; nível média zera a lista.
                     if largura < 760:
@@ -432,7 +433,7 @@ class TelaGenerica(unittest.TestCase):
                         page.locator("#nivelFiltro").select_option("media")
                     page.get_by_text("Nenhum gasto com esses filtros").wait_for(timeout=5000)
                     page.locator("#limparVazio").click()
-                    page.get_by_text("Estelar Iluminacao LTDA").first.wait_for(timeout=5000)
+                    page.get_by_text("Estelar Iluminação LTDA").first.wait_for(timeout=5000)
                     page.goto(base + "/gastos/9.html", wait_until="networkidle")
                     page.get_by_text("Pedir explicação").first.wait_for(timeout=10000)
                     page.get_by_text("Por que merece explicação").first.wait_for(timeout=5000)

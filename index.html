@@ -20,23 +20,26 @@
 .waffle i{aspect-ratio:1;border-radius:var(--r-xs);cursor:pointer;transition:opacity .15s}
 .waffle.dim i{opacity:.22}.waffle.dim i.on{opacity:1}
 .leg{list-style:none;margin:0;padding:0;display:grid;gap:0}
-.leg a{display:grid;grid-template-columns:10px 1fr auto;gap:var(--s-2);align-items:center;min-height:34px;text-decoration:none;color:var(--ink);font-size:var(--fs-xs);line-height:1.2;border-radius:var(--r-sm);padding:0 var(--s-1)}
+.leg a{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:var(--s-2);align-items:baseline;min-height:34px;text-decoration:none;color:var(--ink);font-size:var(--fs-xs);line-height:1.2;border-radius:var(--r-sm);padding:0 var(--s-1)}
 .leg a:hover,.leg a:focus-visible{background:var(--bg)}
-.leg b{font-variant-numeric:tabular-nums}
-.cards{display:flex;gap:var(--s-3);overflow-x:auto;scroll-snap-type:x mandatory;margin:var(--s-3) -var(--s-4) 0;padding:var(--s-1) var(--s-4) var(--s-2);scrollbar-width:none}
+.leg a span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leg b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.cards{display:flex;gap:var(--s-3);overflow-x:auto;scroll-snap-type:x mandatory;margin:var(--s-3) -var(--s-4) 0;padding:var(--s-1) var(--s-4) var(--s-2);scrollbar-width:none;align-items:stretch}
 .cards::-webkit-scrollbar{display:none}
-.mini{scroll-snap-align:start;flex:0 0 80%;max-width:300px;display:flex;flex-direction:column;gap:var(--s-1);text-decoration:none;color:inherit;padding:var(--s-3);min-height:150px}
-.mini .k{font-size:var(--fs-xs);font-weight:700;color:var(--ink2)}
-.mini .v{font-family:var(--display);font-size:var(--fs-md);font-weight:700;letter-spacing:-.02em;line-height:1.05}
-.mini .s{font-size:var(--fs-xs);color:var(--ink2)}
-.mini .go{margin-top:auto;font-size:var(--fs-xs);font-weight:600;color:var(--brand)}
+.mini{scroll-snap-align:start;flex:0 0 80%;max-width:300px;display:flex;flex-direction:column;gap:0;text-decoration:none;color:inherit;padding:var(--s-4);min-height:150px;height:100%}
+.mini::after{content:"";flex:1 1 auto;min-height:0}
+.mini .k{font-size:var(--fs-xs);font-weight:700;color:var(--ink2);margin:0}
+.mini .v{font-family:var(--display);font-size:var(--fs-md);font-weight:700;letter-spacing:-.02em;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mini .s{margin-top:var(--s-3);font-size:var(--fs-xs);color:var(--ink2)}
+.mini .go{margin-top:var(--s-4);font-size:var(--fs-xs);font-weight:600;color:var(--brand);text-decoration:none}
 a.mini:hover{outline:2px solid var(--brand)}
-.mini .stack{height:12px}
-.mini ol{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-1)}
-.mini ol a{display:flex;justify-content:space-between;gap:var(--s-2);font-size:var(--fs-xs);color:var(--ink);text-decoration:none;min-height:28px;align-items:center}
-.mini ol a span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini .stack{margin-top:var(--s-3);height:12px}
+.mini ol{list-style:none;margin:var(--s-3) 0 0;padding:0;display:grid;gap:var(--s-3)}
+.mini ol a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-3);align-items:baseline;font-size:var(--fs-xs);color:var(--ink);text-decoration:none;height:28px;min-height:28px}
+.mini ol a .nome{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini ol a .valor,.mini ol a b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
 .mini ol a:hover{text-decoration:underline}
-.mini svg{width:100%;height:56px}
+.mini svg{margin-top:var(--s-3);width:100%;height:56px;display:block}
 @media(min-width:900px){
   .top1{padding-top:var(--s-5)}
   .hero{grid-template-columns:1.05fr 1fr;gap:var(--s-7);align-items:center;padding:var(--s-2) 0 var(--s-1)}
@@ -56,8 +59,9 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
 .srow{display:grid;gap:var(--s-2)}
 .chips a.chip{text-decoration:none}
 .calc input{margin:var(--s-1) 0 var(--s-2)}
-.mrow{display:flex;justify-content:space-between;gap:var(--s-2);padding:var(--s-2) 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
-.mrow b{font-variant-numeric:tabular-nums}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-2);align-items:baseline;padding:var(--s-2) 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
+.mrow > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .steps ol{margin:var(--s-2) 0 var(--s-3);padding-left:var(--s-4);color:var(--ink2)}
 .steps li{margin:var(--s-1) 0}
 </style></head><body>
@@ -146,19 +150,23 @@ const cardAlerta = destaque
   : '';
 const fimS=String(mun.periodo.fim); const diaFim=+fimS.slice(6); const mesFim=MESES[+fimS.slice(4,6)-1];
 const svg='<svg viewBox="0 0 240 56" preserveAspectRatio="none" role="img" aria-label="Gasto em cada mês de '+mun.exercicio+'">'+meses.map((m,i)=>{const h=Math.max(3,m.orc/mx*50);return '<rect x="'+(i*20+2)+'" y="'+(54-h)+'" width="16" height="'+h+'" rx="3" fill="'+(m.parcial?'#C9CED6':'#34445A')+'"><title>'+MESES[i]+': '+brlShort(m.orc)+(m.parcial?' (até dia '+diaFim+')':'')+'</title></rect>';}).join('')+'</svg>';
+const linhasQuem=c.topEmpresas.slice(0,3).map(t=>{
+  const nome=titulo(t.nome); const valor=brlShort(t.bruto);
+  return '<li><a href="empresa.html?id='+t.id+'" title="'+esc(nome)+'" aria-label="'+esc(nome)+', '+esc(valor)+'"><span class="nome">'+esc(nome)+'</span><b class="valor">'+valor+'</b></a></li>';
+}).join('');
 document.getElementById('cards').innerHTML =
  '<a class="card mini" href="home-b-mapa.html"><span class="k">Empresas, salários e previdência</span><div class="stack" aria-hidden="true"><span style="width:'+tEmp+'%;background:'+TIPO.fornecedor[2]+'"></span><span style="width:'+tFolha+'%;background:'+TIPO.folha[2]+'"></span><span style="width:'+tIprev+'%;background:'+TIPO.iprev[2]+'"></span></div><span class="s"><span class="dot" style="background:'+TIPO.fornecedor[2]+'"></span> <b>R$ '+tEmp+'</b> empresas e serviços<br><span class="dot" style="background:'+TIPO.folha[2]+'"></span> <b>R$ '+tFolha+'</b> salários<br><span class="dot" style="background:'+TIPO.iprev[2]+'"></span> <b>R$ '+tIprev+'</b> previdência</span><span class="go">Explorar →</span></a>'+
- '<div class="card mini"><span class="k">Quem mais recebeu</span><ol>'+c.topEmpresas.slice(0,3).map(t=>'<li><a href="empresa.html?id='+t.id+'"><span>'+esc(titulo(t.nome))+'</span><b>'+brlShort(t.bruto)+'</b></a></li>').join('')+'</ol><a class="go" href="#quem-recebeu" style="text-decoration:none">Ver as 10 maiores →</a></div>'+
+ '<div class="card mini" id="card-quem"><span class="k">Quem mais recebeu</span><ol>'+linhasQuem+'</ol><a class="go" href="#quem-recebeu">Ver as 10 maiores →</a></div>'+
  cardAlerta+
  '<a class="card mini" href="home-b-mapa.html"><span class="k">Gasto mês a mês</span>'+svg+'<span class="s">Cerca de <b>'+brlShort(media)+'</b> por mês'+(meses.some(m=>m.parcial)?' · '+mesFim+' até o dia '+diaFim:'')+'</span><span class="go">Ver por mês →</span></a>';
 // áreas
 const mxA=areas[0].bruto; const qa=areas.map(a=>a.bruto/orc*100);
 const alist=document.getElementById('alist'); let todas=false;
 const nLista=mun.listaAreas||8;
-function pintaAreas(){ alist.innerHTML=areas.slice(0,todas?areas.length:nLista).map((a,i)=>'<li><a class="row" href="area.html?a='+a.slug+'"><span class="t"><span class="dot" style="background:'+corArea(a.slug)+';margin-right:var(--s-2)"></span>'+esc(a.nome)+'</span><span class="v">R$ '+fmt(qa[i])+' <span class="small muted" style="font-weight:500">de cada R$ 100</span></span><span class="s">'+brlShort(a.bruto)+' · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join(''); document.getElementById('verTodas').textContent=todas?'Ver só as '+nLista+' maiores':'Ver as '+areas.length+' áreas'; }
+function pintaAreas(){ alist.innerHTML=areas.slice(0,todas?areas.length:nLista).map((a,i)=>'<li><a class="row" href="area.html?a='+a.slug+'"><span class="t" title="'+esc(a.nome)+'"><span class="dot" style="background:'+corArea(a.slug)+';margin-right:var(--s-2)"></span>'+esc(a.nome)+'</span><span class="v">R$ '+fmt(qa[i])+' <span class="small muted" style="font-weight:500">de cada R$ 100</span></span><span class="s">'+brlShort(a.bruto)+' · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join(''); document.getElementById('verTodas').textContent=todas?'Ver só as '+nLista+' maiores':'Ver as '+areas.length+' áreas'; }
 document.getElementById('verTodas').onclick=()=>{todas=!todas;pintaAreas();}; pintaAreas();
 // ranking
-const T=c.topEmpresas; document.getElementById('rank').innerHTML=T.map((t,i)=>'<li><a class="row" href="empresa.html?id='+t.id+'"><span class="t">'+(i+1)+'. '+esc(titulo(t.nome))+'</span><span class="v">'+brlShort(t.bruto)+'</span><span class="s">R$ '+(t.bruto/c.brutoFornecedores*100).toFixed(1).replace('.',',')+' de cada R$ 100 pagos a empresas · '+int(t.n)+' pagamentos</span><span class="bar"><i style="width:'+(t.bruto/T[0].bruto*100)+'%"></i></span></a></li>').join('');
+const T=c.topEmpresas; document.getElementById('rank').innerHTML=T.map((t,i)=>{ const nome=titulo(t.nome); return '<li><a class="row" href="empresa.html?id='+t.id+'"><span class="t" title="'+esc(nome)+'">'+(i+1)+'. '+esc(nome)+'</span><span class="v">'+brlShort(t.bruto)+'</span><span class="s">R$ '+(t.bruto/c.brutoFornecedores*100).toFixed(1).replace('.',',')+' de cada R$ 100 pagos a empresas · '+int(t.n)+' pagamentos</span><span class="bar"><i style="width:'+(t.bruto/T[0].bruto*100)+'%"></i></span></a></li>'; }).join('');
 // busca
 const PR=(mun.buscas||[]).map(p=>p[0]);
 document.getElementById('prontas').innerHTML=PR.map((p,i)=>'<a class="chip" href="busca.html?p='+i+'">'+p+'</a>').join('');
