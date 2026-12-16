@@ -161,7 +161,10 @@ class PaginaEstatica(unittest.TestCase):
         self.assertIn('property="og:title"', html)
         self.assertIn('property="og:description"', html)
         self.assertIn('name="twitter:title"', html)
-        self.assertIn("data-alerta=\"regra_inventada-9\"", html)
+        self.assertIn('data-pagamento="9"', html)
+        self.assertNotIn("data-alerta", html)
+        self.assertNotIn("regra_inventada", html)
+        self.assertNotIn("Página estável", html)
         self.assertNotIn("Camadas que dispararam", html)
         self.assertNotIn("fraude", html.lower())
         self.assertNotIn("por morador", html.lower())
@@ -227,21 +230,27 @@ class GeracaoNoDisco(unittest.TestCase):
             }), encoding="utf-8")
             n = gerar(raiz, _cfg())
             self.assertEqual(n, 1)
-            html = (raiz / "alertas" / "regra_inventada-9.html").read_text(encoding="utf-8")
+            html = (raiz / "gastos" / "9.html").read_text(encoding="utf-8")
             self.assertIn("Explicação insuficiente", html)
             self.assertIn("33267/2025", html)
             self.assertIn("No holofote", html)
+            self.assertNotIn("regra_inventada", html)
+            redir = (raiz / "alertas" / "regra_inventada-9.html").read_text(encoding="utf-8")
+            self.assertIn("gastos/9.html", redir)
+            self.assertNotIn("regra_inventada", redir)
             status = ler_json(raiz / "data" / "status-alertas.json")
             self.assertEqual(status["itens"]["regra_inventada-9"]["status"], "confirmado")
             self.assertIn("Pedido em aberto", json.dumps(status["legenda"], ensure_ascii=False))
             (raiz / "alertas" / "velho.html").write_text("x", encoding="utf-8")
+            (raiz / "gastos" / "velho.html").write_text("x", encoding="utf-8")
             gerar(raiz, _cfg())
             self.assertFalse((raiz / "alertas" / "velho.html").exists())
+            self.assertFalse((raiz / "gastos" / "velho.html").exists())
 
 
 class PaginaPublicada(unittest.TestCase):
     def test_decoracao_de_natal(self):
-        html = (RAIZ / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")
+        html = (RAIZ / "gastos" / "163153.html").read_text(encoding="utf-8")
         self.assertIn('property="og:title"', html)
         self.assertIn('property="og:description"', html)
         self.assertIn("Decoração natalina", html)
@@ -266,6 +275,7 @@ class PaginaPublicada(unittest.TestCase):
         self.assertIn("Ver descrição completa", html)
         self.assertIn("desc-toggle", html)
         self.assertIn("desc-texto", html)
+        self.assertIn('data-pagamento="163153"', html)
         self.assertNotIn("<details>", html)
         self.assertNotIn("enfeite", html.lower())
         self.assertNotIn("não é uma conclusão", html.lower())
@@ -274,14 +284,35 @@ class PaginaPublicada(unittest.TestCase):
         self.assertNotIn("por morador", html.lower())
         self.assertNotIn("fraude", html.lower())
         self.assertNotIn("irregularidade", html.lower())
+        self.assertNotIn("Página estável", html)
+        self.assertNotIn("objeto_chamativo", html)
+        self.assertNotIn("ia_objeto", html)
         self.assertNotIn('type="email"', html)
+        redir = (RAIZ / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")
+        self.assertIn("gastos/163153.html", redir)
+        self.assertNotIn("objeto_chamativo", redir)
 
     def test_lista_nao_grava_regra_no_html(self):
         tela = (RAIZ / "atencao.html").read_text(encoding="utf-8")
         self.assertIn("status-alertas.json", tela)
         self.assertIn("titulos_ia.json", tela)
+        self.assertIn("gastos/", tela)
         self.assertNotIn("objeto_chamativo", tela)
         self.assertNotIn("id=\"camadas\"", tela)
+
+    def test_html_gasto_sem_nome_interno_de_regra(self):
+        from pipeline.alertas import CAMADA, REGRAS_TEXTO
+
+        nomes = sorted(set(CAMADA) | set(REGRAS_TEXTO))
+        pasta = RAIZ / "gastos"
+        self.assertTrue(pasta.is_dir())
+        for path in sorted(pasta.glob("*.html")):
+            html = path.read_text(encoding="utf-8")
+            with self.subTest(arquivo=path.name):
+                self.assertNotIn("Página estável", html)
+                self.assertNotIn("data-alerta", html)
+                for nome in nomes:
+                    self.assertNotIn(nome, html, f"{path.name} expõe a regra {nome}")
 
     def test_pagina_publicada_bate_com_o_gerador(self):
         cfg = carregar_config(RAIZ / "municipios" / "paulinia.json")
@@ -295,9 +326,12 @@ class PaginaPublicada(unittest.TestCase):
             shutil.copy(RAIZ / "municipios" / "paulinia" / "status-alertas.json", mun / "status-alertas.json")
             shutil.copy(RAIZ / "municipios" / "paulinia" / "pncp.json", mun / "pncp.json")
             gerar(raiz, cfg)
-            gerado = (raiz / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")
-            publicado = (RAIZ / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")
+            gerado = (raiz / "gastos" / "163153.html").read_text(encoding="utf-8")
+            publicado = (RAIZ / "gastos" / "163153.html").read_text(encoding="utf-8")
             self.assertEqual(publicado, gerado)
+            redir_g = (raiz / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")
+            redir_p = (RAIZ / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")
+            self.assertEqual(redir_p, redir_g)
 
 
 def _municipio_minimo():
@@ -399,7 +433,7 @@ class TelaGenerica(unittest.TestCase):
                     page.get_by_text("Nenhum gasto com esses filtros").wait_for(timeout=5000)
                     page.locator("#limparVazio").click()
                     page.get_by_text("Estelar Iluminacao LTDA").first.wait_for(timeout=5000)
-                    page.goto(base + "/alertas/regra_inventada-9.html", wait_until="networkidle")
+                    page.goto(base + "/gastos/9.html", wait_until="networkidle")
                     page.get_by_text("Pedir explicação").first.wait_for(timeout=10000)
                     page.get_by_text("Por que merece explicação").first.wait_for(timeout=5000)
                     self.assertIn("99/2026", page.locator("#pedido").input_value())

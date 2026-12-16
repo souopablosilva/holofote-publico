@@ -48,7 +48,7 @@ class Icone(unittest.TestCase):
         self.assertNotIn(FAVICON_VELHO, html)
 
     def test_alerta_publicado_usa_o_mesmo_icone(self):
-        html = (RAIZ / "alertas" / "objeto_chamativo-163153.html").read_text(encoding="utf-8")
+        html = (RAIZ / "gastos" / "163153.html").read_text(encoding="utf-8")
         self.assertIn('href="assets/icone.svg"', html)
         self.assertIn('content="og.png"', html)
         self.assertNotIn(FAVICON_VELHO, html)

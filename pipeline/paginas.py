@@ -46,6 +46,28 @@ def nome_arquivo(alerta_id):
     return f"{alerta_id}.html"
 
 
+def caminho_gasto(pagamento_id):
+    """URL pública neutra. Sem nome de regra."""
+    pid = str(pagamento_id or "").strip()
+    if not pid or not re.match(r"^[0-9]+$", pid):
+        raise ValueError(f"pagamento_id inválido para a URL: {pagamento_id}")
+    return f"gastos/{pid}.html"
+
+
+def html_redirect(destino):
+    """Página curta que manda o endereço antigo para a URL neutra."""
+    dest = _e(destino)
+    return (
+        "<!doctype html>\n"
+        f'<html lang="pt-BR"><head><meta charset="utf-8">'
+        f'<meta http-equiv="refresh" content="0; url=/{dest}">'
+        f'<link rel="canonical" href="/{dest}">'
+        f"<title>Redirecionando</title></head><body>"
+        f'<p><a href="/{dest}">Abrir este gasto</a></p>'
+        f"</body></html>\n"
+    )
+
+
 def catalogo_camadas(resumo):
     vistos = []
     saida = []
@@ -258,8 +280,8 @@ def render_alerta(alerta, ctx):
     faixas = ctx.get("faixas") or {"alta": 70, "media": 45}
     titulo = ctx.get("titulo_gasto") or titulo_nome(alerta.get("nome")) or "Pagamento"
     descricao = resumo_og(alerta, cfg, titulo=titulo, pag=pag)
-    aid = alerta["id"]
-    caminho = "alertas/" + nome_arquivo(aid)
+    pid = alerta.get("pagamento_id") or pag.get("id") or ""
+    caminho = caminho_gasto(pid)
     site = ((cfg.get("site") or {}).get("url") or "").rstrip("/")
     og_url = f"{site}/{caminho}" if site else ""
     lai = cfg.get("lai") or {}
@@ -272,7 +294,6 @@ def render_alerta(alerta, ctx):
     quando_status = status.get("data") or ""
     if quando_status and len(quando_status) == 10:
         quando_status = f"{quando_status[8:10]}/{quando_status[5:7]}/{quando_status[0:4]}"
-    pid = alerta.get("pagamento_id") or pag.get("id") or ""
     doc = alerta.get("doc") or pag.get("docId") or ""
     ano_alerta = int(str(alerta.get("data") or "0")[:4] or 0)
     sufixo_ano = ""
@@ -456,7 +477,7 @@ def render_alerta(alerta, ctx):
 <title>{_e(titulo_pagina(titulo, cfg))}</title>
 {chr(10).join(metas)}
 <link rel="stylesheet" href="assets/app.css"></head><body>
-<main id="main" class="wrap gasto" data-alerta="{_e(aid)}" data-pagamento="{_e(pid)}">
+<main id="main" class="wrap gasto" data-pagamento="{_e(pid)}">
 <nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="atencao.html">No holofote</a><span class="sep">›</span><b>Este gasto</b></nav>
 
 <section class="bloco" id="o-que">
@@ -495,7 +516,6 @@ def render_alerta(alerta, ctx):
   <p class="olho">De onde vem o dado</p>
   <p>{origem_txt}</p>
   {f'<dl class="fatos">{fatos_dl}</dl>' if fatos_dl else ""}
-  <p class="small muted">Página estável: {_e(caminho)}</p>
 </section>
 
 <section class="bloco" id="pedido-lai">
@@ -550,18 +570,20 @@ def _pares_alertas(raiz, cfg):
 
 
 def gerar(raiz, cfg):
-    """Grava data/status-alertas.json e alertas/<id>.html. Não consulta a rede.
+    """Grava gastos/<pagamento>.html e redirects em alertas/<id>.html.
 
-    Páginas de anos anteriores continuam no disco quando a semana só rebusca
-    o exercício corrente.
+    A URL pública é neutra. O endereço antigo só redireciona. Não consulta a rede.
     """
     from .titulos import carregar as carregar_titulos
 
     raiz = Path(raiz)
     overrides = ler(caminho_municipio(raiz, cfg))
-    pasta = raiz / "alertas"
-    pasta.mkdir(parents=True, exist_ok=True)
-    esperados = set()
+    pasta_alertas = raiz / "alertas"
+    pasta_gastos = raiz / "gastos"
+    pasta_alertas.mkdir(parents=True, exist_ok=True)
+    pasta_gastos.mkdir(parents=True, exist_ok=True)
+    esperados_alertas = set()
+    esperados_gastos = set()
     titulos_doc = carregar_titulos(
         raiz / ((cfg.get("ia") or {}).get("titulos") or "data/titulos_ia.json")
     )
@@ -573,19 +595,31 @@ def gerar(raiz, cfg):
         regras = doc.get("regras") or []
         faixas = doc.get("faixas") or {"alta": 70, "media": 45}
         por_id = indice_pagamentos(pag)
+        feitos = set()
         for alerta in itens:
             nome = nome_arquivo(alerta["id"])
-            esperados.add(nome)
-            pag_item = dict(por_id.get(alerta.get("pagamento_id")) or {})
-            desc_completa = descricao_portal(pag_item, alerta, pncp)
+            esperados_alertas.add(nome)
+            pid = alerta.get("pagamento_id")
+            destino = caminho_gasto(pid)
+            (pasta_alertas / nome).write_text(html_redirect(destino), encoding="utf-8")
+            if pid in feitos:
+                continue
+            feitos.add(pid)
+            gasto_nome = f"{pid}.html"
+            esperados_gastos.add(gasto_nome)
+            grupo = _mesmo_pagamento(alerta, itens)
+            principal = grupo[0]
+            pag_item = dict(por_id.get(principal.get("pagamento_id")) or {})
+            desc_completa = descricao_portal(pag_item, principal, pncp)
             if desc_completa:
                 pag_item["desc"] = desc_completa
-            irmaos = _irmaos(alerta, itens)
-            grupo = _mesmo_pagamento(alerta, itens)
-            status = overrides.get(alerta["id"]) or {"status": "em_aberto", "data": "", "nota": "", "fonte": ""}
-            desc = desc_completa or alerta.get("descricao") or ""
+            irmaos = _irmaos(principal, itens)
+            status = overrides.get(principal["id"]) or {
+                "status": "em_aberto", "data": "", "nota": "", "fonte": "",
+            }
+            desc = desc_completa or principal.get("descricao") or ""
             titulo = titulo_do_gasto(
-                cfg, alerta.get("pagamento_id"), desc, doc=titulos_doc, raiz=raiz
+                cfg, principal.get("pagamento_id"), desc, doc=titulos_doc, raiz=raiz
             )
             ctx = {
                 "cfg": cfg,
@@ -594,7 +628,7 @@ def gerar(raiz, cfg):
                 "irmaos": irmaos,
                 "grupo": grupo,
                 "status": status,
-                "pedido": pedido(alerta, pag_item, cfg, titulo=titulo),
+                "pedido": pedido(principal, pag_item, cfg, titulo=titulo),
                 "faixas": faixas,
                 "titulo_gasto": titulo,
                 "titulos_doc": titulos_doc,
@@ -603,15 +637,18 @@ def gerar(raiz, cfg):
                 "pncp": pncp,
                 "desc_portal": desc_completa,
             }
-            (pasta / nome).write_text(render_alerta(alerta, ctx), encoding="utf-8")
-    # O status publicado segue o ano que o site abre. Anos anteriores não
-    # entram na lista da home.
+            (pasta_gastos / gasto_nome).write_text(
+                render_alerta(principal, ctx), encoding="utf-8"
+            )
     doc_atual = _carregar_json(raiz / "data" / "alertas.json")
     gravar_site(raiz, [a["id"] for a in (doc_atual.get("itens") or [])], overrides)
-    for antigo in pasta.glob("*.html"):
-        if antigo.name not in esperados:
+    for antigo in pasta_alertas.glob("*.html"):
+        if antigo.name not in esperados_alertas:
             antigo.unlink()
-    return len(esperados)
+    for antigo in pasta_gastos.glob("*.html"):
+        if antigo.name not in esperados_gastos:
+            antigo.unlink()
+    return len(esperados_gastos)
 
 
 def main(argv=None):
@@ -624,7 +661,7 @@ def main(argv=None):
 
     cfg = carregar_config(argv[0])
     n = gerar(RAIZ, cfg)
-    print(f"{n} páginas em alertas/")
+    print(f"{n} páginas em gastos/")
     return 0
 
 

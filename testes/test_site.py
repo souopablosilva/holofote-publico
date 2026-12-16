@@ -82,7 +82,7 @@ class Site(unittest.TestCase):
             ("empresa", f"/empresa.html?id={self.emp_id}", "Como foi contratada"),
             ("pagamento", f"/pagamento.html?id={self.pag_id}", "Por que foi gasto"),
             ("alertas", "/atencao.html", "Gastos que merecem explicação"),
-            ("alerta", "/alertas/objeto_chamativo-163153.html", "Pedir explicação"),
+            ("alerta", "/gastos/163153.html", "Pedir explicação"),
             ("busca", "/busca.html", "Quanto a prefeitura gastou"),
             ("tendencia", "/tendencia.html", "Comparar anos"),
         ]

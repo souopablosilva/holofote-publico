@@ -13,9 +13,18 @@ function dataStatus(iso) {
   return s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4);
 }
 
+function statusDoPagamento(itens, pid) {
+  const suf = '-' + String(pid);
+  const chaves = Object.keys(itens || {}).filter(k => k === String(pid) || k.endsWith(suf));
+  if (!chaves.length) return null;
+  const peso = { confirmado: 0, prefeitura_explicou: 1, descartado: 2, em_aberto: 3 };
+  chaves.sort((a, b) => (peso[itens[a].status] ?? 9) - (peso[itens[b].status] ?? 9) || a.localeCompare(b));
+  return itens[chaves[0]];
+}
+
 async function lerStatus() {
-  const id = document.querySelector('main')?.dataset.alerta;
-  if (!id) return;
+  const pid = document.querySelector('main')?.dataset.pagamento;
+  if (!pid) return;
   let doc;
   try {
     const r = await fetch('data/status-alertas.json');
@@ -24,7 +33,7 @@ async function lerStatus() {
   } catch (e) {
     return;
   }
-  const info = (doc.itens || {})[id];
+  const info = statusDoPagamento(doc.itens || {}, pid);
   if (!info) return;
   const rotulo = Object.fromEntries((doc.legenda || []).map(s => [s.id, s.rotulo]));
   const st = info.status || 'em_aberto';

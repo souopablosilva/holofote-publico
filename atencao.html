@@ -223,7 +223,7 @@ let gastos = agrupar(A.itens || [], faixas).map(g => {
     tipo,
     mes: mes ? String(+mes) : '',
     titulo: tituloIa(mapaTitulos, iaOn, g.pagamento_id, desc),
-    href: 'alertas/' + encodeURIComponent(g.principal.id) + '.html',
+    href: 'gastos/' + encodeURIComponent(g.pagamento_id) + '.html',
   };
 });
 
