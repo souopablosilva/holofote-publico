@@ -137,6 +137,68 @@ export function titulo(s){
   }).join(' ');
 }
 export function frase(desc){ const d=(desc||'').split(' | ')[0].trim(); if(!d) return 'Pagamento sem descrição'; const t=d.toLowerCase(); return t.charAt(0).toUpperCase()+t.slice(1); }
+/** Título curto do card: mapa de titulos_ia.json, senão descrição limpa (≤6 palavras no cliente). */
+const _PREFIXOS_TITULO = [
+  'contrato de rateio que tem por objeto a execucao de ',
+  'contrato de rateio que tem por objeto a ',
+  'contrato de rateio que tem por objeto o ',
+  'contrato de rateio que tem por objeto ',
+  'contrato de rateio que estabelecem o ',
+  'contrato de rateio que estabelece o ',
+  'contrato de rateio que estabelecem a ',
+  'contrato de rateio que estabelece a ',
+  'contrato de rateio que estabelecem ',
+  'contrato de rateio que estabelece ',
+  'contrato de rateio para ',
+  'contrato de rateio ',
+  'contratacao de empresa especializada para a realizacao da ',
+  'contratacao de empresa especializada para a realizacao de ',
+  'contratacao de empresa especializada em ',
+  'contratacao de empresa especializada para ',
+  'contratacao de empresa ou consorcio de empresas especializadas para ',
+  'contratacao de empresa ou consorcio de empresas para ',
+  'contratacao de empresa para prestacao de servicos de ',
+  'contratacao de empresa para ',
+  'pagamento referente a ',
+  'despesa com ',
+  'contratacao de ',
+  'servico de ',
+  'locacao de ',
+];
+const _MIUDAS_TITULO = new Set(['de','da','do','das','dos','e','em','para','com','a','o','na','no','medindo','incluindo','conforme','aproximadamente','minimo','mínimo']);
+export function tituloIa(mapa, iaOn, pid, desc){
+  if (iaOn && mapa && mapa[String(pid)]) return mapa[String(pid)];
+  let bruto = String(desc || '').split('|')[0].trim();
+  bruto = bruto.replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '').replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '');
+  let chave = semAcento(bruto);
+  for (const prefixo of _PREFIXOS_TITULO) {
+    if (chave.startsWith(prefixo)) {
+      bruto = bruto.slice(prefixo.length).replace(/^[\s\-–—]+/, '');
+      chave = semAcento(bruto);
+      break;
+    }
+  }
+  bruto = (bruto.split(/[:;,.]/)[0] || '').replace(/\s+/g, ' ').trim().replace(/^[.\s;,]+|[.\s;,]+$/g, '');
+  if (!bruto) return 'Pagamento sem descrição';
+  const palavras = bruto.split(/\s+/).filter(Boolean);
+  let curtas = palavras.slice(0, 6);
+  while (curtas.length > 1 && _MIUDAS_TITULO.has(semAcento(curtas[curtas.length - 1]).replace(/[.,;\-]+$/g, ''))) curtas.pop();
+  const t = curtas.join(' ').replace(/[.,;]+$/g, '');
+  return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+}
+export async function carregarTitulosIa(){
+  try {
+    const rt = await fetch('data/titulos_ia.json', { cache: 'no-cache' });
+    if (rt.ok) {
+      const doc = await rt.json();
+      return {
+        iaOn: doc.habilitada !== false,
+        mapa: doc.por_pagamento || doc,
+      };
+    }
+  } catch (e) { /* fallback limpo */ }
+  return { iaOn: true, mapa: {} };
+}
 const TIPOS_ELEMENTO = {
   '18': 'Bolsas', '30': 'Materiais', '32': 'Distribuição', '35': 'Consultoria',
   '40': 'Tecnologia', '51': 'Obras', '52': 'Equipamentos', '71': 'Dívida',

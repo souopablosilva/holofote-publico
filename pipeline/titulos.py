@@ -13,7 +13,14 @@ _PREFIXOS = (
     "contrato de rateio que tem por objeto a ",
     "contrato de rateio que tem por objeto o ",
     "contrato de rateio que tem por objeto ",
+    "contrato de rateio que estabelecem o ",
+    "contrato de rateio que estabelece o ",
+    "contrato de rateio que estabelecem a ",
+    "contrato de rateio que estabelece a ",
+    "contrato de rateio que estabelecem ",
+    "contrato de rateio que estabelece ",
     "contrato de rateio para ",
+    "contrato de rateio ",
     "contratacao de empresa especializada para a realizacao da ",
     "contratacao de empresa especializada para a realizacao de ",
     "contratacao de empresa especializada em ",
@@ -137,7 +144,8 @@ def titulo_do_gasto(cfg, pagamento_id, desc, doc=None, raiz=None):
     achado = mapa.get(str(pagamento_id))
     if achado:
         return achado
-    return titulo_limpo(desc)
+    # Sem entrada no arquivo: ainda assim corta em ≤6 palavras (mesmo gerador da IA).
+    return titulo_ia_de(desc)
 
 
 _METODO = re.compile(

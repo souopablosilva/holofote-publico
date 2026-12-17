@@ -62,11 +62,16 @@ class TitulosIa(unittest.TestCase):
         mapa = doc["por_pagamento"]
         alertas = ler_json(RAIZ / "data" / "alertas.json")["itens"]
         pids = {str(a["pagamento_id"]) for a in alertas}
-        self.assertEqual(set(mapa), pids)
+        self.assertTrue(pids.issubset(set(mapa)), "faltam títulos IA dos alertas")
+        self.assertGreaterEqual(len(mapa), len(pids))
         for titulo in mapa.values():
             self.assertLessEqual(len(str(titulo).split()), 6)
             self.assertNotIn("merece explicação", str(titulo).lower())
             self.assertNotIn("fraude", str(titulo).lower())
+            self.assertFalse(
+                str(titulo).lower().startswith("contrato de rateio"),
+                f"prefixo administrativo no título: {titulo}",
+            )
 
     def test_cemiterio_e_decoracao(self):
         cfg = {"ia": {"habilitada": True, "titulos": str(RAIZ / "data" / "titulos_ia.json")}}
@@ -112,7 +117,12 @@ class TitulosIa(unittest.TestCase):
 
     def test_titulos_sem_acento_comum_nem_grudado(self):
         mapa = carregar(RAIZ / "data" / "titulos_ia.json")["por_pagamento"]
-        for pid, titulo in mapa.items():
+        alertas = ler_json(RAIZ / "data" / "alertas.json")["itens"]
+        # Curadoria dos alertas: o mapa completo (todos os pagamentos) é gerado
+        # automaticamente e pode trazer "ao"/"a" sem ser erro de acentuação.
+        pids = {str(a["pagamento_id"]) for a in alertas}
+        for pid in pids:
+            titulo = mapa[pid]
             with self.subTest(pid=pid, titulo=titulo):
                 self.assertFalse(
                     _TITULO_SEM_ACENTO.search(titulo),

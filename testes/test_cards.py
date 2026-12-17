@@ -261,3 +261,100 @@ class Cards(unittest.TestCase):
                         )
             finally:
                 page.close()
+
+    def test_sem_overflow_e_titulo_ia_nas_grades(self):
+        """Nada estoura a caixa; valor sem quebra; título vem de titulos_ia."""
+        import json
+
+        mapa = json.loads((RAIZ / "data" / "titulos_ia.json").read_text(encoding="utf-8"))
+        mapa = mapa.get("por_pagamento") or mapa
+        paginas = [
+            ("/atencao.html", "#alertas .ficha"),
+            ("/area.html?a=saude", "#pags .ficha"),
+            ("/area.html?a=educacao", "#pags .ficha"),
+            ("/empresa.html?id=54531556000133", "#pags .ficha"),
+            ("/busca.html?q=merenda", ".lista-cards .ficha"),
+            ("/gastos/100902.html", ".lista-cards .ficha"),
+        ]
+        for largura in (360, 768, 1280):
+            page = self.browser.new_page(viewport={"width": largura, "height": 900})
+            try:
+                for path, sel in paginas:
+                    page.goto(f"http://127.0.0.1:{self.port}{path}", wait_until="networkidle")
+                    if page.locator(sel).count() == 0:
+                        continue
+                    page.locator(sel).first.wait_for(timeout=15000)
+                    # anatomia de linha no painel estreito: .go some, .preco ainda não pode quebrar
+                    med = page.evaluate(
+                        """(sel) => {
+                          const cards = [...document.querySelectorAll(sel)];
+                          return cards.slice(0, 12).map(c => {
+                            const preco = c.querySelector('.preco');
+                            const nome = c.querySelector('.nome');
+                            const r = c.getBoundingClientRect();
+                            const mode = getComputedStyle(c).display;
+                            // Em anatomia de linha (grid), ellipsis no nome é esperado.
+                            const overflowCard = c.scrollWidth > c.clientWidth + 1;
+                            const overflowPreco = preco && preco.scrollWidth > preco.clientWidth + 1;
+                            const overflowNome = mode === 'flex' && nome && nome.scrollWidth > nome.clientWidth + 1;
+                            const wrap = preco
+                              ? (preco.getClientRects().length > 1 ||
+                                 getComputedStyle(preco).whiteSpace !== 'nowrap')
+                              : false;
+                            const href = (c.querySelector('a.go') || {}).getAttribute?.('href') || '';
+                            const m = href.match(/(?:id=|gastos\\/|pagamento\\.html\\?id=)(\\d+)/);
+                            return {
+                              overflow: !!(overflowCard || overflowPreco || overflowNome),
+                              wrap,
+                              titulo: (nome && nome.textContent || '').trim(),
+                              pid: m ? m[1] : null,
+                              cardW: Math.round(r.width),
+                              mode,
+                            };
+                          });
+                        }""",
+                        sel,
+                    )
+                    for h in med:
+                        self.assertFalse(
+                            h["overflow"],
+                            f"{path} {largura}px overflow: {h}",
+                        )
+                        if h["mode"] == "flex":
+                            self.assertFalse(
+                                h["wrap"],
+                                f"{path} {largura}px valor quebrou: {h}",
+                            )
+                        if h["pid"] and h["pid"] in mapa:
+                            self.assertEqual(
+                                h["titulo"],
+                                mapa[h["pid"]],
+                                f"{path} {largura}px título ≠ titulos_ia: {h}",
+                            )
+                        self.assertFalse(
+                            h["titulo"].lower().startswith("contrato de rateio"),
+                            f"{path} prefixo administrativo: {h['titulo']}",
+                        )
+                        self.assertLessEqual(
+                            len(h["titulo"].split()),
+                            6,
+                            f"{path} título > 6 palavras: {h['titulo']}",
+                        )
+                    if path.startswith("/area.html") and largura >= 1100:
+                        chips = page.evaluate(
+                            """() => [...document.querySelectorAll('#subs .chip')].slice(0, 4).map(c => ({
+                              txt: c.childNodes[0] && c.childNodes[0].textContent.trim(),
+                              valor: (c.querySelector('.chip-valor') || {}).textContent || '',
+                            }))"""
+                        )
+                        for ch in chips:
+                            if not ch["txt"] or ch["txt"] == "Tudo":
+                                continue
+                            self.assertNotEqual(
+                                ch["txt"],
+                                ch["txt"].upper(),
+                                f"chip ainda em caixa alta: {ch}",
+                            )
+                            self.assertTrue(ch["valor"].startswith("R$"), ch)
+            finally:
+                page.close()

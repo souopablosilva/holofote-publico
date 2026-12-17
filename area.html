@@ -36,10 +36,11 @@
 <div class="sheet-bg" id="sbg"></div><aside class="sheet" id="sheet" aria-label="Pagamentos"><div class="grab"></div><button class="chip" id="fecha" style="float:right">Fechar</button><div id="sheetBody"></div></aside>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, cartao, duasLinhas, tipoGasto, dataNum, municipio, anoVista, exercicioAtual } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, tituloIa, carregarTitulosIa, cartao, duasLinhas, tipoGasto, dataNum, municipio, anoVista, exercicioAtual } from './assets/lib.js';
 await boot('explorar');
 const slug=qs('a')||'educacao';
-const [b,P,RG]=await Promise.all([load('base'),pagamentos(),load('regiao')]);
+const [b,P,RG,titulos]=await Promise.all([load('base'),pagamentos(),load('regiao'),carregarTitulosIa()]);
+const {iaOn, mapa: mapaTitulos}=titulos;
 const A=b.areas.find(a=>a.slug===slug); const cor=corArea(slug); const orc=b.orc.bruto;
 document.title=A.nome+' — '+municipio.nome+' '+municipio.exercicio;
 const ra = RG && RG.habilitada && RG.porArea ? RG.porArea[slug] : null;
@@ -60,7 +61,7 @@ function render(){
   const R=filtrados(); const tot=R.reduce((s,p)=>s+p.bruto,0);
   document.getElementById('valor').textContent=brlExtenso(tot);
   document.getElementById('sub').textContent=brl(tot)+' · '+(sub?sub+' · ':'')+(mes!==null?MESES_LONGO[mes]+' · ':municipio.exercicio+' · ')+int(R.length)+' pagamentos · R$ '+(tot/b.orc.bruto*100).toFixed(1).replace('.',',')+' de cada R$ 100 gastos pela prefeitura';
-  document.getElementById('subs').innerHTML=[{s:null,v:A.bruto},...subs].map(x=>'<button class="chip" aria-pressed="'+(sub===x.s)+'" data-s="'+esc(x.s??'')+'">'+esc(x.s??'Tudo')+' <span class="muted small">'+brlShort(x.v)+'</span></button>').join('');
+  document.getElementById('subs').innerHTML=[{s:null,v:A.bruto},...subs].map(x=>'<button class="chip" aria-pressed="'+(sub===x.s)+'" data-s="'+esc(x.s??'')+'">'+esc(x.s==null?'Tudo':frase(x.s))+' <span class="chip-valor">'+brlShort(x.v)+'</span></button>').join('');
   const bt={fornecedor:0,folha:0,iprev:0}; R.forEach(p=>bt[p.bucket]+=p.bruto);
   document.getElementById('stack').innerHTML=Object.keys(bt).map(k=>'<span style="width:'+(tot?bt[k]/tot*100:0)+'%;background:'+TIPO[k][2]+'"></span>').join('');
   document.getElementById('leg').innerHTML=Object.keys(bt).map(k=>'<span><span class="dot" style="background:'+TIPO[k][2]+'"></span> '+TIPO[k][0]+' <b>'+brlShort(bt[k])+'</b> ('+pct(tot?bt[k]/tot:0,0)+')</span>').join('');
@@ -77,7 +78,7 @@ function render(){
   document.getElementById('quem').innerHTML=L.slice(0,limite).map(x=>'<li><button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;text-align:left" data-id="'+esc(x.id)+'"><span class="t">'+esc(x.n)+'</span><span class="v">'+brlShort(x.v)+'</span><span class="s">'+pct(x.v/tot)+' · '+int(x.c)+' pagamentos</span><span class="bar"><i style="width:'+(x.v/mx*100)+'%;background:'+(x.id==='folha'?TIPO.folha[2]:x.id==='iprev'?TIPO.iprev[2]:cor)+'"></i></span></button></li>').join('');
   document.getElementById('mais').hidden=L.length<=limite; document.getElementById('mais').textContent='Ver mais ('+(L.length-limite)+')';
   // pagamentos
-  document.getElementById('pags').innerHTML=R.filter(p=>p.bucket==='fornecedor').sort((a,b)=>b.bruto-a.bruto).slice(0,9).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(tipoGasto(p.nat, p.desc, p.area)), titulo:esc(duasLinhas(frase(p.desc))), valor:brl(p.bruto), meta:esc(titulo(p.fav))+' · '+dataNum(p.data), ir:'Ver pagamento'})).join('')||'<p class="estado">Sem pagamentos a empresas neste filtro.</p>';
+  document.getElementById('pags').innerHTML=R.filter(p=>p.bucket==='fornecedor').sort((a,b)=>b.bruto-a.bruto).slice(0,9).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(tipoGasto(p.nat, p.desc, p.area)), titulo:esc(duasLinhas(tituloIa(mapaTitulos, iaOn, p.id, p.desc))), valor:brl(p.bruto), meta:esc(titulo(p.fav))+' · '+dataNum(p.data), ir:'Ver pagamento'})).join('')||'<p class="estado">Sem pagamentos a empresas neste filtro.</p>';
 }
 document.getElementById('subs').onclick=e=>{const c=e.target.closest('[data-s]'); if(!c) return; sub=c.dataset.s||null; limite=8; render(); c.scrollIntoView({inline:'center',block:'nearest'});};
 chart.getZr().on('click',e=>{const i=chart.convertFromPixel({gridIndex:0},[e.offsetX,e.offsetY])[0]; if(i>=0&&i<12){mes=mes===i?null:i; render();}});
@@ -87,7 +88,7 @@ document.getElementById('quem').onclick=e=>{const c=e.target.closest('[data-id]'
 function abrir(id){ const R=filtrados().filter(p=>who(p)[0]===id).sort((a,b)=>b.bruto-a.bruto); const n=who(R[0])[1];
   document.getElementById('sheetBody').innerHTML='<div class="eyebrow">'+esc(A.nome)+(sub?' › '+esc(sub):'')+'</div><h2 style="margin:var(--s-1) 0">'+esc(n)+'</h2><div class="kpi"><b>'+brl(R.reduce((s,p)=>s+p.bruto,0))+'</b><span>'+int(R.length)+' pagamentos'+(mes!==null?' em '+MESES_LONGO[mes]:' em '+municipio.exercicio)+'</span></div>'+
   (id.length>6?'<p><a class="btn ghost" href="empresa.html?id='+id+'">Ver a ficha completa</a></p>':'<p class="note">A folha aparece somada. Este site não mostra salários por servidor.</p>')+
-  '<div class="lista-cards">'+R.slice(0,9).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(tipoGasto(p.nat, p.desc, p.area)), titulo:esc(duasLinhas(frase(p.desc))), valor:brl(p.bruto), meta:esc(titulo(p.fav))+' · '+dataNum(p.data), ir:'Ver pagamento'})).join('')+'</div>';
+  '<div class="lista-cards">'+R.slice(0,9).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(tipoGasto(p.nat, p.desc, p.area)), titulo:esc(duasLinhas(tituloIa(mapaTitulos, iaOn, p.id, p.desc))), valor:brl(p.bruto), meta:esc(titulo(p.fav))+' · '+dataNum(p.data), ir:'Ver pagamento'})).join('')+'</div>';
   sheet(true); }
 function sheet(o){document.getElementById('sheet').classList.toggle('open',o);document.getElementById('sbg').classList.toggle('open',o);}
 document.getElementById('sbg').onclick=document.getElementById('fecha').onclick=()=>sheet(false);

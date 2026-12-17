@@ -51,7 +51,7 @@
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, frase, dataBR, cartao, duasLinhas, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio, goLabel } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, tituloIa, carregarTitulosIa, dataBR, cartao, duasLinhas, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio, goLabel } from './assets/lib.js';
 
 const mun = await boot('explorar');
 const carregando = document.getElementById('carregando');
@@ -133,9 +133,10 @@ try {
   } else if (!temAnoVista && anosEmp.length && String(anosEmp[0].ano) !== anoVistaAtual && !anoPedidoUrl) {
     location.replace(hrefAno(id, anosEmp[0].ano));
   } else {
-    const [b, E, P, PR, RG, A] = await Promise.all([
-      load('base'), load('emp'), pagamentos(), load('proc'), load('regiao'), load('alertas'),
+    const [b, E, P, PR, RG, A, titulos] = await Promise.all([
+      load('base'), load('emp'), pagamentos(), load('proc'), load('regiao'), load('alertas'), carregarTitulosIa(),
     ]);
+    const {iaOn, mapa: mapaTitulos} = titulos;
     const c = E.find(x => x.id === id);
     if (!c) {
       mostrarVazio(id, anoVistaAtual, anosEmp, '');
@@ -257,7 +258,7 @@ try {
           id: pid,
           nivel,
           valor: principal.valor || (pag && pag.bruto) || 0,
-          titulo: duasLinhas(frase((pag && pag.desc) || principal.descricao || '')),
+          titulo: duasLinhas(tituloIa(mapaTitulos, iaOn, pid, (pag && pag.desc) || principal.descricao || '')),
           olho: tipoGasto(pag && pag.nat, (pag && pag.desc) || '', pag && pag.area),
           meta: titulo((pag && pag.fav) || principal.nome || '') + (pag ? ' · ' + dataNum(pag.data) : ''),
         });
@@ -287,7 +288,7 @@ try {
           cartao({
             href: comAno('pagamento.html?id=' + p.id),
             olho: esc(tipoGasto(p.nat, p.desc, p.area)),
-            titulo: esc(duasLinhas(frase(p.desc))),
+            titulo: esc(duasLinhas(tituloIa(mapaTitulos, iaOn, p.id, p.desc))),
             valor: brl(p.bruto),
             meta: esc(titulo(p.fav)) + ' · ' + dataNum(p.data),
             ir: 'Ver pagamento',
