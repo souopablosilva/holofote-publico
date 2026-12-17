@@ -20,6 +20,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s-1) var(--s-3);font-si
 </style></head><body>
 <main id="main" class="wrap">
 <nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="busca.html">Buscar</a><span class="sep">›</span><b id="cId"></b></nav>
+<div class="card" id="erro" role="alert" hidden style="margin-top:var(--s-4)"></div>
+<div id="conteudo">
 <div class="hero"><div class="eyebrow" id="ey"></div><h1 class="display" id="h1"></h1><div class="big num" id="valor"></div><div class="chips" id="pills" style="margin-top:var(--s-2)"></div></div>
 <div class="card" style="margin-top:var(--s-4)" id="regiaoCard" hidden><h3 id="regiaoTit">Como se compara</h3><p id="regiaoTxt"></p></div>
 <div class="grid g-side" style="margin-top:var(--s-3)">
@@ -27,19 +29,21 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s-1) var(--s-3);font-si
   <div class="grid">
     <div class="card"><h3>Quanto chegou a quem recebeu</h3><div class="flow" id="flow" style="margin-top:var(--s-2)"></div><p class="small muted" style="margin:var(--s-2) 0 0">Descontos são impostos e retenções que a prefeitura segura e repassa.</p></div>
     <div class="card"><h3>Onde entra no orçamento</h3><div class="path" id="path" style="margin-top:var(--s-2)"></div><p class="small muted" id="fonte" style="margin:var(--s-2) 0 0"></p></div>
-    <div class="card"><h3>Outros pagamentos para o mesmo favorecido</h3><div id="outros"></div></div>
+    <div class="card painel-cards"><h3>Outros pagamentos para o mesmo favorecido</h3><div id="outros"></div></div>
   </div>
 </div>
-<div class="card" style="margin-top:var(--s-4)" id="gastosCard" hidden>
+<div class="card painel-cards" style="margin-top:var(--s-4)" id="gastosCard" hidden>
   <div class="eyebrow">Gastos</div>
   <p class="small" id="gastosIntro" style="margin:var(--s-2) 0">Este pagamento merece explicação.</p>
   <div class="lista-cards" id="gastos"></div>
 </div>
 <details class="card" style="margin-top:var(--s-4)"><summary>Dados técnicos (como no portal oficial)</summary><dl id="tec"></dl></details>
+</div>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, qs, brl, brlShort, int, pct, corArea, FAM, TIPO, esc, titulo, frase, tituloIa, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, qs, brl, brlShort, int, pct, corArea, FAM, TIPO, esc, titulo, frase, tituloIa, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, anoVista, exercicioAtual } from './assets/lib.js';
 await boot('buscar');
+document.querySelectorAll('.crumbs a[href]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
 tituloPagina('Pagamento');
 const [P,PR,RG,titulos]=await Promise.all([pagamentos(),load('proc'),load('regiao'),carregarTitulosIa()]);
 const {iaOn, mapa: mapaTitulos}=titulos;
@@ -47,7 +51,20 @@ let DI = {porPagamento:{}};
 try { DI = await load('diario'); } catch (e) { DI = {porPagamento:{}}; }
 let AL = {itens:[], faixas:{alta:70,media:45}};
 try { AL = await load('alertas'); } catch (e) { AL = {itens:[], faixas:{alta:70,media:45}}; }
-const id=+(qs('id')||170700); const p=P.find(x=>x.id===id);
+const rawId=qs('id');
+const id=rawId===null?170700:Number(rawId);
+const p=Number.isFinite(id)?P.find(x=>x.id===id):undefined;
+if(!p){
+  document.getElementById('conteudo').hidden=true;
+  document.getElementById('cId').textContent='Pagamento não encontrado';
+  tituloPagina('Pagamento não encontrado');
+  const err=document.getElementById('erro');
+  err.hidden=false;
+  const tituloErro=(anoVista&&anoVista!==exercicioAtual)?'Não encontrei este pagamento em '+esc(anoVista)+'.':'Não encontrei este pagamento.';
+  err.innerHTML='<h1 class="display" style="font-size:var(--fs-md);margin:0 0 var(--s-2)">'+tituloErro+'</h1>'+
+    '<p class="muted" style="margin:0 0 var(--s-4)">Ele pode ser de outro ano ou o endereço pode estar incompleto. Você pode procurar outro pagamento ou voltar ao início.</p>'+
+    '<div class="acoes"><a class="btn" href="'+comAno('busca.html')+'">Buscar pagamentos</a><a class="btn ghost" href="'+comAno('index.html')+'">Voltar ao início</a></div>';
+} else {
 document.getElementById('cId').textContent='Pagamento '+int(id);
 const fav=titulo(p.fav); const itens=(p.desc||'').split(' | ');
 const curto=(s,n)=>s.length<=n?s.replace(/[.;:]$/,''):s.slice(0,s.lastIndexOf(' ',n)).replace(/[,;:]$/,'')+'…';
@@ -56,7 +73,7 @@ document.getElementById('ey').textContent=dataBR(p.data);
 document.getElementById('h1').innerHTML= isFolha? 'A prefeitura pagou a folha de servidores de <b>'+esc(p.area||'')+'</b>' : 'A prefeitura pagou <b>'+esc(fav)+'</b> por '+esc(curto(frase(itens[0]).toLowerCase(),80));
 document.getElementById('valor').textContent=brl(p.bruto);
 const f=FAM[p.fam]||FAM.nao_informada;
-document.getElementById('pills').innerHTML='<a class="chip" href="area.html?a='+p.areaSlug+'">'+esc(p.area||'Sem área')+'</a><span class="rotulo">'+TIPO[p.bucket][0]+'</span>'+(f.disputa===false?'<span class="rotulo">Sem disputa</span>':f.disputa===true?'<span class="rotulo">Com disputa</span>':'');
+document.getElementById('pills').innerHTML='<a class="chip" href="'+comAno('area.html?a='+p.areaSlug)+'">'+esc(p.area||'Sem área')+'</a><span class="rotulo">'+TIPO[p.bucket][0]+'</span>'+(f.disputa===false?'<span class="rotulo">Sem disputa</span>':f.disputa===true?'<span class="rotulo">Com disputa</span>':'');
 const link=PR.porPag[id]; const proc=link&&PR.proc[link[0]];
 const q1='<div class="q"><div class="n">1</div><div><h3>O que foi comprado?</h3>'+itens.slice(0,4).map(t=>'<p>• '+esc(frase(t))+'</p>').join('')+(itens.length>4?'<p class="small muted">e mais '+(itens.length-4)+' itens</p>':'')+'</div></div>';
 const q2='<div class="q"><div class="n">2</div><div><h3>Como '+(isFolha?'foi pago':'a empresa foi escolhida')+'?</h3><p><b>'+esc(f.nome)+'.</b> '+esc(f.txt)+'</p>'+(p.mod&&p.mod!=='Não Aplicavel'?'<p class="small muted">No portal: '+esc(p.mod)+(p.proc?' · processo '+esc(p.proc):'')+'</p>':'')+'</div></div>';
@@ -72,7 +89,7 @@ document.getElementById('flow').innerHTML='<div><span>Valor do pagamento</span><
 document.getElementById('path').innerHTML=[p.area,p.sub,p.org,p.prog,p.acao].filter(Boolean).map((t,i)=>(i?' <span class="muted">›</span> ':'')+'<span class="rotulo">'+esc(t)+'</span>').join('');
 document.getElementById('fonte').textContent=p.fonte?'Dinheiro saiu da fonte: '+p.fonte.split(' — ')[1]+(p.fonte.startsWith('01')?' (caixa da própria prefeitura)':p.fonte.startsWith('02')?' (repasse do Estado)':p.fonte.startsWith('05')?' (repasse da União)':''):'';
 const outros=P.filter(x=>x.docId===p.docId&&x.id!==id).sort((a,b)=>b.data-a.data);
-document.getElementById('outros').innerHTML=(isFolha?'<p class="small muted">Folha: a prefeitura aparece como favorecida. São '+int(outros.length)+' outros lançamentos de folha.</p>':'<div class="lista-cards">'+outros.slice(0,6).map(x=>cartao({href:'pagamento.html?id='+x.id, olho:esc(tipoGasto(x.nat, x.desc, x.area)), titulo:esc(tituloIa(mapaTitulos, iaOn, x.id, x.desc)), valor:brl(x.bruto), meta:metaCard(titulo(x.fav), dataNum(x.data)), ir:'Ver pagamento'})).join('')+'</div><p><a class="go" href="empresa.html?id='+p.docId+'">Ver os '+int(outros.length+1)+' pagamentos de '+esc(fav)+' →</a></p>');
+document.getElementById('outros').innerHTML=(isFolha?'<p class="small muted">Folha: a prefeitura aparece como favorecida. São '+int(outros.length)+' outros lançamentos de folha.</p>':'<div class="lista-cards">'+outros.slice(0,6).map(x=>cartao({href:comAno('pagamento.html?id='+x.id), olho:esc(tipoGasto(x.nat, x.desc, x.area)), titulo:esc(tituloIa(mapaTitulos, iaOn, x.id, x.desc)), valor:brl(x.bruto), meta:metaCard(titulo(x.fav), dataNum(x.data)), ir:'Ver pagamento'})).join('')+'</div><p><a class="go" href="'+comAno('empresa.html?id='+p.docId)+'">Ver os '+int(outros.length+1)+' pagamentos de '+esc(fav)+' →</a></p>');
 const rc = RG && RG.habilitada && RG.porPagamento ? RG.porPagamento[String(id)] : null;
 if(rc){
   document.getElementById('regiaoCard').hidden = false;
@@ -109,5 +126,6 @@ if(ligados.length){
     meta:metaCard(titulo(p.fav), dataNum(principal.data||p.data)),
     ir:'Ver gasto'
   });
+}
 }
 </script></body></html>

@@ -177,7 +177,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:var(--s-6)}
 .sheet .grab{width:var(--s-7);height:var(--s-1);border-radius:var(--r-pill);background:#ccc;margin:var(--s-2) auto var(--s-3)}
 @media(min-width:900px){.sheet{left:auto;top:0;bottom:0;width:480px;max-height:none;border-radius:0;transform:translateX(100%)}}
 /* Painéis estreitos (coluna do g-side, sheet) viram contexto de container query. */
-.card,.sheet,.g-side > section{container-type:inline-size;container-name:painel}
+.painel-cards,.sheet,.g-side > section{container-type:inline-size;container-name:painel}
 /* Grade 1/2/3 cols (min ~300px): em 1120px cabem no máx. 3; nunca 4. */
 .lista-cards{
   container-type:inline-size;container-name:grade;

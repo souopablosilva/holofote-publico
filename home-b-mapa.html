@@ -39,7 +39,7 @@
 <div class="sheet-bg" id="sbg"></div><aside class="sheet" id="sheet" aria-label="Pagamentos"><div class="grab"></div><div id="sheetBody"></div></aside>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { textoSobre, boot, tituloPagina, load, pagamentos, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, tituloIa, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, montarAnosSegs } from './assets/lib.js';
+import { textoSobre, boot, tituloPagina, load, pagamentos, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, tituloIa, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, montarAnosSegs, comAno } from './assets/lib.js';
 const mun = await boot('explorar');
 tituloPagina('Explorar');
 montarAnosSegs('#anosHost', mun);
@@ -91,8 +91,8 @@ function abrir(id){ if(id==='__outros') return;
   const rows=nivel().rows.filter(p=>who(p)[0]===id).sort((a,b)=>b.bruto-a.bruto);
   const nome=who(rows[0])[1];
   document.getElementById('sheetBody').innerHTML='<div class="eyebrow">'+esc(areaNome[path[0]])+' › '+esc(path[1])+'</div><h2 style="margin:var(--s-1) 0">'+esc(nome)+'</h2><p class="kpi"><b>'+brl(rows.reduce((s,p)=>s+p.bruto,0))+'</b><span>'+int(rows.length)+' pagamentos'+(mes!==null?' em '+MESES_LONGO[mes]:' em '+mun.exercicio)+'</span></p>'+
-   (id.length>6?'<p><a class="btn ghost" href="empresa.html?id='+id+'">Ver tudo sobre quem recebeu</a></p>':'<p class="note">Salários e previdência aparecem somados por folha. O portal não mostra nomes de servidores aqui.</p>')+
-   '<h3 style="margin-top:var(--s-4)">Maiores pagamentos</h3><div class="lista-cards">'+rows.slice(0,6).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(tipoGasto(p.nat, p.desc, p.area)), titulo:esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor:brl(p.bruto), meta:metaCard(titulo(p.fav||''), dataNum(p.data)), ir:'Ver pagamento'})).join('')+'</div>';
+   (id.length>6?'<p><a class="btn ghost" href="'+comAno('empresa.html?id='+id)+'">Ver tudo sobre quem recebeu</a></p>':'<p class="note">Salários e previdência aparecem somados por folha. O portal não mostra nomes de servidores aqui.</p>')+
+   '<h3 style="margin-top:var(--s-4)">Maiores pagamentos</h3><div class="lista-cards">'+rows.slice(0,6).map(p=>cartao({href:comAno('pagamento.html?id='+p.id), olho:esc(tipoGasto(p.nat, p.desc, p.area)), titulo:esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor:brl(p.bruto), meta:metaCard(titulo(p.fav||''), dataNum(p.data)), ir:'Ver pagamento'})).join('')+'</div>';
   sheet(true);
 }
 function sheet(o){ document.getElementById('sheet').classList.toggle('open',o); document.getElementById('sbg').classList.toggle('open',o); }

@@ -119,6 +119,7 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
 <script type="module">
 import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, tipoGasto, dataNum, MESES, MESES_LONGO, comAno, anoVista, exercicioAtual, goLabel, pintarSetas, metaCard, tituloIa, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
 const mun = await boot('inicio');
+document.querySelectorAll('#main a[href="home-b-mapa.html"], #main a[href="home-a-historia.html"], #main a[href="home-c-sua-parte.html"]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
 tituloPagina();
 montarAnosSegs('#anosHost', mun);
 document.getElementById('ey').textContent = 'Prefeitura de '+mun.nome+' · '+mun.periodo.rotulo;
@@ -143,7 +144,7 @@ const mapaTitulos = titulosDoc.por_pagamento || titulosDoc;
 const nNovos = (novosDoc.ids || []).length;
 const quandoNovos = novosDoc.rotulo || mun.sinc || '';
 document.getElementById('novosLinha').innerHTML = anoVista === exercicioAtual
-  ? 'Atualizado em <b>'+esc(quandoNovos)+'</b>. <a class="go" href="atencao.html">'+goLabel('Novos desta semana: '+int(nNovos))+'</a>.'
+  ? 'Atualizado em <b>'+esc(quandoNovos)+'</b>. <a class="go" href="'+comAno('atencao.html')+'">'+goLabel('Novos desta semana: '+int(nNovos))+'</a>.'
   : 'Ano já encerrado no portal. A lista de atenção deste ano usa o histórico.';
 const orc = b.orc.bruto;
 const areas = b.areas.filter(a=>a.bruto>0);
@@ -151,11 +152,11 @@ const fmt = (v) => String(Math.round(v));
 function inteiros100(vals){ const t=vals.reduce((s,x)=>s+x,0); const q=vals.map(v=>Math.floor(v/t*100)); const r=vals.map((v,i)=>v/t*100-q[i]); let k=100-q.reduce((s,x)=>s+x,0); [...r.keys()].sort((i,j)=>r[j]-r[i]).slice(0,k).forEach(i=>q[i]++); return q; }
 document.getElementById('tot').textContent = brlShort(orc);
 const g = b.grafico;
-const grp = [...g.fatias.map(a=>({slug:a.slug,nome:a.nome,v:a.bruto,cor:a.cor,href:'area.html?a='+a.slug})), {slug:'outras',nome:g.outras.nome,v:g.outras.bruto,cor:g.outras.cor,href:'#areas'}];
+const grp = [...g.fatias.map(a=>({slug:a.slug,nome:a.nome,v:a.bruto,cor:a.cor,href:comAno('area.html?a='+a.slug)})), {slug:'outras',nome:g.outras.nome,v:g.outras.bruto,cor:g.outras.cor,href:'#areas'}];
 const q = inteiros100(grp.map(x=>x.v)); grp.forEach((x,i)=>x.q=q[i]);
 document.getElementById('lead').innerHTML = 'De cada <b>R$ 100</b> gastos, <b>R$ '+grp[0].q+'</b> foram para <b>'+esc(grp[0].nome.toLowerCase())+'</b> e <b>R$ '+grp[1].q+'</b> para <b>'+esc(grp[1].nome.toLowerCase())+'</b>. Veja o resto abaixo.';
 const W=document.getElementById('waffle'); const sq=[];
-grp.forEach((g,gi)=>{ for(let i=0;i<g.q;i++){ const e=document.createElement('i'); e.style.background=g.cor; e.dataset.g=gi; e.title=g.nome+': R$ '+g.q+' de cada R$ 100'; e.onclick=()=>{location.href=comAno(g.href)}; W.appendChild(e); sq.push(e);} });
+grp.forEach((g,gi)=>{ for(let i=0;i<g.q;i++){ const e=document.createElement('i'); e.style.background=g.cor; e.dataset.g=gi; e.title=g.nome+': R$ '+g.q+' de cada R$ 100'; e.onclick=()=>{location.href=g.href}; W.appendChild(e); sq.push(e);} });
 document.getElementById('leg').innerHTML = grp.map((g,gi)=>'<li><a href="'+g.href+'" data-g="'+gi+'"><span class="dot" style="background:'+g.cor+'"></span><span>'+esc(g.nome)+'</span><b>R$ '+g.q+'</b></a></li>').join('');
 function foco(gi){ W.classList.toggle('dim', gi!==null); sq.forEach(s=>s.classList.toggle('on', gi!==null && +s.dataset.g===gi)); }
 document.getElementById('leg').addEventListener('mouseover',e=>{const a=e.target.closest('[data-g]'); if(a) foco(+a.dataset.g);});
@@ -174,7 +175,7 @@ const cardAlerta = destaque ? (() => {
   const nomeGasto = tituloIa(mapaTitulos, iaOn, pid, destaque.descricao || '');
   const quem = titulo(destaque.nome || '');
   const meta = metaCard(quem, destaque.data ? dataNum(destaque.data) : '');
-  const href = pid ? 'gastos/' + encodeURIComponent(pid) + '.html' : 'alertas/' + encodeURIComponent(destaque.id) + '.html';
+  const href = comAno(pid ? 'gastos/' + encodeURIComponent(pid) + '.html' : 'alertas/' + encodeURIComponent(destaque.id) + '.html');
   return '<a class="card mini" id="card-holofote" href="'+href+'" aria-label="'+esc('Ver gasto: '+nomeGasto)+'"><span class="k">No holofote</span><span class="olho">'+esc(tipo)+'</span><span class="nome" title="'+esc(nomeGasto)+'">'+esc(nomeGasto)+'</span><span class="preco">'+brl(destaque.valor)+'</span><span class="meta">'+meta+'</span><span class="go">'+goLabel('Ver gasto')+'</span></a>';
 })() : '';
 const fimS=String(mun.periodo.fim); const diaFim=+fimS.slice(6); const mesIdx=+fimS.slice(4,6)-1;
@@ -183,28 +184,28 @@ const parcialMes=meses.some(m=>m.parcial);
 const svg='<svg viewBox="0 0 240 56" preserveAspectRatio="none" role="img" aria-label="Gasto em cada mês de '+mun.exercicio+'">'+meses.map((m,i)=>{const h=Math.max(3,m.orc/mx*50);return '<rect x="'+(i*20+2)+'" y="'+(54-h)+'" width="16" height="'+h+'" rx="3" fill="'+(m.parcial?'#C9CED6':'#34445A')+'"><title>'+MESES[i]+': '+brlShort(m.orc)+(m.parcial?' (até dia '+diaFim+')':'')+'</title></rect>';}).join('')+'</svg>';
 const linhasQuem=c.topEmpresas.slice(0,3).map(t=>{
   const nome=titulo(t.nome); const valor=brlShort(t.bruto);
-  return '<li><a href="empresa.html?id='+t.id+'" title="'+esc(nome)+'" aria-label="'+esc(nome)+', '+esc(valor)+'"><span class="nome">'+esc(nome)+'</span><b class="valor">'+valor+'</b></a></li>';
+  return '<li><a href="'+comAno('empresa.html?id='+t.id)+'" title="'+esc(nome)+'" aria-label="'+esc(nome)+', '+esc(valor)+'"><span class="nome">'+esc(nome)+'</span><b class="valor">'+valor+'</b></a></li>';
 }).join('');
 const notaMes=parcialMes
   ? '<span class="s">'+esc(mesLongo.charAt(0).toUpperCase()+mesLongo.slice(1))+' parcial, até '+diaPad+'/'+mesNum+'</span>'
   : '';
 document.getElementById('cards').innerHTML =
- '<a class="card mini" id="card-blocos" href="home-b-mapa.html"><span class="k">Empresas, salários e previdência</span><div class="stack" aria-hidden="true"><span style="width:'+tEmp+'%;background:'+TIPO.fornecedor[2]+'"></span><span style="width:'+tFolha+'%;background:'+TIPO.folha[2]+'"></span><span style="width:'+tIprev+'%;background:'+TIPO.iprev[2]+'"></span></div><span class="s"><span class="dot" style="background:'+TIPO.fornecedor[2]+'"></span> <b>R$ '+tEmp+'</b> empresas e serviços<br><span class="dot" style="background:'+TIPO.folha[2]+'"></span> <b>R$ '+tFolha+'</b> salários<br><span class="dot" style="background:'+TIPO.iprev[2]+'"></span> <b>R$ '+tIprev+'</b> previdência</span><span class="go">'+goLabel('Explorar')+'</span></a>'+
+ '<a class="card mini" id="card-blocos" href="'+comAno('home-b-mapa.html')+'"><span class="k">Empresas, salários e previdência</span><div class="stack" aria-hidden="true"><span style="width:'+tEmp+'%;background:'+TIPO.fornecedor[2]+'"></span><span style="width:'+tFolha+'%;background:'+TIPO.folha[2]+'"></span><span style="width:'+tIprev+'%;background:'+TIPO.iprev[2]+'"></span></div><span class="s"><span class="dot" style="background:'+TIPO.fornecedor[2]+'"></span> <b>R$ '+tEmp+'</b> empresas e serviços<br><span class="dot" style="background:'+TIPO.folha[2]+'"></span> <b>R$ '+tFolha+'</b> salários<br><span class="dot" style="background:'+TIPO.iprev[2]+'"></span> <b>R$ '+tIprev+'</b> previdência</span><span class="go">'+goLabel('Explorar')+'</span></a>'+
  '<div class="card mini" id="card-quem"><span class="k">Quem mais recebeu</span><ol>'+linhasQuem+'</ol><a class="go" href="#quem-recebeu">'+goLabel('Ver as 10 maiores')+'</a></div>'+
  cardAlerta+
- '<a class="card mini" id="card-meses" href="home-b-mapa.html"><span class="k">Gasto mês a mês</span>'+svg+'<span class="s">Média de <b>'+brlShort(media)+'</b> por mês</span>'+notaMes+'<span class="go">'+goLabel('Ver por mês')+'</span></a>';
+ '<a class="card mini" id="card-meses" href="'+comAno('home-b-mapa.html')+'"><span class="k">Gasto mês a mês</span>'+svg+'<span class="s">Média de <b>'+brlShort(media)+'</b> por mês</span>'+notaMes+'<span class="go">'+goLabel('Ver por mês')+'</span></a>';
 pintarSetas();
 // áreas
 const mxA=areas[0].bruto; const qa=areas.map(a=>a.bruto/orc*100);
 const alist=document.getElementById('alist'); let todas=false;
 const nLista=mun.listaAreas||8;
-function pintaAreas(){ alist.innerHTML=areas.slice(0,todas?areas.length:nLista).map((a,i)=>'<li><a class="row" href="area.html?a='+a.slug+'"><span class="t" title="'+esc(a.nome)+'"><span class="dot" style="background:'+corArea(a.slug)+';margin-right:var(--s-2)"></span>'+esc(a.nome)+'</span><span class="v">R$ '+fmt(qa[i])+' <span class="small muted" style="font-weight:500">de cada R$ 100</span></span><span class="s">'+brlShort(a.bruto)+' · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join(''); document.getElementById('verTodas').textContent=todas?'Ver só as '+nLista+' maiores':'Ver as '+areas.length+' áreas'; }
+function pintaAreas(){ alist.innerHTML=areas.slice(0,todas?areas.length:nLista).map((a,i)=>'<li><a class="row" href="'+comAno('area.html?a='+a.slug)+'"><span class="t" title="'+esc(a.nome)+'"><span class="dot" style="background:'+corArea(a.slug)+';margin-right:var(--s-2)"></span>'+esc(a.nome)+'</span><span class="v">R$ '+fmt(qa[i])+' <span class="small muted" style="font-weight:500">de cada R$ 100</span></span><span class="s">'+brlShort(a.bruto)+' · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join(''); document.getElementById('verTodas').textContent=todas?'Ver só as '+nLista+' maiores':'Ver as '+areas.length+' áreas'; }
 document.getElementById('verTodas').onclick=()=>{todas=!todas;pintaAreas();}; pintaAreas();
 // ranking
-const T=c.topEmpresas; document.getElementById('rank').innerHTML=T.map((t,i)=>{ const nome=titulo(t.nome); return '<li><a class="row" href="empresa.html?id='+t.id+'"><span class="t" title="'+esc(nome)+'">'+(i+1)+'. '+esc(nome)+'</span><span class="v">'+brlShort(t.bruto)+'</span><span class="s">R$ '+(t.bruto/c.brutoFornecedores*100).toFixed(1).replace('.',',')+' de cada R$ 100 pagos a empresas · '+int(t.n)+' pagamentos</span><span class="bar"><i style="width:'+(t.bruto/T[0].bruto*100)+'%"></i></span></a></li>'; }).join('');
+const T=c.topEmpresas; document.getElementById('rank').innerHTML=T.map((t,i)=>{ const nome=titulo(t.nome); return '<li><a class="row" href="'+comAno('empresa.html?id='+t.id)+'"><span class="t" title="'+esc(nome)+'">'+(i+1)+'. '+esc(nome)+'</span><span class="v">'+brlShort(t.bruto)+'</span><span class="s">R$ '+(t.bruto/c.brutoFornecedores*100).toFixed(1).replace('.',',')+' de cada R$ 100 pagos a empresas · '+int(t.n)+' pagamentos</span><span class="bar"><i style="width:'+(t.bruto/T[0].bruto*100)+'%"></i></span></a></li>'; }).join('');
 // busca
 const PR=(mun.buscas||[]).map(p=>p[0]);
-document.getElementById('prontas').innerHTML=PR.map((p,i)=>'<a class="chip" href="busca.html?p='+i+'">'+p+'</a>').join('');
+document.getElementById('prontas').innerHTML=PR.map((p,i)=>'<a class="chip" href="'+comAno('busca.html?p='+i)+'">'+p+'</a>').join('');
 // calculadora
 const valor=document.getElementById('valor');
 function calc(){ const V=Math.max(0,+valor.value||0); document.getElementById('cres').innerHTML='<div class="small muted">Se fossem '+brl(V*100)+', iriam assim:</div>'+grp.map(g=>'<div class="mrow"><span><span class="dot" style="background:'+g.cor+';margin-right:var(--s-2)"></span>'+esc(g.nome)+'</span><b>'+brl(V*100*g.v/orc)+'</b></div>').join(''); document.querySelectorAll('#vchips .chip').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===V)); }

@@ -38,7 +38,7 @@
   <div id="resumo" class="lead"></div>
   <div class="facts" id="facts"></div>
 </div>
-<div class="card holofote-emp" id="holofoteCard" hidden>
+<div class="card painel-cards holofote-emp" id="holofoteCard" hidden>
   <h3>No holofote</h3>
   <p class="small muted" style="margin:var(--s-1) 0 0">Gastos desta empresa que estão na lista de atenção neste ano.</p>
   <div class="lista-cards" id="holofote"></div>
@@ -49,7 +49,7 @@
   <div class="card"><h3>Mês a mês</h3><div id="meses"></div><h3 style="margin-top:var(--s-2)">Em que áreas</h3><div id="areas"></div></div>
 </div>
 <div class="card" style="margin-top:var(--s-4)" id="procCard"><h3>Contratos encontrados no PNCP</h3><p class="small muted" style="margin:var(--s-1) 0 0">PNCP é o portal nacional onde as prefeituras publicam contratações.</p><div id="procs"></div></div>
-<div class="card" style="margin-top:var(--s-4)"><h3>Todos os pagamentos</h3><input type="search" id="q" placeholder="Filtrar pela descrição" aria-label="Filtrar pagamentos" style="margin:var(--s-2) 0"><div class="lista-cards" id="pags"></div><button class="chip" id="mais" style="margin-top:var(--s-3)">Ver mais</button></div>
+<div class="card painel-cards" style="margin-top:var(--s-4)"><h3>Todos os pagamentos</h3><input type="search" id="q" placeholder="Filtrar pela descrição" aria-label="Filtrar pagamentos" style="margin:var(--s-2) 0"><div class="lista-cards" id="pags"></div><button class="chip" id="mais" style="margin-top:var(--s-3)">Ver mais</button></div>
 </div>
 </main>
 <script src="vendor/echarts.min.js"></script>
@@ -57,6 +57,7 @@
 import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, tituloIa, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio, goLabel, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
 
 const mun = await boot('explorar');
+document.querySelectorAll('.crumbs a[href]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
 montarAnosSegs('#anosHost', mun);
 const carregando = document.getElementById('carregando');
 const erro = document.getElementById('erro');

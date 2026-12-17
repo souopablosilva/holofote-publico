@@ -22,11 +22,9 @@ SEQUENCIA = ["2021", "2026", "2025", "2021", "2026"]
 
 
 class SeletorAnoFonte(unittest.TestCase):
-    def test_ouvinte_que_preserva_ano_ignora_segmentos(self):
+    def test_sem_ouvinte_global_de_clique_que_reescreve_ano(self):
         js = (RAIZ / "assets" / "lib.js").read_text(encoding="utf-8")
-        bloco = js.split("document.addEventListener('click'", 1)[1].split("document.addEventListener('submit'", 1)[0]
-        self.assertIn("anoVista", bloco)
-        self.assertRegex(bloco, r"a\.matches\('a\.ano-seg'\)")
+        self.assertNotIn("document.addEventListener('click'", js)
 
     def test_segmento_do_exercicio_atual_nao_leva_ano(self):
         js = (RAIZ / "assets" / "lib.js").read_text(encoding="utf-8")
@@ -146,7 +144,7 @@ class SeletorAnoE2E(unittest.TestCase):
     def test_ano_continua_preservado_nos_outros_links(self):
         page = self.browser.new_page(viewport={"width": 1280, "height": 900})
         self._abrir(page, "index.html?ano=2021")
-        page.locator(".topnav a[href='atencao.html']").click()
+        page.locator(".topnav a[href^='atencao.html']").click()
         page.wait_for_url("**/atencao.html?**", timeout=10000)
         page.wait_for_load_state("networkidle")
         page.locator("#anosSegs .ano-seg[aria-current='true']").wait_for(timeout=15000)
