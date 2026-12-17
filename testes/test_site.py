@@ -143,14 +143,17 @@ class Site(unittest.TestCase):
                     if nome == "alertas":
                         page.get_by_text("Gastos que merecem explicação").first.wait_for(timeout=5000)
                         page.get_by_text("Como classificamos").first.wait_for(timeout=5000)
+                        page.locator("#anosSegs .seg[aria-current='true']").wait_for(timeout=5000)
                         if largura < 760:
                             page.locator("#abrirFiltro").click()
                             page.locator("#tipoFiltroMovel").select_option(label="Dívida (1)")
                             page.locator("#nivelFiltroMovel").select_option("media")
                             page.locator("#aplicarFiltro").click()
                         else:
-                            page.locator("#tipoFiltro").select_option(label="Dívida (1)")
-                            page.locator("#nivelFiltro").select_option("media")
+                            page.locator("#chipTipo").click()
+                            page.locator("#popTipo button.opt", has_text="Dívida").first.click()
+                            page.locator("#chipNivel").click()
+                            page.locator("#popNivel button.opt[data-v='media']").click()
                         page.get_by_text("Nenhum gasto com esses filtros").wait_for(timeout=5000)
                         page.locator("#limparVazio").click()
                         page.locator(".ficha a.go", has_text="Ver gasto").first.wait_for(timeout=5000)

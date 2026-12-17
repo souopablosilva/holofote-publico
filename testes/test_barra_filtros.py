@@ -104,38 +104,37 @@ class BarraFiltros(unittest.TestCase):
         finally:
             page.close()
 
-    def test_holofote_usa_mesma_barra(self):
+    def test_holofote_chips_e_anos_desktop(self):
         page = self.browser.new_page(viewport={"width": 1280, "height": 900})
         try:
             page.goto(f"http://127.0.0.1:{self.port}/atencao.html", wait_until="networkidle")
-            page.locator("#periodoFiltro").wait_for(timeout=5000)
+            page.locator("#anosSegs .seg[aria-current='true']").wait_for(timeout=5000)
+            page.locator("#chipPeriodo").wait_for(timeout=5000)
             med = page.evaluate(
                 """() => {
-                  const bar = document.querySelector('.filtro-bar--holofote');
-                  const label = bar.querySelector('.campo-filtro > span');
-                  const sels = [...bar.querySelectorAll('select')];
+                  const segs = document.getElementById('anosSegs');
+                  const chips = document.getElementById('filtrosChips');
+                  const movel = document.querySelector('.barra-movel');
                   const h1 = document.querySelector('main h1');
-                  const wrap = bar.querySelector(':scope > .wrap');
-                  const hs = sels.map(s => Math.round(s.getBoundingClientRect().height));
-                  const rs = sels.map(s => getComputedStyle(s).borderRadius);
                   return {
-                    visible: getComputedStyle(bar).display !== 'none',
-                    labelL: label.getBoundingClientRect().left,
-                    h1L: h1.getBoundingClientRect().left,
-                    hs, rs,
-                    padTop: getComputedStyle(wrap).paddingTop,
-                    gap: getComputedStyle(wrap).gap || getComputedStyle(wrap).columnGap,
-                    sticky: getComputedStyle(bar).position,
+                    segs: !!segs,
+                    nAnos: segs.querySelectorAll('.seg').length,
+                    chipsDisplay: getComputedStyle(chips).display,
+                    movelDisplay: getComputedStyle(movel).display,
+                    chipH: Math.round(document.getElementById('chipPeriodo').getBoundingClientRect().height),
+                    h1: (h1 && h1.textContent || '').trim(),
                   };
                 }"""
             )
-            self.assertTrue(med["visible"])
-            self.assertAlmostEqual(med["labelL"], med["h1L"], delta=1)
-            self.assertTrue(all(h == 44 for h in med["hs"]), med["hs"])
-            self.assertTrue(all(r == "8px" for r in med["rs"]), med["rs"])
-            self.assertEqual(med["padTop"], "12px")
-            self.assertEqual(med["gap"], "16px")
-            self.assertEqual(med["sticky"], "static")
+            self.assertTrue(med["segs"])
+            self.assertGreaterEqual(med["nAnos"], 2)
+            self.assertEqual(med["chipsDisplay"], "flex")
+            self.assertEqual(med["movelDisplay"], "none")
+            self.assertEqual(med["chipH"], 40)
+            self.assertEqual(med["h1"], "No holofote")
+            page.locator("#chipTipo").click()
+            page.locator("#popTipo:not([hidden])").wait_for(timeout=3000)
+            page.locator("#popTipo button.opt").first.click()
         finally:
             page.close()
 
@@ -144,8 +143,8 @@ class BarraFiltros(unittest.TestCase):
         try:
             page.goto(f"http://127.0.0.1:{self.port}/atencao.html", wait_until="networkidle")
             page.locator("#abrirFiltro").wait_for(timeout=5000)
-            desk = page.locator("#filtrosLargos")
-            self.assertEqual(desk.evaluate("el => getComputedStyle(el).display"), "none")
+            chips = page.locator("#filtrosChips")
+            self.assertEqual(chips.evaluate("el => getComputedStyle(el).display"), "none")
             page.locator("#abrirFiltro").click()
             page.locator("#folha:not([hidden])").wait_for(timeout=3000)
             self.assertTrue(page.locator("#periodoFiltroMovel").is_visible())
