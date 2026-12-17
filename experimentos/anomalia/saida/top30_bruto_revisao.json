@@ -1,0 +1,272 @@
+[
+  {
+    "rank": 1,
+    "id": 164892,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 855678.12,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 2,
+    "id": 184005,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 1134708.72,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 3,
+    "id": 172181,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 1137261.1,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 4,
+    "id": 176983,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 1116046.91,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 5,
+    "id": 164894,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 306872.58,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 6,
+    "id": 184006,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 334155.19,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 7,
+    "id": 165010,
+    "nome": "COMPANHIA SANEAMENTO BASICO DO ESTADO DE SAO PAULO",
+    "valor_reais": 1076646.69,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "Despesa com fornecimento de água e esgoto durante exercício 2026."
+  },
+  {
+    "rank": 8,
+    "id": 184539,
+    "nome": "COMPANHIA SANEAMENTO BASICO DO ESTADO DE SAO PAULO",
+    "valor_reais": 1113733.63,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "Despesa com fornecimento de água e esgoto durante exercício 2026."
+  },
+  {
+    "rank": 9,
+    "id": 166006,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 1186926.35,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 10,
+    "id": 181629,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 1056997.85,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 11,
+    "id": 167768,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 1190640.17,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 12,
+    "id": 172684,
+    "nome": "COMPANHIA SANEAMENTO BASICO DO ESTADO DE SAO PAULO",
+    "valor_reais": 1130290.85,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "Despesa com fornecimento de água e esgoto durante exercício 2026."
+  },
+  {
+    "rank": 13,
+    "id": 176984,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 330782.94,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 14,
+    "id": 187251,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 613886.31,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 15,
+    "id": 172182,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 296782.39,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 16,
+    "id": 179325,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 953280.26,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 17,
+    "id": 170584,
+    "nome": "COMPANHIA SANEAMENTO BASICO DO ESTADO DE SAO PAULO",
+    "valor_reais": 996185.14,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "Despesa com fornecimento de água e esgoto durante exercício 2026."
+  },
+  {
+    "rank": 18,
+    "id": 174466,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 1279559.13,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 19,
+    "id": 181801,
+    "nome": "INSTITUTO NACIONAL DO SEGURO SOCIAL.",
+    "valor_reais": 1106536.45,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "FOLHA DE PAGAMENTO"
+  },
+  {
+    "rank": 20,
+    "id": 170288,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 507492.61,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 21,
+    "id": 170289,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 588722.77,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 22,
+    "id": 181630,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 330966.59,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 23,
+    "id": 187150,
+    "nome": "COMPANHIA SANEAMENTO BASICO DO ESTADO DE SAO PAULO",
+    "valor_reais": 1170787.89,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "Despesa com fornecimento de água e esgoto durante exercício 2026."
+  },
+  {
+    "rank": 24,
+    "id": 166394,
+    "nome": "COMPANHIA SANEAMENTO BASICO DO ESTADO DE SAO PAULO",
+    "valor_reais": 1138334.02,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "Despesa com fornecimento de água e esgoto durante exercício 2026."
+  },
+  {
+    "rank": 25,
+    "id": 177535,
+    "nome": "COMPANHIA SANEAMENTO BASICO DO ESTADO DE SAO PAULO",
+    "valor_reais": 1270382.61,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "Despesa com fornecimento de água e esgoto durante exercício 2026."
+  },
+  {
+    "rank": 26,
+    "id": 182177,
+    "nome": "COMPANHIA SANEAMENTO BASICO DO ESTADO DE SAO PAULO",
+    "valor_reais": 1048393.67,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "Despesa com fornecimento de água e esgoto durante exercício 2026."
+  },
+  {
+    "rank": 27,
+    "id": 186491,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 328283.68,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 28,
+    "id": 179912,
+    "nome": "COMPANHIA SANEAMENTO BASICO DO ESTADO DE SAO PAULO",
+    "valor_reais": 1129974.46,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "Despesa com fornecimento de água e esgoto durante exercício 2026."
+  },
+  {
+    "rank": 29,
+    "id": 186487,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 299017.26,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  },
+  {
+    "rank": 30,
+    "id": 179333,
+    "nome": "COMPANHIA PAULISTA DE FORCA E LUZ",
+    "valor_reais": 318872.98,
+    "filtro_ruido": "orgao_ou_concessionaria",
+    "ja_alerta": 0,
+    "descricao": "DESPESA COM SERVIÇOS DE ENERGIA ELÉTRICA, DURANTE EXERCÍCIO DE 2026."
+  }
+]
