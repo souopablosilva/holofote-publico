@@ -86,3 +86,60 @@ class EmpresaAno(unittest.TestCase):
             "2024",
         )
         page.close()
+
+    def test_facts_valores_cabem_no_card_360(self):
+        page = self.browser.new_page(viewport={"width": 360, "height": 800})
+        try:
+            page.goto(f"{self.base}/empresa.html?id={self.emp}", wait_until="networkidle")
+            page.locator("#conteudo").wait_for(timeout=15000)
+            page.locator(".facts .fact-v").first.wait_for(timeout=5000)
+            estouros = page.evaluate(
+                """() => [...document.querySelectorAll('.facts .fact-v')].map(el => {
+                  const card = el.closest('.card');
+                  const range = document.createRange();
+                  range.selectNodeContents(el);
+                  const tr = range.getBoundingClientRect();
+                  const cr = card.getBoundingClientRect();
+                  const cs = getComputedStyle(card);
+                  const padR = parseFloat(cs.paddingRight) || 0;
+                  const padL = parseFloat(cs.paddingLeft) || 0;
+                  const foraDir = tr.right > cr.right - padR + 0.5;
+                  const foraEsq = tr.left < cr.left + padL - 0.5;
+                  const cortado = el.scrollWidth > el.clientWidth + 1;
+                  return {
+                    text: (el.textContent || '').trim(),
+                    fora: foraDir || foraEsq || cortado,
+                    slack: Math.round((cr.right - padR - tr.right) * 10) / 10,
+                    padR,
+                    scrollW: el.scrollWidth,
+                    clientW: el.clientWidth,
+                  };
+                }).filter(x => x.fora)"""
+            )
+            self.assertEqual(estouros, [], estouros)
+            # breadcrumb sem o nome atual (já está no H1)
+            crumbs = page.locator(".crumbs").inner_text()
+            self.assertNotIn("Consórcio Giz&Lápis", crumbs)
+            self.assertIn("Início", crumbs)
+            self.assertIn("Quem mais recebeu", crumbs)
+            self.assertEqual(
+                page.locator(".crumbs > b:last-child").evaluate(
+                    "el => getComputedStyle(el).display"
+                ),
+                "none",
+            )
+        finally:
+            page.close()
+
+    def test_area_breadcrumb_sem_atual_em_360(self):
+        page = self.browser.new_page(viewport={"width": 360, "height": 800})
+        try:
+            page.goto(f"{self.base}/area.html?a=educacao", wait_until="networkidle")
+            page.locator("#nome").wait_for(timeout=10000)
+            nome = page.locator("#nome").inner_text().strip()
+            crumbs = page.locator(".crumbs").inner_text()
+            self.assertNotIn(nome, crumbs)
+            self.assertIn("Início", crumbs)
+            self.assertIn("Explorar", crumbs)
+        finally:
+            page.close()
