@@ -4,6 +4,7 @@
   --brand:#34445A; --brand-2:#E7EBF0; --accent:#B7791F; --warn:#A13A2E;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
   --r:12px; --r-sm:8px;
+  --shadow:0 8px 28px rgba(29,32,37,.12);
   --font:'Inter',system-ui,sans-serif; --display:'Fraunces',Georgia,serif;
   --fs-label:13px; --fs-body:16px; --fs-h1:40px; --fs-h1-m:32px;
 }
