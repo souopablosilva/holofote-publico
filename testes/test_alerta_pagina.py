@@ -535,7 +535,8 @@ class TelaGenerica(unittest.TestCase):
                         page.locator("#nivelFiltroMovel").select_option("media")
                         page.locator("#aplicarFiltro").click()
                     else:
-                        page.locator("#nivelFiltro").select_option("media")
+                        page.locator("#chipNivel").click()
+                        page.locator("#popNivel button.opt[data-v='media']").click()
                     page.get_by_text("Nenhum gasto com esses filtros").wait_for(timeout=5000)
                     page.locator("#limparVazio").click()
                     page.get_by_text("Estelar Iluminação LTDA").first.wait_for(timeout=5000)

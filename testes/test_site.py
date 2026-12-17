@@ -127,7 +127,8 @@ class Site(unittest.TestCase):
                 with self.subTest(pagina=nome, largura=largura):
                     del erros[:]
                     page.goto(base + caminho, wait_until="networkidle")
-                    page.get_by_text(texto, exact=False).first.wait_for(timeout=15000)
+                    # Evita o topnav oculto no mobile (ex.: "Comparar anos").
+                    page.locator("main").get_by_text(texto, exact=False).first.wait_for(timeout=15000)
                     if nome == "home":
                         page.get_by_text("Holofote Público").first.wait_for(timeout=5000)
                         self.assertIn("Holofote Público · Paulínia", page.title())
