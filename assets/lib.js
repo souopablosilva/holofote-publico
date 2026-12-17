@@ -313,7 +313,8 @@ const ICON = {
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
   map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="10" height="11" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="11" width="6" height="10" rx="1.5"/><rect x="3" y="16" width="10" height="5" rx="1.5"/></svg>',
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
-  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>'
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>',
+  trend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M5 15l4-5 4 3 5-7"/><path d="M15 6h4v4"/></svg>'
 };
 export const MARCA = 'Holofote Público';
 export function marcaComCidade(m){
@@ -389,7 +390,13 @@ export async function boot(active){
 export function chrome(active, m){
   m = m || municipio;
   const t = m.textos;
-  const nav = [['inicio','index.html','Início','home'],['explorar','home-b-mapa.html','Explorar','map'],['buscar','busca.html','Buscar','search'],['atencao','atencao.html','No holofote','alert']];
+  const nav = [
+    ['inicio','index.html','Início','home'],
+    ['explorar','home-b-mapa.html','Explorar','map'],
+    ['buscar','busca.html','Buscar','search'],
+    ['atencao','atencao.html','No holofote','alert'],
+    ['comparar','tendencia.html','Comparar anos','trend'],
+  ];
   const anos = m.anos || [];
   // Lista No holofote tem filtro de período próprio; páginas de gasto mantêm só o ano.
   const semAnoBar = active === 'atencao' && !document.querySelector('main.gasto');
@@ -398,24 +405,19 @@ export function chrome(active, m){
   const ajudaParcial = (metaAno.parcial && fim.length >= 8)
     ? `<p class="ano-ajuda">Até ${+fim.slice(6, 8)}/${fim.slice(4, 6)}</p>`
     : '';
-  // Link só em Início e Explorar (não em empresa/área/busca, que reusam o chrome).
-  const path = (location.pathname || '').split('/').pop() || '';
-  const comComparar = path === 'index.html' || path === '' || path === 'home-b-mapa.html';
-  const acaoComparar = comComparar
-    ? `<div class="filtro-bar-acao"><a class="go" href="tendencia.html">${goLabel('Comparar anos')}</a></div>`
-    : '';
+  // Comparar anos fica só no menu (topnav/tabbar), nunca na barra de ano.
   const barra = (!semAnoBar && anos.length > 1)
     ? `<div class="filtro-bar ano-bar" aria-label="Filtro de ano"><div class="wrap"><label class="campo-filtro campo-ano"><span>Ano</span><select id="anoSel" aria-label="Ano dos gastos">${anos.map(a => {
         const ano = String(a.ano);
         const marca = ano === String(m.exercicio) ? ' selected' : '';
         return `<option value="${ano}"${marca}>${ano}</option>`;
-      }).join('')}</select>${ajudaParcial}</label>${acaoComparar}</div></div>`
+      }).join('')}</select>${ajudaParcial}</label></div></div>`
     : '';
   if (active) document.body.dataset.pagina = active;
   document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ir para o conteúdo</a>
   <header class="top"><div class="wrap"><a class="logo" href="index.html"><img class="marca" src="assets/marca.svg" alt="" width="28" height="28">${esc(MARCA)} <small>${esc(m.nome || '')}</small></a>
   <nav class="topnav" aria-label="Principal">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${n[2]}</a>`).join('')}</nav></div></header>
   <div class="disclaimer">${esc(t.disclaimer)} · <a href="${esc(m.portal.url)}" rel="noopener">${esc(m.portal.nome)}</a></div>${barra}`);
-  document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Atalhos">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${ICON[n[3]]}${n[2]}</a>`).join('')}</nav>
+  document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Atalhos">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${ICON[n[3]]}<span>${n[2]==='Comparar anos'?'Comparar':n[2]}</span></a>`).join('')}</nav>
   <footer><div class="wrap">${esc(t.rodape)}</div></footer>`);
 }

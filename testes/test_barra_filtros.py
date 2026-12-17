@@ -48,8 +48,8 @@ class BarraFiltros(unittest.TestCase):
                   const sel = document.querySelector('.filtro-bar select, .ano-bar select');
                   const h1 = document.querySelector('main h1, #main h1');
                   const wrapBar = document.querySelector('.filtro-bar > .wrap, .ano-bar > .wrap');
-                  const acao = document.querySelector('.filtro-bar-acao a.go');
                   const cs = getComputedStyle(sel);
+                  const navCmp = [...document.querySelectorAll('.topnav a')].some(a => /Comparar/.test(a.textContent || ''));
                   return {
                     labelL: label.getBoundingClientRect().left,
                     h1L: h1.getBoundingClientRect().left,
@@ -58,9 +58,8 @@ class BarraFiltros(unittest.TestCase):
                     padTop: getComputedStyle(wrapBar).paddingTop,
                     gap: getComputedStyle(wrapBar).gap || getComputedStyle(wrapBar).columnGap,
                     sticky: getComputedStyle(document.querySelector('.filtro-bar')).position,
-                    comparar: !!acao,
-                    acaoMid: acao ? (acao.getBoundingClientRect().top + acao.getBoundingClientRect().height / 2) : null,
-                    selMid: sel.getBoundingClientRect().top + sel.getBoundingClientRect().height / 2,
+                    compararNaBarra: !!document.querySelector('.filtro-bar-acao'),
+                    compararNoNav: navCmp,
                   };
                 }"""
             )
@@ -70,8 +69,8 @@ class BarraFiltros(unittest.TestCase):
             self.assertEqual(med["padTop"], "12px")
             self.assertIn(med["gap"], ("16px", "normal"))
             self.assertEqual(med["sticky"], "static")
-            self.assertTrue(med["comparar"])
-            self.assertAlmostEqual(med["acaoMid"], med["selMid"], delta=2)
+            self.assertFalse(med["compararNaBarra"])
+            self.assertTrue(med["compararNoNav"])
         finally:
             page.close()
 
