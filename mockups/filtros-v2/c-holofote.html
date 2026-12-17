@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C · Holofote</title>
+<link rel="stylesheet" href="_craft.css">
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><span class="mark" aria-hidden="true"></span>Holofote Público</a>
+  <span class="rel" style="display:inline-flex;align-items:center">
+      <button type="button" class="ctx" id="ctxBtn" aria-haspopup="listbox" aria-expanded="false">Paulínia · <strong>2026</strong> <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="popover" id="anoPop" role="listbox" hidden>
+        <button type="button" class="op" aria-current="true"><span>2026 · até 10/12</span><span class="tot">R$ 2,56 bi</span></button>
+        <button type="button" class="op"><span>2025</span><span class="tot">R$ 2,41 bi</span></button>
+        <button type="button" class="op"><span>2024</span><span class="tot">R$ 2,18 bi</span></button>
+        <p class="hint">Troca o ano em todas as telas.</p>
+      </div>
+    </span>
+  <nav class="topnav" aria-label="Principal"><a href="#" >Início</a><a href="#" >Explorar</a><a href="#" >Buscar</a><a href="#" aria-current=page>No holofote</a><a href="#" >Comparar anos</a></nav>
+</div></header>
+<main class="wrap">
+
+<p class="tag">Direção C · No holofote · v2</p>
+<header class="page">
+  <p class="kicker">Atenção · 2026</p>
+  <h1>Gastos que merecem explicação</h1>
+  <p class="support">156 gastos · 12 novos esta semana</p>
+  <div class="info" id="info">
+  <div class="info-row">
+    <div class="info-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></div>
+    <div class="info-body">
+      <p class="info-line">É um ponto de atenção, não uma acusação.</p>
+      <button type="button" class="details-btn" id="discBtn" aria-expanded="false" aria-controls="discPanel">
+        Como classificamos <svg class="chev" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3.5 9 7 5 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="details-panel" id="discPanel" hidden>
+        <ul class="legend">
+          <li><span class="dot alta" aria-hidden="true"></span><span><b>Atenção alta</b>Valor alto e pouco contexto no portal.</span></li>
+          <li><span class="dot media" aria-hidden="true"></span><span><b>Atenção média</b>Há sinal de risco, mas o caso admite leitura.</span></li>
+          <li><span class="dot baixa" aria-hidden="true"></span><span><b>Em acompanhamento</b>Vale olhar, sem urgência.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+  <div class="toolbar desk" id="toolbar">
+  <label class="field"><span>Período</span><select aria-label="Período"><option>Todo o ano</option><option>Últimos 30 dias</option><option>Esta semana</option></select></label>
+  <label class="field"><span>Tipo de gasto</span><select aria-label="Tipo"><option>Todos</option><option>Emergência</option><option>Medicamento</option></select></label>
+  <label class="field"><span>Nível de atenção</span><select aria-label="Nível"><option>Todos</option><option>Alta</option><option>Média</option></select></label>
+  
+<p class="summary">Ativos: Todo o ano · Emergência · <a href="#" style="font-weight:600">Limpar</a></p></div>
+<div class="filtros-mob">
+  <button type="button" class="btn-filtros" id="abrirFiltro">Filtros <span class="badge">2</span></button>
+  <p class="resumo">Todo o ano · Emergência</p>
+</div>
+</header>
+<div class="lista">
+  <article class="ficha"><p class="olho">Emergência</p><p class="nome">Decoração natalina na área central</p><p class="preco">R$ 3.210.362,70</p><p class="meta">Empresa Alfa · 12/11 · Atenção alta</p><a class="go" href="#">Ver gasto <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></article>
+  <article class="ficha"><p class="olho">Medicamento</p><p class="nome">Fluticasona</p><p class="preco">R$ 842.110,00</p><p class="meta">Farmácia Beta · 03/10 · Atenção média</p><a class="go" href="#">Ver gasto <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></article>
+</div>
+
+</main>
+<div class="sheet-bg" id="sheetBg" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTit" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <h2 id="sheetTit">Filtros</h2>
+  <label class="field"><span>Período</span><select><option>Todo o ano</option><option selected>Últimos 30 dias</option></select></label>
+  <label class="field"><span>Tipo de gasto</span><select><option>Todos</option><option selected>Emergência</option></select></label>
+  <label class="field"><span>Nível de atenção</span><select><option selected>Todos</option><option>Alta</option></select></label>
+  <div class="acoes"><button type="button" class="btn ghost" id="limpar">Limpar</button><button type="button" class="btn" id="aplicar">Ver 38 gastos</button></div>
+</div>
+<nav class="tabbar" style="grid-template-columns:repeat(5,1fr)" aria-label="Atalhos"><a href="#" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a><a href="#" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="10" height="11" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="11" width="6" height="10" rx="1.5"/><rect x="3" y="16" width="10" height="5" rx="1.5"/></svg>Explorar</a><a href="#" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar</a><a href="#" aria-current=page><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>Holofote</a><a href="#" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16l5-5 4 4 7-8"/><path d="M14 7h6v6"/></svg>Comparar</a></nav>
+
+<script>
+const disc=document.getElementById('discBtn'), panel=document.getElementById('discPanel');
+if(disc&&panel){
+  disc.onclick=()=>{const o=disc.getAttribute('aria-expanded')==='true';disc.setAttribute('aria-expanded',String(!o));panel.hidden=o;};
+}
+const bg=document.getElementById('sheetBg'), sh=document.getElementById('sheet');
+function openSheet(on){if(bg)bg.hidden=!on;if(sh)sh.hidden=!on;}
+document.getElementById('abrirFiltro')?.addEventListener('click',()=>openSheet(true));
+document.getElementById('aplicar')?.addEventListener('click',()=>openSheet(false));
+bg?.addEventListener('click',()=>openSheet(false));
+if(new URLSearchParams(location.search).get('sheet')==='1') openSheet(true);
+if(new URLSearchParams(location.search).get('disc')==='1' && disc && panel){disc.setAttribute('aria-expanded','true');panel.hidden=false;}
+const anoBtn=document.getElementById('anoBtn')||document.getElementById('ctxBtn');
+const pop=document.getElementById('anoPop');
+if(anoBtn&&pop){
+  if(new URLSearchParams(location.search).get('open')==='1'){pop.hidden=false;anoBtn.setAttribute('aria-expanded','true');}
+  anoBtn.onclick=()=>{const o=pop.hidden;pop.hidden=!o;anoBtn.setAttribute('aria-expanded',String(o));};
+}
+</script>
+
+</body></html>

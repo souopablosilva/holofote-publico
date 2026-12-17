@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B · Empresa</title>
+<link rel="stylesheet" href="_craft.css">
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><span class="mark" aria-hidden="true"></span>Holofote Público <small>Paulínia</small></a>
+  
+  <nav class="topnav" aria-label="Principal"><a href="#" aria-current=page>Início</a><a href="#" >Explorar</a><a href="#" >Buscar</a><a href="#" >No holofote</a></nav>
+</div></header>
+<main class="wrap">
+
+<p class="tag">Direção B · Empresa · v2</p>
+<section class="emp">
+  <nav class="crumbs"><a href="#">Início</a><span>›</span><a href="#">Quem mais recebeu</a><span>›</span><b>Consórcio Giz&amp;Lápis</b></nav>
+  <p class="rank">Nº 1 entre 1.573 fornecedores</p>
+  <h1>Consórcio Giz&amp;Lápis</h1>
+  <p class="doc">CNPJ 54.531.556/0001-33</p>
+  <div class="seg-bar" role="tablist" aria-label="Ano desta empresa" id="anos" style="margin-top:16px">
+    <button type="button" class="seg">2023</button>
+    <button type="button" class="seg">2025</button>
+    <button type="button" class="seg" aria-current="true">2026</button>
+    <button type="button" class="seg cmp">Comparar</button>
+  </div>
+  <p class="valor">R$ 99,2 milhões</p>
+  <p class="meta">148 pagamentos em 2026, de 12 de janeiro a 4 de dezembro.</p>
+</section>
+
+</main>
+
+<nav class="tabbar" style="grid-template-columns:repeat(4,1fr)" aria-label="Atalhos"><a href="#" aria-current=page><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a><a href="#" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="10" height="11" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="11" width="6" height="10" rx="1.5"/><rect x="3" y="16" width="10" height="5" rx="1.5"/></svg>Explorar</a><a href="#" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar</a><a href="#" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>Holofote</a></nav>
+
+<script>
+const disc=document.getElementById('discBtn'), panel=document.getElementById('discPanel');
+if(disc&&panel){
+  disc.onclick=()=>{const o=disc.getAttribute('aria-expanded')==='true';disc.setAttribute('aria-expanded',String(!o));panel.hidden=o;};
+}
+const bg=document.getElementById('sheetBg'), sh=document.getElementById('sheet');
+function openSheet(on){if(bg)bg.hidden=!on;if(sh)sh.hidden=!on;}
+document.getElementById('abrirFiltro')?.addEventListener('click',()=>openSheet(true));
+document.getElementById('aplicar')?.addEventListener('click',()=>openSheet(false));
+bg?.addEventListener('click',()=>openSheet(false));
+if(new URLSearchParams(location.search).get('sheet')==='1') openSheet(true);
+if(new URLSearchParams(location.search).get('disc')==='1' && disc && panel){disc.setAttribute('aria-expanded','true');panel.hidden=false;}
+const anoBtn=document.getElementById('anoBtn')||document.getElementById('ctxBtn');
+const pop=document.getElementById('anoPop');
+if(anoBtn&&pop){
+  if(new URLSearchParams(location.search).get('open')==='1'){pop.hidden=false;anoBtn.setAttribute('aria-expanded','true');}
+  anoBtn.onclick=()=>{const o=pop.hidden;pop.hidden=!o;anoBtn.setAttribute('aria-expanded',String(o));};
+}
+</script>
+
+</body></html>
