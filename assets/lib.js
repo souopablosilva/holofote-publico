@@ -174,6 +174,20 @@ export function duasLinhas(texto, limite = 88){
   const base = (esp > 40 ? corte.slice(0, esp) : corte).replace(/[\s.,;:–-]+$/, '');
   return base + '…';
 }
+export const SETA = '<svg class="seta" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+export function goLabel(texto){
+  const t = String(texto || '').replace(/\s*→\s*$/, '').trim();
+  return esc(t) + ' ' + SETA;
+}
+export function pintarSetas(raiz = document){
+  raiz.querySelectorAll('a.go, span.go').forEach(el => {
+    if (el.querySelector('svg.seta')) return;
+    if (el.children.length) return;
+    const t = (el.textContent || '').replace(/\s*→\s*$/, '').trim();
+    if (!t) return;
+    el.innerHTML = goLabel(t);
+  });
+}
 export function cartao({ href, olho, titulo, valor, meta, ir }){
   const nomeCheio = String(titulo || '').replace(/<[^>]+>/g, '');
   return '<a class="ficha" href="'+href+'"><p class="olho">'+olho+'</p><p class="nome" title="'+esc(nomeCheio)+'">'+titulo+'</p><p class="preco">'+valor+'</p><p class="meta">'+meta+'</p><p class="ir">'+ir+'</p></a>';
@@ -265,6 +279,7 @@ export async function boot(active){
   chrome(active, m);
   ligarAno();
   tituloPagina();
+  pintarSetas();
   return m;
 }
 export function chrome(active, m){
@@ -281,7 +296,7 @@ export function chrome(active, m){
     : '';
   // Comparar anos fica só em Início e Explorar (conteúdo da página), nunca na sub-barra.
   const barra = (!semAnoBar && anos.length > 1)
-    ? `<div class="ano-bar"><div class="wrap"><label class="campo-ano"><span>Ano</span><select id="anoSel" aria-label="Ano dos gastos">${anos.map(a => {
+    ? `<div class="filtro-bar ano-bar" aria-label="Filtro de ano"><div class="wrap"><label class="campo-filtro campo-ano"><span>Ano</span><select id="anoSel" aria-label="Ano dos gastos">${anos.map(a => {
         const ano = String(a.ano);
         const marca = ano === String(m.exercicio) ? ' selected' : '';
         return `<option value="${ano}"${marca}>${ano}</option>`;
