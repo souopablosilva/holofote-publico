@@ -44,6 +44,8 @@ _PREFIXOS = (
 )
 _MIUDAS = {"de", "da", "do", "das", "dos", "e", "em", "para", "com", "a", "o", "na", "no"}
 _CORTA = _MIUDAS | {"medindo", "incluindo", "conforme", "aproximadamente", "minimo", "mínimo"}
+# Cauda incompleta após tirar letra solta (ex.: "tamanho g", "classe i", "cond c").
+_CAUDA = {"tamanho", "tam", "cond", "classe", "tipo", "modelo", "grau", "x"}
 
 
 def _dobrar(texto):
@@ -81,16 +83,54 @@ def titulo_limpo(desc):
     return _frase(miolo)
 
 
+def _cortar_curtas(palavras):
+    """≤6 palavras; tira miúdas, letra solta (exceto unidade após número) e cauda incompleta."""
+    curtas = list(palavras[:6])
+    while len(curtas) > 1:
+        last = _dobrar(curtas[-1]).strip(".,;-")
+        prev = _dobrar(curtas[-2]).strip(".,;-") if len(curtas) > 1 else ""
+        if last in _CORTA or last in _CAUDA:
+            curtas.pop()
+            continue
+        if len(last) == 1 and last.isalpha():
+            if re.search(r"\d$", prev):
+                break
+            curtas.pop()
+            continue
+        break
+    return curtas
+
+
 def titulo_ia_de(desc):
     """Até 6 palavras. É o título que a camada de IA grava no arquivo."""
     miolo = _miolo(desc)
     palavras = [p for p in re.split(r"\s+", miolo) if p]
     if not palavras:
         return "Pagamento sem descrição"
-    curtas = palavras[:6]
-    while len(curtas) > 1 and _dobrar(curtas[-1]).strip(".,;-") in _CORTA:
-        curtas.pop()
+    curtas = _cortar_curtas(palavras)
     return _frase(" ".join(curtas)).rstrip(".,;")
+
+
+def limpar_titulo_gravado(titulo):
+    """Remove token solto/cauda incompleta de um título já gravado (preserva sufixo – dd/mm)."""
+    bruto = str(titulo or "").strip()
+    if not bruto:
+        return bruto
+    sufixo = ""
+    base = bruto
+    if "–" in bruto:
+        base, _, rest = bruto.partition("–")
+        base = base.strip()
+        sufixo = " – " + rest.strip()
+    palavras = [p for p in re.split(r"\s+", base) if p]
+    if not palavras:
+        return bruto
+    curtas = _cortar_curtas(palavras)
+    # Mantém a grafia já gravada; só corta a cauda.
+    novo = " ".join(curtas).rstrip(" .,;-")
+    if not novo:
+        return bruto
+    return novo + sufixo
 
 
 def carregar(caminho):

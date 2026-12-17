@@ -107,6 +107,25 @@ class TitulosIa(unittest.TestCase):
         t = titulo_ia_de("contratação de empresa especializada para a realização da conservação de cemitérios municipais com equipe")
         self.assertLessEqual(len(t.split()), 6)
 
+    def test_titulo_ia_tira_letra_solta(self):
+        from pipeline.titulos import limpar_titulo_gravado
+        self.assertEqual(
+            titulo_ia_de("FISIOTERAPIA NEUROMENTAL INFANTIL I"),
+            "Fisioterapia neuromental infantil",
+        )
+        self.assertEqual(
+            limpar_titulo_gravado("Fisioterapia neuromotor infantil i"),
+            "Fisioterapia neuromotor infantil",
+        )
+        self.assertEqual(
+            limpar_titulo_gravado("Cateter venoso média permanência 22 g"),
+            "Cateter venoso média permanência 22 g",
+        )
+        self.assertEqual(
+            limpar_titulo_gravado("Rateio do consórcio – 12/01"),
+            "Rateio do consórcio – 12/01",
+        )
+
     def test_limpar_porque_tira_metodo(self):
         bruto = (
             "Merece explicação (leitura da descrição, nota 92): Decoração de Natal. "

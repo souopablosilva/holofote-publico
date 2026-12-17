@@ -202,6 +202,19 @@ class Cards(unittest.TestCase):
                         self.assertTrue(h["aria"].startswith("Ver gasto: "), h["aria"])
                         self.assertNotIn("atenção", (h.get("metaTxt") or "").lower())
                         self.assertIn("atenção", (h.get("olhoTxt") or "").lower())
+                        # Meta empilhada: empresa e data, sem · solto no texto.
+                        meta_txt = h.get("metaTxt") or ""
+                        self.assertNotRegex(meta_txt, r"·\s*\d{2}/\d{2}")
+                        self.assertNotIn("·", meta_txt)
+                    if largura >= 760 and hol:
+                        flex = [h for h in hol if h["cardMode"] != "grid"]
+                        if flex:
+                            # Card mais alto da amostra: vão meta→go ≈ 16px (não 60+).
+                            self.assertLessEqual(
+                                min(h["metaGo"] for h in flex),
+                                20,
+                                f"vão do card mais cheio ainda grande em {largura}px: {flex}",
+                            )
                 finally:
                     page.close()
 

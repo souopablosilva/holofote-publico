@@ -35,6 +35,10 @@ class TituloNome(unittest.TestCase):
         self.assertEqual(titulo_nome("OBRAS SP LTDA"), "Obras SP LTDA")
         self.assertNotEqual(titulo_nome("CONSORCIO INT. DE SAUDE")[-20:], "INT. DE Saúde")
         self.assertIn("Int. de Saúde", titulo_nome("CONSORCIO INT. DE SAUDE"))
+        self.assertEqual(
+            titulo_nome("SOCIEDADE CAMPINEIRA DE EDUCACAO E INSTRUCAO - PUC"),
+            "Sociedade Campineira de Educacao e Instrucao - PUC",
+        )
 
     def test_estudios_e_plural_da_cidade(self):
         self.assertEqual(

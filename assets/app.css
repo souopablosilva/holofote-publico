@@ -186,13 +186,14 @@ input[type=range]{width:100%;accent-color:var(--brand);height:var(--s-6)}
 .ficha > .go::after{content:"";position:absolute;inset:0;z-index:1;border-radius:var(--r)}
 .ficha > .go:focus,.ficha > .go:focus-visible{outline:none}
 .ficha .olho{margin:0;text-transform:none;letter-spacing:0;font-size:var(--fs-xs);font-weight:700;color:var(--ink2);line-height:1.3}
-/* Título ≤6 palavras: até 2 linhas, sem reticências. */
-.ficha .nome{margin:var(--s-2) 0 0;font-weight:700;font-size:var(--fs-sm);line-height:1.3;overflow:visible;overflow-wrap:anywhere;white-space:normal}
+/* Título ≤6 palavras: reserva 2 linhas p/ alinhar a linha sem vão enorme no rodapé. */
+.ficha .nome{margin:var(--s-2) 0 0;font-weight:700;font-size:var(--fs-sm);line-height:1.3;overflow:visible;overflow-wrap:anywhere;white-space:normal;min-height:calc(1.3em * 2)}
 .ficha .preco{margin:var(--s-3) 0 0;font-family:var(--display);font-weight:700;font-size:var(--fs-md);line-height:1.1;color:var(--warn);white-space:nowrap;font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:normal}
-/* Meta: empresa pode quebrar; data sempre visível. */
-.ficha .meta{margin:var(--s-1) 0 0;color:var(--ink2);font-size:var(--fs-xs);font-weight:400;text-transform:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:0;overflow:visible}
-.ficha .meta .meta-emp{min-width:0;overflow-wrap:anywhere}
-.ficha .meta .meta-sep,.ficha .meta .meta-data{flex:none;white-space:nowrap}
+/* Meta: empresa numa linha, data (nowrap) na seguinte — sem · solto. */
+.ficha .meta{margin:var(--s-1) 0 0;color:var(--ink2);font-size:var(--fs-xs);font-weight:400;text-transform:none;display:flex;flex-direction:column;align-items:flex-start;gap:0;overflow:visible}
+.ficha .meta .meta-emp{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.ficha .meta .meta-data{flex:none;white-space:nowrap}
+.ficha .meta .meta-sep{display:none}
 /* Painel estreito: empilhado — título inteiro em cima; valor + meta embaixo. Sem reticências. */
 @container painel (max-width:559px){
   .lista-cards{gap:0;margin-top:var(--s-2);grid-template-columns:1fr}
@@ -209,7 +210,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:var(--s-6)}
   .lista-cards > .ficha .olho{display:none}
   .lista-cards > .ficha .nome{
     margin:0;font-size:var(--fs-sm);font-weight:600;
-    overflow:visible;white-space:normal;overflow-wrap:anywhere;
+    overflow:visible;white-space:normal;overflow-wrap:anywhere;min-height:0;
   }
   .lista-cards > .ficha .preco{
     margin:var(--s-1) 0 0;align-self:flex-start;

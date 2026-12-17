@@ -187,6 +187,31 @@ _SIGLAS = {
     "onu": "ONU",
     "ue": "UE",
     "eu": "EU",
+    "puc": "PUC",
+    "usp": "USP",
+    "unicamp": "UNICAMP",
+    "unesp": "UNESP",
+    "ufrj": "UFRJ",
+    "ufmg": "UFMG",
+    "ibge": "IBGE",
+    "inss": "INSS",
+    "fgts": "FGTS",
+    "pis": "PIS",
+    "cofins": "COFINS",
+    "icms": "ICMS",
+    "iss": "ISS",
+    "tce": "TCE",
+    "tcu": "TCU",
+    "stf": "STF",
+    "stj": "STJ",
+    "trf": "TRF",
+    "mpf": "MPF",
+    "mpe": "MPE",
+    "sus": "SUS",
+    "samu": "SAMU",
+    "cras": "CRAS",
+    "creas": "CREAS",
+    "iprev": "IPREV",
 }
 _ACENTOS = {
     "consorcio": "Consórcio",
@@ -336,7 +361,7 @@ _SETA_SVG = (
 
 
 def _meta_card(empresa, data):
-    """Empresa pode quebrar; data sempre visível (sem reticências na data)."""
+    """Empresa numa linha, data (nowrap) na seguinte — sem ponto solto na quebra."""
     emp = str(empresa or "").strip()
     dt = str(data or "").strip()
     if not emp and not dt:
@@ -347,7 +372,6 @@ def _meta_card(empresa, data):
         return f'<span class="meta-data">{_e(dt)}</span>'
     return (
         f'<span class="meta-emp">{_e(emp)}</span>'
-        f'<span class="meta-sep"> · </span>'
         f'<span class="meta-data">{_e(dt)}</span>'
     )
 

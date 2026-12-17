@@ -74,7 +74,11 @@ const SIGLAS_NOME = {
   ltda:'LTDA', 'ltda.':'LTDA', 's/a':'S/A', 's.a':'S.A.', 's.a.':'S.A.', sa:'S.A.',
   me:'ME', epp:'EPP', eireli:'EIRELI', mei:'MEI',
   cnpj:'CNPJ', cpf:'CPF', sp:'SP', rj:'RJ', mg:'MG',
-  spe:'SPE', ong:'ONG', onu:'ONU', ue:'UE', eu:'EU'
+  spe:'SPE', ong:'ONG', onu:'ONU', ue:'UE', eu:'EU',
+  puc:'PUC', usp:'USP', unicamp:'UNICAMP', unesp:'UNESP', ufrj:'UFRJ', ufmg:'UFMG',
+  ibge:'IBGE', inss:'INSS', fgts:'FGTS', pis:'PIS', cofins:'COFINS', icms:'ICMS', iss:'ISS',
+  tce:'TCE', tcu:'TCU', stf:'STF', stj:'STJ', trf:'TRF', mpf:'MPF', mpe:'MPE',
+  sus:'SUS', samu:'SAMU', cras:'CRAS', creas:'CREAS', iprev:'IPREV'
 };
 const ACENTOS_NOME = {
   consorcio:'Consórcio', consorcios:'Consórcios',
@@ -166,6 +170,27 @@ const _PREFIXOS_TITULO = [
   'locacao de ',
 ];
 const _MIUDAS_TITULO = new Set(['de','da','do','das','dos','e','em','para','com','a','o','na','no','medindo','incluindo','conforme','aproximadamente','minimo','mínimo']);
+const _CAUDA_TITULO = new Set(['tamanho','tam','cond','classe','tipo','modelo','grau','x']);
+function cortarTituloCurto(palavras){
+  let curtas = palavras.slice(0, 6);
+  while (curtas.length > 1) {
+    const last = semAcento(curtas[curtas.length - 1]).replace(/[.,;\-]+$/g, '');
+    const prev = curtas.length > 1
+      ? semAcento(curtas[curtas.length - 2]).replace(/[.,;\-]+$/g, '')
+      : '';
+    if (_MIUDAS_TITULO.has(last) || _CAUDA_TITULO.has(last)) {
+      curtas.pop();
+      continue;
+    }
+    if (last.length === 1 && /[a-z]/i.test(last)) {
+      if (/\d$/.test(prev)) break;
+      curtas.pop();
+      continue;
+    }
+    break;
+  }
+  return curtas;
+}
 export function tituloIa(mapa, iaOn, pid, desc){
   if (iaOn && mapa && mapa[String(pid)]) return mapa[String(pid)];
   let bruto = String(desc || '').split('|')[0].trim();
@@ -181,8 +206,7 @@ export function tituloIa(mapa, iaOn, pid, desc){
   bruto = (bruto.split(/[:;,.]/)[0] || '').replace(/\s+/g, ' ').trim().replace(/^[.\s;,]+|[.\s;,]+$/g, '');
   if (!bruto) return 'Pagamento sem descrição';
   const palavras = bruto.split(/\s+/).filter(Boolean);
-  let curtas = palavras.slice(0, 6);
-  while (curtas.length > 1 && _MIUDAS_TITULO.has(semAcento(curtas[curtas.length - 1]).replace(/[.,;\-]+$/g, ''))) curtas.pop();
+  const curtas = cortarTituloCurto(palavras);
   const t = curtas.join(' ').replace(/[.,;]+$/g, '');
   return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
 }
@@ -250,14 +274,14 @@ export function pintarSetas(raiz = document){
     el.innerHTML = goLabel(t);
   });
 }
-/** Meta do card: empresa pode quebrar; data sempre visível (sem reticências na data). */
+/** Meta do card: empresa numa linha, data (nowrap) na seguinte — sem ponto solto na quebra. */
 export function metaCard(empresa, data){
   const emp = String(empresa || '').trim();
   const dt = String(data || '').trim();
   if (!emp && !dt) return '';
   if (!dt) return '<span class="meta-emp">'+esc(emp)+'</span>';
   if (!emp) return '<span class="meta-data">'+esc(dt)+'</span>';
-  return '<span class="meta-emp">'+esc(emp)+'</span><span class="meta-sep"> · </span><span class="meta-data">'+esc(dt)+'</span>';
+  return '<span class="meta-emp">'+esc(emp)+'</span><span class="meta-data">'+esc(dt)+'</span>';
 }
 export function cartao({ href, olho, titulo, valor, meta, ir }){
   const nomeCheio = String(titulo || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
