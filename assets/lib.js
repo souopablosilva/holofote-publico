@@ -433,7 +433,7 @@ function ligarAno() {
   document.addEventListener('click', (ev) => {
     if (!anoVista || anoVista === exercicioAtual) return;
     const a = ev.target.closest('a[href]');
-    if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || a.target === '_blank') return;
+    if (!a || a.matches('a.ano-seg') || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || a.target === '_blank') return;
     const href = a.getAttribute('href');
     if (!href || href.startsWith('#') || /^(mailto:|https?:|tel:)/.test(href)) return;
     let url;
