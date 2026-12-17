@@ -5,3 +5,7 @@ __pycache__/
 *.pyc
 .DS_Store
 cache/
+*.sqlite
+var/rotulagem/
+experimentos/anomalia/.venv/
+

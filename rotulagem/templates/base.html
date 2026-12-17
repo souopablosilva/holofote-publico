@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Rotulagem{% endblock %} — Holofote Público</title>
+<link rel="stylesheet" href="/static/rotulo.css">
+{% block head %}{% endblock %}
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="{% if usuario %}/fila{% else %}/entrar{% endif %}">
+    <img class="marca" src="/static/marca.svg" alt="" width="28" height="28">
+    Holofote Público <small>{{ municipio_nome }}</small>
+  </a>
+  {% if usuario %}
+  <nav class="topnav" aria-label="Área">
+    <a href="/fila" {% if request.url.path.startswith('/fila') or request.url.path.startswith('/gasto') %}aria-current="page"{% endif %}>Fila</a>
+    {% if usuario.papel == 'admin' %}
+    <a href="/admin/progresso" {% if request.url.path.startswith('/admin/progresso') %}aria-current="page"{% endif %}>Progresso</a>
+    <a href="/admin/convidar" {% if request.url.path.startswith('/admin/convidar') %}aria-current="page"{% endif %}>Equipe</a>
+    <span class="voce">Você é admin</span>
+    {% endif %}
+    <form method="post" action="/sair" style="display:inline;margin:0">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit" class="link-sair" style="appearance:none;border:0;background:none;font:500 14px/1 var(--font);color:var(--ink2);cursor:pointer;padding:8px 12px">Sair</button>
+    </form>
+  </nav>
+  {% endif %}
+</div></header>
+{% block body %}{% endblock %}
+</body></html>

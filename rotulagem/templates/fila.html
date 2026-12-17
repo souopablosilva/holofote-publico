@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Fila{% endblock %}
+{% block body %}
+<main class="wrap page">
+  <div class="col-rotulo">
+    <p class="kicker">Rotulagem</p>
+    <h1>Fila de rotulagem</h1>
+    <p class="support">Marque se o gasto é normal ou merece explicação. A ordem é mista de propósito.</p>
+    <p class="meta-linha">{{ progresso.feitos }} de {{ progresso.total }} · restam {{ progresso.restam }}</p>
+    <div class="barra-prog" aria-hidden="true"><i style="width:{{ (100 * progresso.feitos / progresso.total) if progresso.total else 0 }}%"></i></div>
+    <p class="nota-vies">A nota do modelo não aparece aqui de propósito.</p>
+    <p class="fila-acoes">
+      <a class="btn" href="/gasto">{% if progresso.feitos == 0 %}Começar{% else %}Continuar{% endif %}</a>
+    </p>
+  </div>
+</main>
+{% endblock %}

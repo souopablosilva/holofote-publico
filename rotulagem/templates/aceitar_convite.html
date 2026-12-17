@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Aceitar convite{% endblock %}
+{% block head %}
+<style>
+.box-entrar{max-width:28rem;margin:var(--s6) auto;padding:var(--s5);background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.box-entrar h1{margin:0;font-family:var(--display);font-size:28px}
+.box-entrar .apoio{margin:var(--s2) 0 var(--s5);color:var(--ink2);font-size:15px}
+.erro{margin:0 0 var(--s4);color:var(--warn);font-weight:600;font-size:14px}
+</style>
+{% endblock %}
+{% block body %}
+<main class="wrap">
+  <div class="box-entrar">
+    <h1>Criar senha</h1>
+    {% if convite and not erro %}
+    <p class="apoio">Convite para <strong>{{ convite.email }}</strong>. Defina sua senha para entrar.</p>
+    <form method="post" action="/convite/{{ token }}">
+      <label class="campo"><span>Nome</span><input type="text" name="nome" required autocomplete="name"></label>
+      <label class="campo"><span>Senha</span><input type="password" name="senha" required minlength="8" autocomplete="new-password"></label>
+      <button type="submit" class="btn block">Entrar</button>
+    </form>
+    {% else %}
+    <p class="erro" role="alert">{{ erro or 'Convite inválido.' }}</p>
+    <p><a class="btn" href="/entrar">Ir para entrar</a></p>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

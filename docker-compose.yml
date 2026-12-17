@@ -5,3 +5,27 @@ services:
     container_name: holofote-publico
     ports:
       - "8080:80"
+
+  rotulagem:
+    build:
+      context: .
+      dockerfile: rotulagem/Dockerfile
+    image: holofote-rotulagem
+    container_name: holofote-rotulagem
+    volumes:
+      - ./data:/app/data:ro
+      - ./municipios:/app/municipios:ro
+      - rotulagem_db:/var/lib/rotulagem
+    environment:
+      MUNICIPIO_ID: paulinia
+      ROTULAGEM_RAIZ: /app
+      ROTULAGEM_DB: /var/lib/rotulagem/rotulagem.sqlite
+      ROTULAGEM_SECRET: ${ROTULAGEM_SECRET:-troque-em-producao}
+      ROTULAGEM_BASE_URL: ${ROTULAGEM_BASE_URL:-http://127.0.0.1:8090}
+    ports:
+      - "127.0.0.1:8090:8090"
+    profiles:
+      - rotulagem
+
+volumes:
+  rotulagem_db:

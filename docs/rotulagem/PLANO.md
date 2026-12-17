@@ -1,8 +1,8 @@
 # Plano — área de rotulagem
 
-Design e arquitetura. Sem código de produção nesta entrega. Mockups em `mockups/rotulagem/`.
+Mockups em `mockups/rotulagem/`. Implementação em `rotulagem/` (FastAPI + SQLite).
 
-Base: `main` @ `3e87d77`. Experimento ML: branch `experimento/anomalia-ml` / PR #16 / `experimentos/anomalia/RELATORIO.md`.
+Experimento ML: `experimentos/anomalia/` (limpezas em `limpeza.py`). Serviço: `python -m rotulagem servir`.
 
 ---
 
@@ -436,10 +436,10 @@ Prints: `/cursor/stores/self/rotulagem/` (360 e 1280).
 
 ---
 
-## 11. Próximos PRs (depois deste draft)
+## 11. Implementação (esta PR)
 
-1. Scaffold do serviço `rotulagem/` + SQLite + flag na config.
-2. Auth local + convites.
-3. Fila + UI de rótulo (mobile + atalhos).
-4. Admin progresso/export.
-5. Limpeza ML + métrica top-30 com rótulos.
+Serviço em `rotulagem/` (FastAPI), limpezas em `experimentos/anomalia/limpeza.py`, ranking em `data/rotulagem/<municipio>/ranking_<ano>.json`.
+
+Bootstrap do admin: `python3 -m rotulagem bootstrap-admin --email … --senha …`.
+
+Compose: serviço `rotulagem` no perfil `rotulagem` (site estático independente).

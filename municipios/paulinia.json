@@ -161,6 +161,15 @@
     "nota_minima": 60,
     "peso": 0.35
   },
+  "rotulagem": {
+    "habilitada": true,
+    "fila_tamanho": 200,
+    "fracao_amostra": 0.35,
+    "exercicio": 2026,
+    "top_n_metrica": 30,
+    "min_rotulos_metrica": 20
+  },
+
   "regras": {
     "publicar_acima_de": 40,
     "max_por_regra": 30,
