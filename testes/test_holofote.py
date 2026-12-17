@@ -65,7 +65,9 @@ class TitulosIa(unittest.TestCase):
         self.assertTrue(pids.issubset(set(mapa)), "faltam títulos IA dos alertas")
         self.assertGreaterEqual(len(mapa), len(pids))
         for titulo in mapa.values():
-            self.assertLessEqual(len(str(titulo).split()), 6)
+            # Sufixo "– dd/mm" (ou mês) diferencia pagamentos do mesmo objeto.
+            base = str(titulo).split("–")[0].strip()
+            self.assertLessEqual(len(base.split()), 6, titulo)
             self.assertNotIn("merece explicação", str(titulo).lower())
             self.assertNotIn("fraude", str(titulo).lower())
             self.assertFalse(
@@ -132,7 +134,8 @@ class TitulosIa(unittest.TestCase):
                     _TITULO_GRUDADO.search(titulo),
                     f"palavras grudadas: {titulo}",
                 )
-                self.assertLessEqual(len(str(titulo).split()), 6)
+                base = str(titulo).split("–")[0].strip()
+                self.assertLessEqual(len(base.split()), 6, titulo)
                 self.assertFalse(re.search(r"(?i)\b(lote|item)\s*\d+", titulo))
 
     def test_porque_neutro_dois_paragrafos(self):

@@ -263,7 +263,7 @@ class Cards(unittest.TestCase):
                 page.close()
 
     def test_sem_overflow_e_titulo_ia_nas_grades(self):
-        """Nada estoura a caixa; valor sem quebra; título vem de titulos_ia."""
+        """Nada estoura a caixa; título sem reticências; título vem de titulos_ia."""
         import json
 
         mapa = json.loads((RAIZ / "data" / "titulos_ia.json").read_text(encoding="utf-8"))
@@ -284,19 +284,21 @@ class Cards(unittest.TestCase):
                     if page.locator(sel).count() == 0:
                         continue
                     page.locator(sel).first.wait_for(timeout=15000)
-                    # anatomia de linha no painel estreito: .go some, .preco ainda não pode quebrar
                     med = page.evaluate(
                         """(sel) => {
                           const cards = [...document.querySelectorAll(sel)];
                           return cards.slice(0, 12).map(c => {
                             const preco = c.querySelector('.preco');
                             const nome = c.querySelector('.nome');
-                            const r = c.getBoundingClientRect();
+                            const metaData = c.querySelector('.meta-data');
                             const mode = getComputedStyle(c).display;
-                            // Em anatomia de linha (grid), ellipsis no nome é esperado.
+                            const nomeCs = nome ? getComputedStyle(nome) : null;
+                            const ellipsisNome = !!(nome && (
+                              nome.scrollWidth > nome.clientWidth + 1 ||
+                              (nomeCs && nomeCs.textOverflow === 'ellipsis' && nomeCs.overflow !== 'visible')
+                            ));
                             const overflowCard = c.scrollWidth > c.clientWidth + 1;
                             const overflowPreco = preco && preco.scrollWidth > preco.clientWidth + 1;
-                            const overflowNome = mode === 'flex' && nome && nome.scrollWidth > nome.clientWidth + 1;
                             const wrap = preco
                               ? (preco.getClientRects().length > 1 ||
                                  getComputedStyle(preco).whiteSpace !== 'nowrap')
@@ -304,11 +306,12 @@ class Cards(unittest.TestCase):
                             const href = (c.querySelector('a.go') || {}).getAttribute?.('href') || '';
                             const m = href.match(/(?:id=|gastos\\/|pagamento\\.html\\?id=)(\\d+)/);
                             return {
-                              overflow: !!(overflowCard || overflowPreco || overflowNome),
+                              overflow: !!(overflowCard || overflowPreco),
+                              ellipsisNome,
                               wrap,
                               titulo: (nome && nome.textContent || '').trim(),
+                              dataTxt: (metaData && metaData.textContent || '').trim(),
                               pid: m ? m[1] : null,
-                              cardW: Math.round(r.width),
                               mode,
                             };
                           });
@@ -320,6 +323,12 @@ class Cards(unittest.TestCase):
                             h["overflow"],
                             f"{path} {largura}px overflow: {h}",
                         )
+                        self.assertFalse(
+                            h["ellipsisNome"],
+                            f"{path} {largura}px título com reticências: {h}",
+                        )
+                        self.assertNotIn("…", h["titulo"])
+                        self.assertNotIn("...", h["titulo"])
                         if h["mode"] == "flex":
                             self.assertFalse(
                                 h["wrap"],
@@ -335,8 +344,10 @@ class Cards(unittest.TestCase):
                             h["titulo"].lower().startswith("contrato de rateio"),
                             f"{path} prefixo administrativo: {h['titulo']}",
                         )
+                        # ≤6 palavras de conteúdo (ignora o sufixo – dd/mm)
+                        base = h["titulo"].split("–")[0].strip()
                         self.assertLessEqual(
-                            len(h["titulo"].split()),
+                            len(base.split()),
                             6,
                             f"{path} título > 6 palavras: {h['titulo']}",
                         )
@@ -356,5 +367,43 @@ class Cards(unittest.TestCase):
                                 f"chip ainda em caixa alta: {ch}",
                             )
                             self.assertTrue(ch["valor"].startswith("R$"), ch)
+            finally:
+                page.close()
+
+    def test_sticky_nao_cobre_cabecalhos_de_secao(self):
+        """Após scroll até o h2, elementFromPoint no centro é o h2 (ou filho)."""
+        for largura in (360, 768, 1280):
+            page = self.browser.new_page(viewport={"width": largura, "height": 800})
+            try:
+                page.goto(
+                    f"http://127.0.0.1:{self.port}/area.html?a=saude",
+                    wait_until="networkidle",
+                )
+                page.locator(".secao h2").first.wait_for(timeout=15000)
+                resultado = page.evaluate(
+                    """() => {
+                      const hs = [...document.querySelectorAll('.secao h2')];
+                      const out = [];
+                      for (const h2 of hs) {
+                        h2.scrollIntoView({block: 'center'});
+                        const r = h2.getBoundingClientRect();
+                        const x = Math.round(r.left + r.width / 2);
+                        const y = Math.round(r.top + r.height / 2);
+                        const el = document.elementFromPoint(x, y);
+                        const ok = !!(el && (el === h2 || h2.contains(el)));
+                        out.push({
+                          texto: h2.textContent.trim().slice(0, 40),
+                          ok,
+                          hit: el && (el.className || el.tagName),
+                        });
+                      }
+                      return out;
+                    }"""
+                )
+                for item in resultado:
+                    self.assertTrue(
+                        item["ok"],
+                        f"{largura}px sticky cobre h2: {item}",
+                    )
             finally:
                 page.close()

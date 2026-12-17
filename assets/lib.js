@@ -250,11 +250,20 @@ export function pintarSetas(raiz = document){
     el.innerHTML = goLabel(t);
   });
 }
+/** Meta do card: empresa pode quebrar; data sempre visível (sem reticências na data). */
+export function metaCard(empresa, data){
+  const emp = String(empresa || '').trim();
+  const dt = String(data || '').trim();
+  if (!emp && !dt) return '';
+  if (!dt) return '<span class="meta-emp">'+esc(emp)+'</span>';
+  if (!emp) return '<span class="meta-data">'+esc(dt)+'</span>';
+  return '<span class="meta-emp">'+esc(emp)+'</span><span class="meta-sep"> · </span><span class="meta-data">'+esc(dt)+'</span>';
+}
 export function cartao({ href, olho, titulo, valor, meta, ir }){
   const nomeCheio = String(titulo || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   const rotulo = String(ir || 'Ver').replace(/\s*→\s*$/, '').trim();
   const nomeAcessivel = esc(rotulo + ': ' + nomeCheio);
-  return '<article class="ficha"><div class="ficha-corpo"><p class="olho">'+olho+'</p><p class="nome" title="'+esc(nomeCheio)+'">'+titulo+'</p><p class="preco">'+valor+'</p><p class="meta">'+meta+'</p></div><a class="go" href="'+href+'" aria-label="'+nomeAcessivel+'">'+goLabel(rotulo)+'</a></article>';
+  return '<article class="ficha"><div class="ficha-corpo"><p class="olho">'+olho+'</p><p class="nome">'+titulo+'</p><p class="preco">'+valor+'</p><p class="meta">'+meta+'</p></div><a class="go" href="'+href+'" aria-label="'+nomeAcessivel+'">'+goLabel(rotulo)+'</a></article>';
 }
 export const qs = (k) => new URLSearchParams(location.search).get(k);
 export const $ = (s, el = document) => el.querySelector(s);

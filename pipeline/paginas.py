@@ -335,6 +335,23 @@ _SETA_SVG = (
 )
 
 
+def _meta_card(empresa, data):
+    """Empresa pode quebrar; data sempre visível (sem reticências na data)."""
+    emp = str(empresa or "").strip()
+    dt = str(data or "").strip()
+    if not emp and not dt:
+        return ""
+    if not dt:
+        return f'<span class="meta-emp">{_e(emp)}</span>'
+    if not emp:
+        return f'<span class="meta-data">{_e(dt)}</span>'
+    return (
+        f'<span class="meta-emp">{_e(emp)}</span>'
+        f'<span class="meta-sep"> · </span>'
+        f'<span class="meta-data">{_e(dt)}</span>'
+    )
+
+
 def _cartao_html(*, href, olho, titulo, valor, meta, ir):
     """Mesma anatomia de `cartao()` em assets/lib.js (article.ficha + a.go)."""
     rotulo = str(ir or "Ver").replace(" →", "").replace("→", "").strip() or "Ver"
@@ -344,7 +361,7 @@ def _cartao_html(*, href, olho, titulo, valor, meta, ir):
         f'<article class="ficha">'
         f'<div class="ficha-corpo">'
         f'<p class="olho">{_e(olho)}</p>'
-        f'<p class="nome" title="{_e(nome)}">{_e(nome)}</p>'
+        f'<p class="nome">{_e(nome)}</p>'
         f'<p class="preco">{_e(valor)}</p>'
         f'<p class="meta">{meta}</p>'
         f"</div>"
@@ -631,7 +648,7 @@ def render_alerta(alerta, ctx):
                     olho=olho_card,
                     titulo=nome_card,
                     valor=reais(outro.get("bruto")),
-                    meta=f"{_e(quem_card)} · {_e(quando_card)}",
+                    meta=_meta_card(quem_card, quando_card),
                     ir="Ver pagamento",
                 )
             )

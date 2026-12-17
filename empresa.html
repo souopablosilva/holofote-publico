@@ -51,7 +51,7 @@
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, tituloIa, carregarTitulosIa, dataBR, cartao, duasLinhas, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio, goLabel } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, tituloIa, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio, goLabel } from './assets/lib.js';
 
 const mun = await boot('explorar');
 const carregando = document.getElementById('carregando');
@@ -258,9 +258,10 @@ try {
           id: pid,
           nivel,
           valor: principal.valor || (pag && pag.bruto) || 0,
-          titulo: duasLinhas(tituloIa(mapaTitulos, iaOn, pid, (pag && pag.desc) || principal.descricao || '')),
+          titulo: tituloIa(mapaTitulos, iaOn, pid, (pag && pag.desc) || principal.descricao || ''),
           olho: tipoGasto(pag && pag.nat, (pag && pag.desc) || '', pag && pag.area),
-          meta: titulo((pag && pag.fav) || principal.nome || '') + (pag ? ' · ' + dataNum(pag.data) : ''),
+          metaEmp: titulo((pag && pag.fav) || principal.nome || ''),
+          metaData: pag ? dataNum(pag.data) : '',
         });
       }
       gastosHol.sort((a, b) => b.valor - a.valor);
@@ -270,10 +271,10 @@ try {
         document.getElementById('holofote').innerHTML = gastosHol.slice(0, 6).map(g =>
           cartao({
             href: comAno('gastos/' + encodeURIComponent(g.id) + '.html'),
-            olho: esc(g.olho),
+            olho: esc(g.olho + (g.nivel ? ' · ' + g.nivel : '')),
             titulo: esc(g.titulo),
             valor: brl(g.valor),
-            meta: esc(g.nivel) + ' · ' + esc(g.meta),
+            meta: metaCard(g.metaEmp, g.metaData),
             ir: 'Ver gasto',
           })
         ).join('');
@@ -288,9 +289,9 @@ try {
           cartao({
             href: comAno('pagamento.html?id=' + p.id),
             olho: esc(tipoGasto(p.nat, p.desc, p.area)),
-            titulo: esc(duasLinhas(tituloIa(mapaTitulos, iaOn, p.id, p.desc))),
+            titulo: esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)),
             valor: brl(p.bruto),
-            meta: esc(titulo(p.fav)) + ' · ' + dataNum(p.data),
+            meta: metaCard(titulo(p.fav), dataNum(p.data)),
             ir: 'Ver pagamento',
           })
         ).join('') || '<p class="estado">Nada encontrado.</p>';
