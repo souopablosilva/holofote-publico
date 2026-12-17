@@ -1,7 +1,12 @@
 """Links internos e preservação/troca explícita de ano.
 
-Verifica a partir de anos anteriores (2021 e 2023):
-- Links de navegação interna preservam o ano visto (?ano=XXXX).
+Verifica a partir de anos anteriores (incluindo 2021, 2023 e 2024):
+- Links de navegação interna preservam o ano visto (?ano=XXXX) e respondem 200.
+- Páginas em gastos/ (com <base href="/">), pagamento.html e empresa.html:
+  cliques reais no cabeçalho, na barra inferior (360 px) e nos breadcrumbs
+  chegam ao destino com HTTP 200 e mantêm o ano esperado.
+- Página de gasto de ano anterior aberta sem ?ano= na URL (ex.: gastos/127053.html)
+  preserva o ano do próprio gasto (2024) no menu e nos breadcrumbs.
 - Links que prometem trocar de ano (segmentos do seletor e "Ver 2026" no estado
   vazio de empresa.html?id=43375023000193&ano=2021) levam ao ano prometido.
 """
@@ -44,6 +49,13 @@ class AnoLinks(unittest.TestCase):
         cls.base = f"http://127.0.0.1:{cls.porta}"
         m = json.loads((RAIZ / "data" / "municipio.json").read_text(encoding="utf-8"))
         cls.atual = str(m["exercicio"])
+        cls.pag_por_ano = {}
+        cls.emp_por_ano = {}
+        for ano in ("2021", "2024"):
+            pags = json.loads((RAIZ / "data" / "anos" / ano / "pag.json").read_text(encoding="utf-8"))
+            emps = json.loads((RAIZ / "data" / "anos" / ano / "emp.json").read_text(encoding="utf-8"))
+            cls.pag_por_ano[ano] = pags["rows"][0][0]
+            cls.emp_por_ano[ano] = emps[0]["id"]
 
     @classmethod
     def tearDownClass(cls):
@@ -69,6 +81,78 @@ class AnoLinks(unittest.TestCase):
         self.assertEqual(erros, [])
         page.close()
 
+    def _clicar_e_conferir(self, url_origem, seletor, ano_esperado, largura=1280):
+        page = self.browser.new_page(viewport={"width": largura, "height": 900})
+        erros = []
+        page.on("pageerror", lambda e: erros.append(str(e)))
+        resp0 = page.goto(url_origem, wait_until="networkidle")
+        self.assertEqual(resp0.status, 200, f"Origem falhou: {url_origem}")
+        page.wait_for_timeout(150)
+
+        total = page.locator(seletor).count()
+        falhas = []
+        for idx in range(total):
+            if idx > 0:
+                page.goto(url_origem, wait_until="networkidle")
+                page.wait_for_timeout(100)
+            loc = page.locator(seletor).nth(idx)
+            if not loc.is_visible():
+                continue
+            raw = loc.get_attribute("href") or ""
+            if not raw or raw.startswith("#") or raw.startswith(("http://", "https://", "mailto:", "tel:")):
+                continue
+            rotulo = (loc.inner_text() or raw).strip()
+            with page.expect_response(lambda r: r.request.is_navigation_request()) as resp_info:
+                loc.click()
+            resp = resp_info.value
+            page.wait_for_load_state("networkidle")
+            if resp.status != 200:
+                falhas.append(f"{url_origem} -> clique em '{rotulo}' ({raw}): HTTP {resp.status} em {page.url}")
+            elif _ano_de(page.url, self.atual) != ano_esperado:
+                falhas.append(
+                    f"{url_origem} -> clique em '{rotulo}' ({raw}): esperava ano {ano_esperado}, chegou em {page.url}"
+                )
+
+        page.close()
+        self.assertEqual(erros, [], f"Erros JS a partir de {url_origem}: {erros}")
+        self.assertFalse(falhas, "\n".join(falhas))
+
+    def test_cliques_reais_cabecalho_tabbar_e_breadcrumbs(self):
+        """Cliques reais em gastos/ (2024 e 2021), pagamento.html e empresa.html respondem 200 e mantêm o ano."""
+        cenarios = [
+            ("gastos/127053.html?ano=2024", "2024"),
+            ("gastos/127053.html", "2024"),
+            ("gastos/48507.html?ano=2021", "2021"),
+            (f"pagamento.html?id={self.pag_por_ano['2024']}&ano=2024", "2024"),
+            (f"pagamento.html?id={self.pag_por_ano['2021']}&ano=2021", "2021"),
+            (f"empresa.html?id={self.emp_por_ano['2024']}&ano=2024", "2024"),
+            (f"empresa.html?id={self.emp_por_ano['2021']}&ano=2021", "2021"),
+        ]
+        for caminho, ano in cenarios:
+            url = f"{self.base}/{caminho}"
+            with self.subTest(caminho=caminho, area="cabecalho"):
+                self._clicar_e_conferir(url, "header.top a[href]", ano, largura=1280)
+            with self.subTest(caminho=caminho, area="breadcrumbs"):
+                self._clicar_e_conferir(url, "nav.crumbs a[href]", ano, largura=1280)
+            with self.subTest(caminho=caminho, area="tabbar"):
+                self._clicar_e_conferir(url, "nav.tabbar a[href]", ano, largura=360)
+
+    def test_formulario_busca_home_preserva_ano(self):
+        """Enviar o formulário de busca na home em ?ano=2021 leva para busca.html com ano=2021."""
+        page = self.browser.new_page(viewport={"width": 1280, "height": 900})
+        erros = []
+        page.on("pageerror", lambda e: erros.append(str(e)))
+        page.goto(f"{self.base}/index.html?ano=2021", wait_until="networkidle")
+        campo = page.locator("form[action='busca.html'] input[name='q']")
+        campo.fill("merenda")
+        with page.expect_response(lambda r: r.request.is_navigation_request()) as resp_info:
+            campo.press("Enter")
+        self.assertEqual(resp_info.value.status, 200)
+        page.wait_for_load_state("networkidle")
+        self.assertEqual(_ano_de(page.url, self.atual), "2021", f"Busca perdeu o ano: {page.url}")
+        self.assertEqual(erros, [])
+        page.close()
+
     def _verificar_links_em_ano(self, caminho, ano):
         page = self.browser.new_page(viewport={"width": 1280, "height": 900})
         erros = []
@@ -78,7 +162,6 @@ class AnoLinks(unittest.TestCase):
         page.goto(url_origem, wait_until="networkidle")
         page.wait_for_timeout(200)
 
-        # Coleta todos os links internos visíveis na página
         links = page.evaluate(
             """() => {
               const out = [];
@@ -103,7 +186,6 @@ class AnoLinks(unittest.TestCase):
             }"""
         )
 
-        # Deduplica por (raw, isAnoSeg, dataAno) para não clicar 50 vezes na mesma rota
         vistos = set()
         falhas = []
         for item in links:
@@ -113,7 +195,6 @@ class AnoLinks(unittest.TestCase):
             vistos.add(chave)
 
             esperado = item["dataAno"] if item["isAnoSeg"] else ano
-            # Confere que o próprio href já declara o ano esperado (ou vai ao ano esperado ao clicar)
             alvo_url = item["href"]
             ano_destino = _ano_de(alvo_url, self.atual)
             if ano_destino != esperado:
@@ -122,7 +203,6 @@ class AnoLinks(unittest.TestCase):
                     f"esperava ano {esperado}, href aponta para {ano_destino} ({alvo_url})"
                 )
 
-        # Testa clique real em 1 link de navegação + 1 segmento do seletor (para o ano atual)
         nav_link = page.locator("header.top .topnav a[href*='home-b-mapa.html']").first
         if nav_link.count() and nav_link.is_visible():
             nav_link.click()

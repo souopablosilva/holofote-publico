@@ -120,6 +120,16 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
 import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, tipoGasto, dataNum, MESES, MESES_LONGO, comAno, anoVista, exercicioAtual, goLabel, pintarSetas, metaCard, tituloIa, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
 const mun = await boot('inicio');
 document.querySelectorAll('#main a[href="home-b-mapa.html"], #main a[href="home-a-historia.html"], #main a[href="home-c-sua-parte.html"]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
+if (anoVista && anoVista !== exercicioAtual) {
+  const formBusca = document.querySelector('form[action="busca.html"]');
+  if (formBusca && !formBusca.querySelector('input[name="ano"]')) {
+    const campoAno = document.createElement('input');
+    campoAno.type = 'hidden';
+    campoAno.name = 'ano';
+    campoAno.value = anoVista;
+    formBusca.appendChild(campoAno);
+  }
+}
 tituloPagina();
 montarAnosSegs('#anosHost', mun);
 document.getElementById('ey').textContent = 'Prefeitura de '+mun.nome+' · '+mun.periodo.rotulo;

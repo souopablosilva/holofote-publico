@@ -9,7 +9,7 @@ export const load = (n) => {
 };
 export function comAno(href) {
   if (!anoVista || anoVista === exercicioAtual) return href;
-  const url = new URL(href, location.href);
+  const url = new URL(href, document.baseURI);
   url.searchParams.set('ano', anoVista);
   const caminho = url.pathname.replace(/^\//, '');
   return caminho + url.search + url.hash;
@@ -430,23 +430,12 @@ function ligarAno() {
   if (sel) sel.addEventListener('change', () => {
     irParaAno(sel.value);
   });
-  document.addEventListener('submit', (ev) => {
-    const form = ev.target;
-    if (!(form instanceof HTMLFormElement) || !anoVista || anoVista === exercicioAtual) return;
-    if ((form.method || 'get').toLowerCase() !== 'get') return;
-    if (form.querySelector('input[name="ano"]')) return;
-    const campo = document.createElement('input');
-    campo.type = 'hidden';
-    campo.name = 'ano';
-    campo.value = anoVista;
-    form.appendChild(campo);
-  });
 }
-export async function boot(active){
+export async function boot(active, opts){
   const m = await load('municipio');
   municipio = m;
   exercicioAtual = String(m.exercicio);
-  const pedido = qs('ano');
+  const pedido = qs('ano') || (opts && opts.anoPadrao ? String(opts.anoPadrao) : null);
   const meta = (m.anos || []).find(a => String(a.ano) === pedido);
   if (meta) {
     anoVista = String(meta.ano);

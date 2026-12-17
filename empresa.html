@@ -65,7 +65,7 @@ const vazioAno = document.getElementById('vazioAno');
 const conteudo = document.getElementById('conteudo');
 
 function hrefAno(id, ano){
-  const url = new URL('empresa.html', location.href);
+  const url = new URL('empresa.html', document.baseURI);
   url.searchParams.set('id', id);
   if (String(ano) !== String(exercicioAtual)) url.searchParams.set('ano', String(ano));
   return url.pathname.replace(/^\//,'') + url.search;
