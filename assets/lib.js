@@ -296,13 +296,18 @@ export function chrome(active, m){
   const ajudaParcial = (metaAno.parcial && fim.length >= 8)
     ? `<p class="ano-ajuda">Até ${+fim.slice(6, 8)}/${fim.slice(4, 6)}</p>`
     : '';
-  // Comparar anos fica só em Início e Explorar (conteúdo da página), nunca na sub-barra.
+  // Link só em Início e Explorar (não em empresa/área/busca, que reusam o chrome).
+  const path = (location.pathname || '').split('/').pop() || '';
+  const comComparar = path === 'index.html' || path === '' || path === 'home-b-mapa.html';
+  const acaoComparar = comComparar
+    ? `<div class="filtro-bar-acao"><a class="go" href="tendencia.html">${goLabel('Comparar anos')}</a></div>`
+    : '';
   const barra = (!semAnoBar && anos.length > 1)
-    ? `<div class="ano-bar"><div class="wrap"><label class="campo-ano"><span>Ano</span><select id="anoSel" aria-label="Ano dos gastos">${anos.map(a => {
+    ? `<div class="filtro-bar ano-bar" aria-label="Filtro de ano"><div class="wrap"><label class="campo-filtro campo-ano"><span>Ano</span><select id="anoSel" aria-label="Ano dos gastos">${anos.map(a => {
         const ano = String(a.ano);
         const marca = ano === String(m.exercicio) ? ' selected' : '';
         return `<option value="${ano}"${marca}>${ano}</option>`;
-      }).join('')}</select>${ajudaParcial}</label></div></div>`
+      }).join('')}</select>${ajudaParcial}</label>${acaoComparar}</div></div>`
     : '';
   if (active) document.body.dataset.pagina = active;
   document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ir para o conteúdo</a>
