@@ -165,7 +165,7 @@ class Site(unittest.TestCase):
                         self.assertIn("og:title", page.content())
                         self.assertIn("Decoração natalina", page.content())
                         page.get_by_text("Por que merece explicação").first.wait_for(timeout=5000)
-                        page.get_by_text("Pagamentos ligados").first.wait_for(timeout=5000)
+                        page.get_by_text("Pedir explicação").first.wait_for(timeout=5000)
                         page.locator("#copiar").click()
                         page.locator("#aviso-copia").wait_for(timeout=5000)
                         page.locator("#compartilhar").click()

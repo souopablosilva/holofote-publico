@@ -326,6 +326,81 @@ def _mesmo_pagamento(alerta, itens):
     return grupo or [alerta]
 
 
+_LIMITE_LIGADOS = 6
+_SETA = " →"
+
+
+def _cartao_html(*, href, olho, titulo, valor, meta, ir):
+    """Mesma anatomia de `cartao()` em assets/lib.js (article.ficha)."""
+    return (
+        f'<a class="ficha" href="{_e(href)}">'
+        f'<p class="olho">{_e(olho)}</p>'
+        f'<p class="nome" title="{_e(titulo)}">{_e(titulo)}</p>'
+        f'<p class="preco">{_e(valor)}</p>'
+        f'<p class="meta">{meta}</p>'
+        f'<p class="ir">{_e(ir)}</p></a>'
+    )
+
+
+def _doc_igual(a, b):
+    return (str(a or "").strip()) == (str(b or "").strip()) and bool(str(a or "").strip())
+
+
+def pagamentos_relacionados(pag, por_id):
+    """Outros pagamentos com vínculo real ao atual.
+
+    1. Mesmo empenho ou mesmo processo, na mesma empresa (parcelas do contrato).
+    2. Se não houver, outros pagamentos da mesma empresa com o mesmo objeto.
+
+    Devolve None quando não há vínculo, ou um dict com modo, outros, total_n e total_bruto.
+    """
+    if not pag or not por_id:
+        return None
+    pid = pag.get("id")
+    doc = str(pag.get("docId") or "").strip()
+    if not doc or pid is None:
+        return None
+    emp = int(pag.get("empenho") or 0)
+    proc = str(pag.get("proc") or "").strip()
+    desc = str(pag.get("desc") or "").strip()
+
+    def _candidatos(pred):
+        saida = []
+        for outro in por_id.values():
+            if outro.get("id") == pid:
+                continue
+            if not _doc_igual(doc, outro.get("docId")):
+                continue
+            if pred(outro):
+                saida.append(outro)
+        return saida
+
+    outros = []
+    modo = None
+    if emp or proc:
+        outros = _candidatos(
+            lambda o: (emp and int(o.get("empenho") or 0) == emp)
+            or (proc and str(o.get("proc") or "").strip() == proc)
+        )
+        if outros:
+            modo = "contrato"
+    if not modo and desc:
+        outros = _candidatos(lambda o: str(o.get("desc") or "").strip() == desc)
+        if outros:
+            modo = "empresa"
+    if not modo:
+        return None
+
+    outros.sort(key=lambda o: (-int(o.get("data") or 0), -int(o.get("bruto") or 0), str(o.get("id"))))
+    total_bruto = int(pag.get("bruto") or 0) + sum(int(o.get("bruto") or 0) for o in outros)
+    return {
+        "modo": modo,
+        "outros": outros,
+        "total_n": 1 + len(outros),
+        "total_bruto": total_bruto,
+    }
+
+
 def _nivel(sev, faixas):
     alta = int((faixas or {}).get("alta", 70))
     media = int((faixas or {}).get("media", 45))
@@ -499,30 +574,27 @@ def render_alerta(alerta, ctx):
             '<p class="meta muted">Ainda não há pedido ou resposta registrada aqui.</p>'
         )
 
-    # Pagamentos ligados: ids do alerta + irmãos com outro pagamento_id
-    ids_pag = set()
-    for item in grupo:
-        if item.get("pagamento_id") is not None:
-            ids_pag.add(item.get("pagamento_id"))
-        ids_pag.update(item.get("pagamentos") or [])
-    for irmao in ctx.get("irmaos") or []:
-        if irmao.get("pagamento_id") is not None:
-            ids_pag.add(irmao.get("pagamento_id"))
-        ids_pag.update(irmao.get("pagamentos") or [])
-    ids_pag.discard(None)
+    # Pagamentos ligados: empenho/processo da mesma empresa, ou mesmo objeto.
     por_id = ctx.get("por_pagamento") or {}
-    cards_pag = []
-    for outro_id in sorted(ids_pag, key=lambda x: (0 if str(x) == str(pid) else 1, str(x))):
-        outro = por_id.get(outro_id) or {}
-        if str(outro_id) == str(pid):
-            nome_card = titulo
-            valor_card = reais(bruto)
-            quem_card = titulo_nome(alerta.get("nome") or pag.get("fav") or "", cidade)
-            quando_card = quando_txt
-            href = pagamento_href
+    relacionados = pagamentos_relacionados(pag, por_id)
+    bloco_ligados = ""
+    if relacionados:
+        modo = relacionados["modo"]
+        if modo == "contrato":
+            olho_bloco = "Outros pagamentos deste contrato"
+            explicacao = (
+                f"Mesmo contrato: {relacionados['total_n']} pagamentos, "
+                f"{reais(relacionados['total_bruto'])} no total."
+            )
         else:
-            if not outro:
-                continue
+            olho_bloco = "Outros pagamentos desta empresa"
+            explicacao = (
+                f"Mesma empresa e objeto: {relacionados['total_n']} pagamentos, "
+                f"{reais(relacionados['total_bruto'])} no total."
+            )
+        cards_pag = []
+        for outro in relacionados["outros"][:_LIMITE_LIGADOS]:
+            outro_id = outro.get("id")
             nome_card = titulo_do_gasto(
                 cfg,
                 outro_id,
@@ -530,29 +602,34 @@ def render_alerta(alerta, ctx):
                 doc=ctx.get("titulos_doc"),
                 raiz=ctx.get("raiz"),
             )
-            valor_card = reais(outro.get("bruto"))
             quem_card = titulo_nome(outro.get("fav") or "", cidade)
-            quando_card = _data_extenso(outro.get("data"))
+            quando_card = data_br(outro.get("data"))
             ano_o = int(str(outro.get("data") or "0")[:4] or 0)
             suf = ""
             if ano_o and ano_o != int((cfg or {}).get("exercicio") or 0):
                 suf = f"&ano={ano_o}"
             href = f"pagamento.html?id={outro_id}{suf}"
-        if not href:
-            continue
-        cards_pag.append(
-            f'<a class="ficha" href="{_e(href)}">'
-            f'<p class="olho">Pagamento</p>'
-            f'<p class="nome">{_e(nome_card)}</p>'
-            f'<p class="preco">{_e(valor_card)}</p>'
-            f'<p class="meta">{_e(quem_card)} · {_e(quando_card)} · pagamento {_e(outro_id)}</p>'
-            f'<p class="ir">Ver pagamento</p></a>'
-        )
-    pagamentos_html = (
-        '<div class="lista-cards">' + "".join(cards_pag) + "</div>"
-        if cards_pag
-        else '<p class="muted">Nenhum pagamento ligado.</p>'
-    )
+            olho_card = tipo_gasto(
+                outro.get("nat") or "",
+                outro.get("desc") or "",
+                outro.get("area") or "",
+            )
+            cards_pag.append(
+                _cartao_html(
+                    href=href,
+                    olho=olho_card,
+                    titulo=nome_card,
+                    valor=reais(outro.get("bruto")),
+                    meta=f"{_e(quem_card)} · {_e(quando_card)}",
+                    ir=f"Ver pagamento{_SETA}",
+                )
+            )
+        bloco_ligados = f"""
+<section class="bloco" id="pagamentos-ligados">
+  <p class="olho">{_e(olho_bloco)}</p>
+  <p class="muted">{_e(explicacao)}</p>
+  <div class="lista-cards">{"".join(cards_pag)}</div>
+</section>"""
 
     doc_fmt = formatar_doc(doc) if doc else ""
     metas = [
@@ -631,10 +708,7 @@ def render_alerta(alerta, ctx):
   <p class="small" id="aviso-link" role="status" hidden></p>
 </section>
 
-<section class="bloco" id="pagamentos-ligados">
-  <p class="olho">Pagamentos ligados</p>
-  {pagamentos_html}
-</section>
+{bloco_ligados}
 </main>
 <script type="module" src="assets/alerta.js"></script>
 </body></html>
