@@ -327,18 +327,27 @@ def _mesmo_pagamento(alerta, itens):
 
 
 _LIMITE_LIGADOS = 6
-_SETA = " →"
+_SETA_SVG = (
+    '<svg class="seta" width="16" height="16" viewBox="0 0 16 16" '
+    'aria-hidden="true" focusable="false">'
+    '<path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" '
+    'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+)
 
 
 def _cartao_html(*, href, olho, titulo, valor, meta, ir):
-    """Mesma anatomia de `cartao()` em assets/lib.js (article.ficha)."""
+    """Mesma anatomia de `cartao()` em assets/lib.js (article.ficha + a.go)."""
+    rotulo = str(ir or "Ver").replace(" →", "").replace("→", "").strip() or "Ver"
+    nome = str(titulo or "").strip()
+    aria = _e(f"{rotulo}: {nome}")
     return (
-        f'<a class="ficha" href="{_e(href)}">'
+        f'<article class="ficha">'
         f'<p class="olho">{_e(olho)}</p>'
-        f'<p class="nome" title="{_e(titulo)}">{_e(titulo)}</p>'
+        f'<p class="nome" title="{_e(nome)}">{_e(nome)}</p>'
         f'<p class="preco">{_e(valor)}</p>'
         f'<p class="meta">{meta}</p>'
-        f'<p class="ir">{_e(ir)}</p></a>'
+        f'<a class="go" href="{_e(href)}" aria-label="{aria}">'
+        f"{_e(rotulo)} {_SETA_SVG}</a></article>"
     )
 
 
@@ -621,7 +630,7 @@ def render_alerta(alerta, ctx):
                     titulo=nome_card,
                     valor=reais(outro.get("bruto")),
                     meta=f"{_e(quem_card)} · {_e(quando_card)}",
-                    ir=f"Ver pagamento{_SETA}",
+                    ir="Ver pagamento",
                 )
             )
         bloco_ligados = f"""

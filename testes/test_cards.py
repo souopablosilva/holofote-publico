@@ -150,31 +150,34 @@ class Cards(unittest.TestCase):
                             )
 
                     page.goto(base + "/atencao.html", wait_until="networkidle")
-                    page.locator("a.ficha").first.wait_for(timeout=15000)
+                    page.locator(".ficha").first.wait_for(timeout=15000)
                     hol = page.evaluate(
                         """() => {
-                          const cards = [...document.querySelectorAll('#alertas a.ficha')].slice(0, 4);
+                          const cards = [...document.querySelectorAll('#alertas .ficha')].slice(0, 4);
+                          const gapEntre = (a, b) => Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
                           return cards.map(c => {
-                            const ir = c.querySelector('.ir');
+                            const go = c.querySelector('a.go');
                             const preco = c.querySelector('.preco');
                             const olho = c.querySelector('.olho');
-                            const antes = ir.previousElementSibling;
-                            const ics = getComputedStyle(ir);
-                            const pad = parseFloat(ics.paddingTop) || 0;
-                            const gap = ir.getBoundingClientRect().top + pad - antes.getBoundingClientRect().bottom;
+                            const nome = c.querySelector('.nome');
+                            const meta = c.querySelector('.meta');
+                            const gcs = getComputedStyle(go);
                             const pcs = getComputedStyle(preco);
                             const ocs = getComputedStyle(olho);
                             return {
-                              precoH: preco.getBoundingClientRect().height,
-                              lh: parseFloat(pcs.lineHeight),
                               wrap: preco.getBoundingClientRect().height > parseFloat(pcs.lineHeight) * 1.35 + 2,
-                              gap: Math.round(gap),
-                              irSize: ics.fontSize,
-                              irWeight: ics.fontWeight,
+                              olhoNome: gapEntre(olho, nome),
+                              nomePreco: gapEntre(nome, preco),
+                              precoMeta: gapEntre(preco, meta),
+                              metaGo: gapEntre(meta, go),
+                              goSize: gcs.fontSize,
+                              goWeight: gcs.fontWeight,
+                              goColor: gcs.color,
+                              seta: !!go.querySelector('svg.seta'),
+                              links: c.querySelectorAll('a').length,
+                              aria: go.getAttribute('aria-label') || '',
                               olhoSize: ocs.fontSize,
                               olhoColor: ocs.color,
-                              top: Math.round(ir.getBoundingClientRect().top + pad),
-                              cardH: Math.round(c.getBoundingClientRect().height),
                             };
                           });
                         }"""
@@ -182,11 +185,14 @@ class Cards(unittest.TestCase):
                     self.assertGreater(len(hol), 0)
                     for h in hol:
                         self.assertFalse(h["wrap"], f"preço quebrou no holofote em {largura}px")
-                        self.assertGreaterEqual(h["gap"], 16)
-                    if largura >= 760 and len(hol) >= 2:
-                        # mesma linha do grid: alturas iguais e rodapés alinhados
-                        row = hol[:2]
-                        self.assertLessEqual(abs(row[0]["cardH"] - row[1]["cardH"]), 1)
-                        self.assertLessEqual(abs(row[0]["top"] - row[1]["top"]), 1)
+                        self.assertEqual(h["olhoNome"], 8, f"olho→nome ≠ 8px: {h}")
+                        self.assertEqual(h["nomePreco"], 12, f"nome→preço ≠ 12px: {h}")
+                        self.assertEqual(h["precoMeta"], 4, f"preço→meta ≠ 4px: {h}")
+                        self.assertEqual(h["metaGo"], 16, f"meta→go ≠ 16px: {h}")
+                        self.assertEqual(h["goSize"], "16px")
+                        self.assertIn(h["goWeight"], ("600", "bold"))
+                        self.assertTrue(h["seta"], "faltou a seta SVG no rodapé")
+                        self.assertEqual(h["links"], 1, "card deve ter um único link")
+                        self.assertTrue(h["aria"].startswith("Ver gasto: "), h["aria"])
                 finally:
                     page.close()

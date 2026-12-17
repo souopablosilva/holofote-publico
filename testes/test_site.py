@@ -153,13 +153,15 @@ class Site(unittest.TestCase):
                             page.locator("#nivelFiltro").select_option("media")
                         page.get_by_text("Nenhum gasto com esses filtros").wait_for(timeout=5000)
                         page.locator("#limparVazio").click()
-                        page.locator("a.ficha", has_text="Ver gasto").first.wait_for(timeout=5000)
+                        page.locator(".ficha a.go", has_text="Ver gasto").first.wait_for(timeout=5000)
                         page.get_by_text("Atualizado em").first.wait_for(timeout=5000)
                         self.assertEqual(page.locator("main").get_by_text("Comparar anos").count(), 0)
                         self.assertEqual(page.locator(".ano-bar").count(), 0)
-                        self.assertGreaterEqual(page.locator("a.ficha").count(), 1)
-                        hrefs = page.locator("a.ficha").evaluate_all("els => els.map(e => e.getAttribute('href'))")
+                        self.assertGreaterEqual(page.locator(".ficha").count(), 1)
+                        hrefs = page.locator(".ficha a.go").evaluate_all("els => els.map(e => e.getAttribute('href'))")
                         self.assertEqual(len(hrefs), len(set(hrefs)))
+                        al = page.locator(".ficha a.go").first.get_attribute("aria-label") or ""
+                        self.assertTrue(al.startswith("Ver gasto: "), al)
                     if nome == "alerta":
                         self.assertIn("3.210.362,70", page.content())
                         self.assertIn("og:title", page.content())

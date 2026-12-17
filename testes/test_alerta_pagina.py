@@ -250,12 +250,17 @@ class PagamentosLigados(unittest.TestCase):
         html = render_alerta(alerta, ctx)
         self.assertIn("Outros pagamentos deste contrato", html)
         self.assertIn("Mesmo contrato: 2 pagamentos, R$ 1.500,00 no total.", html)
-        self.assertIn("Ver pagamento →", html)
+        self.assertIn('article class="ficha"', html)
+        self.assertIn('class="go"', html)
+        self.assertIn('class="seta"', html)
+        self.assertIn("Ver pagamento", html)
+        self.assertIn('aria-label="Ver pagamento:', html)
         self.assertIn("Estelar Iluminação LTDA · 01/04/2026", html)
         self.assertNotIn("pagamento 10", html)
         self.assertNotIn("pagamento 99", html)
         self.assertIn('href="pagamento.html?id=10"', html)
         self.assertNotIn('href="pagamento.html?id=99"', html)
+        self.assertNotIn('class="ir"', html)
         self.assertNotIn("empenho", html.lower().split("pagamentos-ligados", 1)[-1][:400])
 
     def test_rotulo_empresa_quando_so_objeto_em_comum(self):

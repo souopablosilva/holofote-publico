@@ -30,15 +30,18 @@
 .mini .v{font-family:var(--display);font-size:var(--fs-md);font-weight:700;letter-spacing:-.02em;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mini .s{margin-top:var(--s-3);font-size:var(--fs-xs);color:var(--ink2)}
 .mini .s + .s{margin-top:var(--s-1)}
-.mini .go{margin-top:auto;padding-top:var(--s-4);font-size:var(--fs-xs);font-weight:600;color:var(--brand);line-height:1.3}
-a.mini:hover{outline:2px solid var(--brand)}
+.mini .go{margin-top:auto;padding-top:var(--s-4)}
+.mini{position:relative;transition:border-color .15s ease,box-shadow .15s ease}
+a.mini:hover,a.mini:focus-visible,.mini:has(> a.go:focus-visible){border-color:rgba(52,68,90,.4);box-shadow:0 2px 4px rgba(29,32,37,.08),0 10px 28px rgba(29,32,37,.1)}
+a.mini:focus-visible,.mini:has(> a.go:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
 .mini .stack{margin-top:var(--s-3);height:12px}
 .mini ol{list-style:none;margin:var(--s-3) 0 0;padding:0;display:grid;gap:var(--s-3)}
 .mini ol a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-3);align-items:baseline;font-size:var(--fs-xs);color:var(--ink);text-decoration:none;height:28px;min-height:28px}
 .mini ol a .nome{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mini ol a .valor,.mini ol a b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
 .mini ol a:hover{text-decoration:underline}
-.mini svg{margin-top:var(--s-3);width:100%;height:56px;display:block}
+.mini > svg{margin-top:var(--s-3);width:100%;height:56px;display:block}
+.mini .go{align-self:flex-start;width:auto}
 .mini > .olho{margin:var(--s-3) 0 0;font-size:var(--fs-xs);font-weight:700;color:var(--ink);line-height:1.3}
 .mini > .nome{margin:var(--s-1) 0 0;font-size:var(--fs-xs);font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(1.3em * 2)}
 .mini > .preco{margin:var(--s-2) 0 0;font-family:var(--display);font-size:var(--fs-sm);font-weight:700;line-height:1.15;color:var(--warn);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -110,7 +113,7 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
    <div class="card"><div id="cres"></div><p style="margin:var(--s-3) 0 0"><a class="go" href="home-c-sua-parte.html">Abrir a calculadora completa →</a></p></div></div></section>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, tipoGasto, dataNum, MESES, MESES_LONGO, comAno, anoVista, exercicioAtual } from './assets/lib.js';
+import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, tipoGasto, dataNum, MESES, MESES_LONGO, comAno, anoVista, exercicioAtual, goLabel, pintarSetas } from './assets/lib.js';
 const mun = await boot('inicio');
 tituloPagina();
 document.getElementById('ey').textContent = 'Prefeitura de '+mun.nome+' · '+mun.periodo.rotulo;
@@ -141,7 +144,7 @@ function tituloIa(mapa, ligado, pid, desc){
 const nNovos = (novosDoc.ids || []).length;
 const quandoNovos = novosDoc.rotulo || mun.sinc || '';
 document.getElementById('novosLinha').innerHTML = anoVista === exercicioAtual
-  ? 'Atualizado em <b>'+esc(quandoNovos)+'</b>. <a class="go" href="atencao.html">Novos desta semana: '+int(nNovos)+' →</a>.'
+  ? 'Atualizado em <b>'+esc(quandoNovos)+'</b>. <a class="go" href="atencao.html">'+goLabel('Novos desta semana: '+int(nNovos))+'</a>.'
   : 'Ano já encerrado no portal. A lista de atenção deste ano usa o histórico.';
 const orc = b.orc.bruto;
 const areas = b.areas.filter(a=>a.bruto>0);
@@ -173,7 +176,7 @@ const cardAlerta = destaque ? (() => {
   const quem = titulo(destaque.nome || '');
   const meta = esc(quem) + (destaque.data ? ' · ' + dataNum(destaque.data) : '');
   const href = pid ? 'gastos/' + encodeURIComponent(pid) + '.html' : 'alertas/' + encodeURIComponent(destaque.id) + '.html';
-  return '<a class="card mini" id="card-holofote" href="'+href+'"><span class="k">No holofote</span><span class="olho">'+esc(tipo)+'</span><span class="nome" title="'+esc(nomeGasto)+'">'+esc(nomeGasto)+'</span><span class="preco">'+brl(destaque.valor)+'</span><span class="meta">'+meta+'</span><span class="go">Ver gasto →</span></a>';
+  return '<a class="card mini" id="card-holofote" href="'+href+'" aria-label="'+esc('Ver gasto: '+nomeGasto)+'"><span class="k">No holofote</span><span class="olho">'+esc(tipo)+'</span><span class="nome" title="'+esc(nomeGasto)+'">'+esc(nomeGasto)+'</span><span class="preco">'+brl(destaque.valor)+'</span><span class="meta">'+meta+'</span><span class="go">'+goLabel('Ver gasto')+'</span></a>';
 })() : '';
 const fimS=String(mun.periodo.fim); const diaFim=+fimS.slice(6); const mesIdx=+fimS.slice(4,6)-1;
 const mesLongo=MESES_LONGO[mesIdx]||''; const mesNum=String(mesIdx+1).padStart(2,'0'); const diaPad=String(diaFim).padStart(2,'0');
@@ -187,10 +190,11 @@ const notaMes=parcialMes
   ? '<span class="s">'+esc(mesLongo.charAt(0).toUpperCase()+mesLongo.slice(1))+' parcial, até '+diaPad+'/'+mesNum+'</span>'
   : '';
 document.getElementById('cards').innerHTML =
- '<a class="card mini" id="card-blocos" href="home-b-mapa.html"><span class="k">Empresas, salários e previdência</span><div class="stack" aria-hidden="true"><span style="width:'+tEmp+'%;background:'+TIPO.fornecedor[2]+'"></span><span style="width:'+tFolha+'%;background:'+TIPO.folha[2]+'"></span><span style="width:'+tIprev+'%;background:'+TIPO.iprev[2]+'"></span></div><span class="s"><span class="dot" style="background:'+TIPO.fornecedor[2]+'"></span> <b>R$ '+tEmp+'</b> empresas e serviços<br><span class="dot" style="background:'+TIPO.folha[2]+'"></span> <b>R$ '+tFolha+'</b> salários<br><span class="dot" style="background:'+TIPO.iprev[2]+'"></span> <b>R$ '+tIprev+'</b> previdência</span><span class="go">Explorar →</span></a>'+
- '<div class="card mini" id="card-quem"><span class="k">Quem mais recebeu</span><ol>'+linhasQuem+'</ol><a class="go" href="#quem-recebeu">Ver as 10 maiores →</a></div>'+
+ '<a class="card mini" id="card-blocos" href="home-b-mapa.html"><span class="k">Empresas, salários e previdência</span><div class="stack" aria-hidden="true"><span style="width:'+tEmp+'%;background:'+TIPO.fornecedor[2]+'"></span><span style="width:'+tFolha+'%;background:'+TIPO.folha[2]+'"></span><span style="width:'+tIprev+'%;background:'+TIPO.iprev[2]+'"></span></div><span class="s"><span class="dot" style="background:'+TIPO.fornecedor[2]+'"></span> <b>R$ '+tEmp+'</b> empresas e serviços<br><span class="dot" style="background:'+TIPO.folha[2]+'"></span> <b>R$ '+tFolha+'</b> salários<br><span class="dot" style="background:'+TIPO.iprev[2]+'"></span> <b>R$ '+tIprev+'</b> previdência</span><span class="go">'+goLabel('Explorar')+'</span></a>'+
+ '<div class="card mini" id="card-quem"><span class="k">Quem mais recebeu</span><ol>'+linhasQuem+'</ol><a class="go" href="#quem-recebeu">'+goLabel('Ver as 10 maiores')+'</a></div>'+
  cardAlerta+
- '<a class="card mini" id="card-meses" href="home-b-mapa.html"><span class="k">Gasto mês a mês</span>'+svg+'<span class="s">Média de <b>'+brlShort(media)+'</b> por mês</span>'+notaMes+'<span class="go">Ver por mês →</span></a>';
+ '<a class="card mini" id="card-meses" href="home-b-mapa.html"><span class="k">Gasto mês a mês</span>'+svg+'<span class="s">Média de <b>'+brlShort(media)+'</b> por mês</span>'+notaMes+'<span class="go">'+goLabel('Ver por mês')+'</span></a>';
+pintarSetas();
 // áreas
 const mxA=areas[0].bruto; const qa=areas.map(a=>a.bruto/orc*100);
 const alist=document.getElementById('alist'); let todas=false;

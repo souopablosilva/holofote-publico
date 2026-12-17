@@ -51,7 +51,7 @@
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, frase, dataBR, cartao, duasLinhas, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, frase, dataBR, cartao, duasLinhas, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio, goLabel } from './assets/lib.js';
 
 const mun = await boot('explorar');
 const carregando = document.getElementById('carregando');
@@ -97,7 +97,7 @@ function mostrarVazio(id, anoPedido, anosEmp, nomeHint){
   if (recente) {
     link.hidden = false;
     link.href = hrefAno(id, recente.ano);
-    link.textContent = 'Ver ' + recente.ano + ' →';
+    link.innerHTML = goLabel('Ver ' + recente.ano);
   } else {
     link.hidden = true;
   }
