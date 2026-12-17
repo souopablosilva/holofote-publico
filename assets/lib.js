@@ -5,7 +5,7 @@ export let exercicioAtual = '';
 export let anoVista = '';
 export const load = (n) => {
   const chave = (anoVista && anoVista !== exercicioAtual && POR_ANO.has(n)) ? 'anos/' + anoVista + '/' + n : n;
-  return cache[chave] ??= fetch('data/' + chave + '.json').then(r => r.json());
+  return cache[chave] ??= fetch('data/' + chave + '.json', { cache: 'no-cache' }).then(r => r.json());
 };
 export function comAno(href) {
   if (!anoVista || anoVista === exercicioAtual) return href;
@@ -25,9 +25,10 @@ export const int = (n) => nf0.format(n);
 export const pct = (x, d = 1) => (d ? nf1 : nf0).format(x * 100) + '%';
 export function brlShort(c) {
   const v = c / 100, a = Math.abs(v);
-  if (a >= 1e9) return 'R$ ' + nf2.format(v / 1e9) + ' bi';
-  if (a >= 1e6) return 'R$ ' + nf1.format(v / 1e6) + ' mi';
-  if (a >= 1e4) return 'R$ ' + nf1.format(v / 1e3) + ' mil';
+  const nb = '\u00a0';
+  if (a >= 1e9) return 'R$ ' + nf2.format(v / 1e9) + nb + 'bi';
+  if (a >= 1e6) return 'R$ ' + nf1.format(v / 1e6) + nb + 'mi';
+  if (a >= 1e4) return 'R$ ' + nf1.format(v / 1e3) + nb + 'mil';
   return 'R$ ' + nf0.format(v);
 }
 export function brlExtenso(c){ const v=c/100,a=Math.abs(v); if(a>=1e9) return 'R$ '+nf2.format(v/1e9)+' bilhões'; if(a>=1e6) return 'R$ '+nf1.format(v/1e6)+' milhões'; if(a>=1e3) return 'R$ '+nf1.format(v/1e3)+' mil'; return 'R$ '+nf2.format(v); }
@@ -68,8 +69,167 @@ export const FAM = {
   nao_se_aplica:{nome:'Não se aplica', disputa:null, txt:'Pagamentos que não passam por licitação, como salários, impostos, contas e dívidas.'},
   nao_informada:{nome:'Não informada', disputa:null, txt:'O portal da prefeitura não informou a forma de contratação.'}
 };
-export const titulo = (s) => (s||'').toLowerCase().replace(/(^|[\s(/&-])([a-zà-ú])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E|Em|Para)\b/g, w => w.toLowerCase()).replace(/\b(Ltda|S\/a|Me|Epp|Eireli)\b/gi, w => w.toUpperCase());
+const MIUDAS_NOME = new Set(['de','da','do','das','dos','e','em','na','no','nas','nos','para','com','a','o','ao','aos','por']);
+const SIGLAS_NOME = {
+  ltda:'LTDA', 'ltda.':'LTDA', 's/a':'S/A', 's.a':'S.A.', 's.a.':'S.A.', sa:'S.A.',
+  me:'ME', epp:'EPP', eireli:'EIRELI', mei:'MEI',
+  cnpj:'CNPJ', cpf:'CPF', sp:'SP', rj:'RJ', mg:'MG',
+  spe:'SPE', ong:'ONG', onu:'ONU', ue:'UE', eu:'EU',
+  puc:'PUC', usp:'USP', unicamp:'UNICAMP', unesp:'UNESP', ufrj:'UFRJ', ufmg:'UFMG',
+  ibge:'IBGE', inss:'INSS', fgts:'FGTS', pis:'PIS', cofins:'COFINS', icms:'ICMS', iss:'ISS',
+  tce:'TCE', tcu:'TCU', stf:'STF', stj:'STJ', trf:'TRF', mpf:'MPF', mpe:'MPE',
+  sus:'SUS', samu:'SAMU', cras:'CRAS', creas:'CREAS', iprev:'IPREV'
+};
+const ACENTOS_NOME = {
+  consorcio:'Consórcio', consorcios:'Consórcios',
+  saude:'Saúde',
+  servicos:'Serviços', servico:'Serviço',
+  construcao:'Construção', construcoes:'Construções',
+  iluminacao:'Iluminação',
+  producoes:'Produções', producao:'Produção',
+  telecomunicacoes:'Telecomunicações',
+  informatica:'Informática',
+  comercio:'Comércio',
+  farmaceuticos:'Farmacêuticos', farmaceutico:'Farmacêutico',
+  quimicos:'Químicos', quimico:'Químico',
+  reabilitacao:'Reabilitação',
+  administracao:'Administração',
+  proprios:'Próprios', proprio:'Próprio',
+  solucoes:'Soluções', solucao:'Solução',
+  comunicacoes:'Comunicações',
+  nutricao:'Nutrição', clinica:'Clínica',
+  cinematograficas:'Cinematográficas',
+  temporarias:'Temporárias',
+  representacoes:'Representações',
+  lapis:'Lápis',
+  estudios:'Estúdios',
+  estudio:'Estúdio'
+};
+function semAcento(s){
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+function palavraTitulo(parte, i, cidade){
+  const bruto = String(parte || '');
+  if (!bruto) return '';
+  const baixo = bruto.toLowerCase();
+  const chave = semAcento(bruto).replace(/[^a-z0-9./]/g, '');
+  if (cidade) {
+    const ck = semAcento(cidade);
+    const bk = semAcento(bruto);
+    if (bk === ck) return cidade;
+    if (bk === ck + 's') return cidade + 's';
+  }
+  if (i && MIUDAS_NOME.has(baixo)) return baixo;
+  if (SIGLAS_NOME[baixo] || SIGLAS_NOME[chave]) return SIGLAS_NOME[baixo] || SIGLAS_NOME[chave];
+  if (ACENTOS_NOME[chave]) return ACENTOS_NOME[chave];
+  // abreviações com ponto (Int., Reg.) viram title case — só a whitelist fica em caixa alta
+  if (baixo.endsWith('.')) return baixo.charAt(0).toUpperCase() + baixo.slice(1);
+  return baixo.charAt(0).toUpperCase() + baixo.slice(1);
+}
+/** Nome de exibição pt-BR. O dado bruto fica no JSON e no bloco fonte do gasto. */
+export function titulo(s){
+  const cidade = (municipio && municipio.nome) || '';
+  const partes = String(s || '').trim().split(/\s+/).filter(Boolean);
+  return partes.map((parte, i) => {
+    if (parte.includes('&') || parte.includes('/')) {
+      return parte.split(/([&/])/).map((pedaco, j) => {
+        if (pedaco === '&' || pedaco === '/') return pedaco;
+        return palavraTitulo(pedaco, i || j, cidade);
+      }).join('');
+    }
+    return palavraTitulo(parte, i, cidade);
+  }).join(' ');
+}
 export function frase(desc){ const d=(desc||'').split(' | ')[0].trim(); if(!d) return 'Pagamento sem descrição'; const t=d.toLowerCase(); return t.charAt(0).toUpperCase()+t.slice(1); }
+/** Título curto do card: mapa de titulos_ia.json, senão descrição limpa (≤6 palavras no cliente). */
+const _PREFIXOS_TITULO = [
+  'contrato de rateio que tem por objeto a execucao de ',
+  'contrato de rateio que tem por objeto a ',
+  'contrato de rateio que tem por objeto o ',
+  'contrato de rateio que tem por objeto ',
+  'contrato de rateio que estabelecem o ',
+  'contrato de rateio que estabelece o ',
+  'contrato de rateio que estabelecem a ',
+  'contrato de rateio que estabelece a ',
+  'contrato de rateio que estabelecem ',
+  'contrato de rateio que estabelece ',
+  'contrato de rateio para ',
+  'contrato de rateio ',
+  'contratacao de empresa especializada para a realizacao da ',
+  'contratacao de empresa especializada para a realizacao de ',
+  'contratacao de empresa especializada em ',
+  'contratacao de empresa especializada para ',
+  'contratacao de empresa ou consorcio de empresas especializadas para ',
+  'contratacao de empresa ou consorcio de empresas para ',
+  'contratacao de empresa para prestacao de servicos de ',
+  'contratacao de empresa para ',
+  'pagamento referente a ',
+  'despesa com ',
+  'contratacao de ',
+  'servico de ',
+  'locacao de ',
+];
+const _MIUDAS_TITULO = new Set(['de','da','do','das','dos','e','em','para','com','a','o','na','no','medindo','incluindo','conforme','aproximadamente','minimo','mínimo']);
+const _CAUDA_TITULO = new Set(['tamanho','tam','cond','classe','tipo','modelo','grau','x']);
+function cortarTituloCurto(palavras){
+  let curtas = palavras.slice(0, 6);
+  while (curtas.length > 1) {
+    const last = semAcento(curtas[curtas.length - 1]).replace(/[.,;\-]+$/g, '');
+    const prev = curtas.length > 1
+      ? semAcento(curtas[curtas.length - 2]).replace(/[.,;\-]+$/g, '')
+      : '';
+    if (_MIUDAS_TITULO.has(last) || _CAUDA_TITULO.has(last)) {
+      curtas.pop();
+      continue;
+    }
+    if (last.length === 1 && /[a-z]/i.test(last)) {
+      if (/\d$/.test(prev)) break;
+      curtas.pop();
+      continue;
+    }
+    break;
+  }
+  return curtas;
+}
+/** Tira sufixo de data do título (ex. " – 02/09" ou " – 08/2026"); a meta já mostra a data. */
+export function semDataNoTitulo(titulo){
+  return String(titulo || '').replace(/\s*[–—-]\s*(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|\d{1,2}\/\d{4})\s*$/, '').trim();
+}
+export function tituloIa(mapa, iaOn, pid, desc){
+  if (iaOn && mapa && mapa[String(pid)]) {
+    const gravado = semDataNoTitulo(mapa[String(pid)]);
+    if (gravado) return gravado;
+  }
+  let bruto = String(desc || '').split('|')[0].trim();
+  bruto = bruto.replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '').replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '');
+  let chave = semAcento(bruto);
+  for (const prefixo of _PREFIXOS_TITULO) {
+    if (chave.startsWith(prefixo)) {
+      bruto = bruto.slice(prefixo.length).replace(/^[\s\-–—]+/, '');
+      chave = semAcento(bruto);
+      break;
+    }
+  }
+  bruto = (bruto.split(/[:;,.]/)[0] || '').replace(/\s+/g, ' ').trim().replace(/^[.\s;,]+|[.\s;,]+$/g, '');
+  if (!bruto) return 'Pagamento sem descrição';
+  const palavras = bruto.split(/\s+/).filter(Boolean);
+  const curtas = cortarTituloCurto(palavras);
+  const t = semDataNoTitulo(curtas.join(' ').replace(/[.,;]+$/g, ''));
+  return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+}
+export async function carregarTitulosIa(){
+  try {
+    const rt = await fetch('data/titulos_ia.json', { cache: 'no-cache' });
+    if (rt.ok) {
+      const doc = await rt.json();
+      return {
+        iaOn: doc.habilitada !== false,
+        mapa: doc.por_pagamento || doc,
+      };
+    }
+  } catch (e) { /* fallback limpo */ }
+  return { iaOn: true, mapa: {} };
+}
 const TIPOS_ELEMENTO = {
   '18': 'Bolsas', '30': 'Materiais', '32': 'Distribuição', '35': 'Consultoria',
   '40': 'Tecnologia', '51': 'Obras', '52': 'Equipamentos', '71': 'Dívida',
@@ -82,9 +242,6 @@ const TIPOS_TEXTO = [
   ['Obras', ['demoli', 'construc', 'reforma', 'manutenc', 'conserva', 'revitaliz']],
   ['Transporte', ['transporte coletivo', 'transporte escolar']],
 ];
-function semAcento(s){
-  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-}
 export function tipoGasto(nat, desc, funcao){
   const m = String(nat || '').match(/(\d)\.(\d)\.(\d{2})\.(\d{2})/);
   const code = m ? m[4] : '';
@@ -110,8 +267,34 @@ export function duasLinhas(texto, limite = 88){
   const base = (esp > 40 ? corte.slice(0, esp) : corte).replace(/[\s.,;:–-]+$/, '');
   return base + '…';
 }
+export const SETA = '<svg class="seta" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+export function goLabel(texto){
+  const t = String(texto || '').replace(/\s*→\s*$/, '').trim();
+  return esc(t) + ' ' + SETA;
+}
+export function pintarSetas(raiz = document){
+  raiz.querySelectorAll('a.go, span.go').forEach(el => {
+    if (el.querySelector('svg.seta')) return;
+    if (el.children.length) return;
+    const t = (el.textContent || '').replace(/\s*→\s*$/, '').trim();
+    if (!t) return;
+    el.innerHTML = goLabel(t);
+  });
+}
+/** Meta do card: empresa numa linha, data (nowrap) na seguinte — sem ponto solto na quebra. */
+export function metaCard(empresa, data){
+  const emp = String(empresa || '').trim();
+  const dt = String(data || '').trim();
+  if (!emp && !dt) return '';
+  if (!dt) return '<span class="meta-emp">'+esc(emp)+'</span>';
+  if (!emp) return '<span class="meta-data">'+esc(dt)+'</span>';
+  return '<span class="meta-emp">'+esc(emp)+'</span><span class="meta-data">'+esc(dt)+'</span>';
+}
 export function cartao({ href, olho, titulo, valor, meta, ir }){
-  return '<a class="ficha" href="'+href+'"><p class="olho">'+olho+'</p><p class="nome">'+titulo+'</p><p class="preco">'+valor+'</p><p class="meta">'+meta+'</p><p class="ir">'+ir+'</p></a>';
+  const nomeCheio = String(titulo || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const rotulo = String(ir || 'Ver').replace(/\s*→\s*$/, '').trim();
+  const nomeAcessivel = esc(rotulo + ': ' + nomeCheio);
+  return '<article class="ficha"><div class="ficha-corpo"><p class="olho">'+olho+'</p><p class="nome">'+titulo+'</p><p class="preco">'+valor+'</p><p class="meta">'+meta+'</p></div><a class="go" href="'+href+'" aria-label="'+nomeAcessivel+'">'+goLabel(rotulo)+'</a></article>';
 }
 export const qs = (k) => new URLSearchParams(location.search).get(k);
 export const $ = (s, el = document) => el.querySelector(s);
@@ -200,21 +383,35 @@ export async function boot(active){
   chrome(active, m);
   ligarAno();
   tituloPagina();
+  pintarSetas();
   return m;
 }
 export function chrome(active, m){
   m = m || municipio;
   const t = m.textos;
-  const nav = [['inicio','index.html','Início','home'],['explorar','home-b-mapa.html','Explorar','map'],['buscar','busca.html','Buscar','search'],['atencao','atencao.html','Atenção','alert']];
+  const nav = [['inicio','index.html','Início','home'],['explorar','home-b-mapa.html','Explorar','map'],['buscar','busca.html','Buscar','search'],['atencao','atencao.html','No holofote','alert']];
   const anos = m.anos || [];
-  const barra = anos.length > 1
-    ? `<div class="ano-bar"><div class="wrap"><label>Ano <select id="anoSel" aria-label="Ano dos gastos">${anos.map(a => {
+  // Lista No holofote tem filtro de período próprio; páginas de gasto mantêm só o ano.
+  const semAnoBar = active === 'atencao' && !document.querySelector('main.gasto');
+  const metaAno = anos.find(a => String(a.ano) === String(m.exercicio)) || {};
+  const fim = metaAno.periodo && metaAno.periodo.fim ? String(metaAno.periodo.fim) : '';
+  const ajudaParcial = (metaAno.parcial && fim.length >= 8)
+    ? `<p class="ano-ajuda">Até ${+fim.slice(6, 8)}/${fim.slice(4, 6)}</p>`
+    : '';
+  // Link só em Início e Explorar (não em empresa/área/busca, que reusam o chrome).
+  const path = (location.pathname || '').split('/').pop() || '';
+  const comComparar = path === 'index.html' || path === '' || path === 'home-b-mapa.html';
+  const acaoComparar = comComparar
+    ? `<div class="filtro-bar-acao"><a class="go" href="tendencia.html">${goLabel('Comparar anos')}</a></div>`
+    : '';
+  const barra = (!semAnoBar && anos.length > 1)
+    ? `<div class="filtro-bar ano-bar" aria-label="Filtro de ano"><div class="wrap"><label class="campo-filtro campo-ano"><span>Ano</span><select id="anoSel" aria-label="Ano dos gastos">${anos.map(a => {
         const ano = String(a.ano);
         const marca = ano === String(m.exercicio) ? ' selected' : '';
-        const ate = a.parcial ? ' (até agora)' : '';
-        return `<option value="${ano}"${marca}>${ano}${ate}</option>`;
-      }).join('')}</select></label><a href="tendencia.html">Tendência</a></div></div>`
+        return `<option value="${ano}"${marca}>${ano}</option>`;
+      }).join('')}</select>${ajudaParcial}</label>${acaoComparar}</div></div>`
     : '';
+  if (active) document.body.dataset.pagina = active;
   document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ir para o conteúdo</a>
   <header class="top"><div class="wrap"><a class="logo" href="index.html"><img class="marca" src="assets/marca.svg" alt="" width="28" height="28">${esc(MARCA)} <small>${esc(m.nome || '')}</small></a>
   <nav class="topnav" aria-label="Principal">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${n[2]}</a>`).join('')}</nav></div></header>

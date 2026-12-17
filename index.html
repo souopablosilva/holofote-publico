@@ -20,23 +20,38 @@
 .waffle i{aspect-ratio:1;border-radius:var(--r-xs);cursor:pointer;transition:opacity .15s}
 .waffle.dim i{opacity:.22}.waffle.dim i.on{opacity:1}
 .leg{list-style:none;margin:0;padding:0;display:grid;gap:0}
-.leg a{display:grid;grid-template-columns:10px 1fr auto;gap:var(--s-2);align-items:center;min-height:34px;text-decoration:none;color:var(--ink);font-size:var(--fs-xs);line-height:1.2;border-radius:var(--r-sm);padding:0 var(--s-1)}
+.leg a{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:var(--s-2);align-items:baseline;min-height:34px;text-decoration:none;color:var(--ink);font-size:var(--fs-xs);line-height:1.2;border-radius:var(--r-sm);padding:0 var(--s-1)}
 .leg a:hover,.leg a:focus-visible{background:var(--bg)}
-.leg b{font-variant-numeric:tabular-nums}
-.cards{display:flex;gap:var(--s-3);overflow-x:auto;scroll-snap-type:x mandatory;margin:var(--s-3) -var(--s-4) 0;padding:var(--s-1) var(--s-4) var(--s-2);scrollbar-width:none}
-.cards::-webkit-scrollbar{display:none}
-.mini{scroll-snap-align:start;flex:0 0 80%;max-width:300px;display:flex;flex-direction:column;gap:var(--s-1);text-decoration:none;color:inherit;padding:var(--s-3);min-height:150px}
-.mini .k{font-size:var(--fs-xs);font-weight:700;color:var(--ink2)}
-.mini .v{font-family:var(--display);font-size:var(--fs-md);font-weight:700;letter-spacing:-.02em;line-height:1.05}
-.mini .s{font-size:var(--fs-xs);color:var(--ink2)}
-.mini .go{margin-top:auto;font-size:var(--fs-xs);font-weight:600;color:var(--brand)}
-a.mini:hover{outline:2px solid var(--brand)}
-.mini .stack{height:12px}
-.mini ol{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-1)}
-.mini ol a{display:flex;justify-content:space-between;gap:var(--s-2);font-size:var(--fs-xs);color:var(--ink);text-decoration:none;min-height:28px;align-items:center}
-.mini ol a span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leg a span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leg b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.cards{display:grid;grid-template-columns:1fr;gap:var(--s-3);margin:var(--s-3) 0 0;padding:0;align-items:stretch}
+.mini{display:flex;flex-direction:column;gap:0;height:100%;text-decoration:none;color:inherit;padding:var(--s-4);min-height:150px;min-width:0}
+.mini .k{font-size:var(--fs-xs);font-weight:700;color:var(--ink2);margin:0;line-height:1.3}
+.mini .v{font-family:var(--display);font-size:var(--fs-md);font-weight:700;letter-spacing:-.02em;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mini .s{margin-top:var(--s-3);font-size:var(--fs-xs);color:var(--ink2)}
+.mini .s + .s{margin-top:var(--s-1)}
+.mini .go{margin-top:auto;padding-top:var(--s-4)}
+.mini{position:relative;transition:border-color .15s ease,box-shadow .15s ease}
+a.mini:hover,a.mini:focus-visible,.mini:has(> a.go:focus-visible){border-color:rgba(52,68,90,.4);box-shadow:0 2px 4px rgba(29,32,37,.08),0 10px 28px rgba(29,32,37,.1)}
+a.mini:focus-visible,.mini:has(> a.go:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
+.mini .stack{margin-top:var(--s-3);height:12px}
+.mini ol{list-style:none;margin:var(--s-3) 0 0;padding:0;display:grid;gap:var(--s-3)}
+.mini ol a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-3);align-items:start;font-size:var(--fs-xs);color:var(--ink);text-decoration:none;min-height:calc(1.3em * 2);height:auto}
+.mini ol a .nome{min-width:0;overflow:hidden;text-overflow:clip;white-space:normal;line-height:1.3;max-height:calc(1.3em * 2)}
+.mini ol a .valor,.mini ol a b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;font-weight:700;line-height:1.3}
 .mini ol a:hover{text-decoration:underline}
-.mini svg{width:100%;height:56px}
+.mini > svg{margin-top:var(--s-3);width:100%;height:56px;display:block}
+.mini .go{align-self:flex-start;width:auto}
+.mini > .olho{margin:var(--s-3) 0 0;font-size:var(--fs-xs);font-weight:700;color:var(--ink2);line-height:1.3;text-transform:none;letter-spacing:0}
+.mini > .nome{margin:var(--s-1) 0 0;font-size:var(--fs-xs);font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(1.3em * 2)}
+.mini > .preco{margin:var(--s-2) 0 0;font-family:var(--display);font-size:var(--fs-sm);font-weight:700;line-height:1.15;color:var(--warn);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mini > .meta{margin:var(--s-1) 0 0;font-size:var(--fs-xs);color:var(--ink2);display:flex;flex-direction:column;align-items:flex-start;gap:0;overflow:visible}
+.mini > .meta .meta-emp{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.mini > .meta .meta-data{white-space:nowrap}
+.mini > .meta .meta-sep{display:none}
+@media(min-width:760px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4)}
+}
 @media(min-width:900px){
   .top1{padding-top:var(--s-5)}
   .hero{grid-template-columns:1.05fr 1fr;gap:var(--s-7);align-items:center;padding:var(--s-2) 0 var(--s-1)}
@@ -46,8 +61,7 @@ a.mini:hover{outline:2px solid var(--brand)}
   .waffle{gap:var(--s-1)}
   .dest{padding:var(--s-4)}
   .leg a{min-height:36px;font-size:var(--fs-sm)}
-  .cards{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;margin:var(--s-4) 0 0;padding:0}
-  .mini{flex:none;max-width:none}
+  .cards{grid-template-columns:repeat(4,minmax(0,1fr));margin:var(--s-4) 0 0}
 }
 section.blk{padding:var(--s-6) 0 var(--s-1)}
 .blk h2{margin-bottom:var(--s-1)}.blk .sub{margin:0 0 var(--s-3);color:var(--ink2);font-size:var(--fs-sm)}
@@ -56,8 +70,9 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
 .srow{display:grid;gap:var(--s-2)}
 .chips a.chip{text-decoration:none}
 .calc input{margin:var(--s-1) 0 var(--s-2)}
-.mrow{display:flex;justify-content:space-between;gap:var(--s-2);padding:var(--s-2) 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
-.mrow b{font-variant-numeric:tabular-nums}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-2);align-items:baseline;padding:var(--s-2) 0;border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
+.mrow > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .steps ol{margin:var(--s-2) 0 var(--s-3);padding-left:var(--s-4);color:var(--ink2)}
 .steps li{margin:var(--s-1) 0}
 </style></head><body>
@@ -70,7 +85,6 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
     <p id="lead"></p>
     <p class="small" id="novosLinha"></p>
     <div class="acts"><a class="btn" href="home-b-mapa.html">Explorar</a><a class="btn ghost" href="home-a-historia.html">Entenda em 1 minuto</a></div>
-    <p class="small" style="margin:var(--s-2) 0 0"><a href="tendencia.html">Ver como o gasto mudou ao longo dos anos</a></p>
    </div>
    <div class="card dest">
     <h2>Imagine que foram R$ 100. Para onde foi cada real:</h2>
@@ -98,10 +112,10 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
  <section class="blk calc" id="calc"><h2>E se fossem R$ 100?</h2><p class="sub">Digite um valor, como R$ 100 ou o seu IPTU, e veja como ele se divide, na mesma proporção do gasto da prefeitura. É só uma comparação, não é o que você paga de imposto.</p>
   <div class="cols"><div class="card"><label for="valor" style="font-weight:600">Valor em reais</label><input type="number" id="valor" inputmode="decimal" value="100" min="1">
    <div class="chips" id="vchips"><button class="chip" data-v="100">R$ 100</button><button class="chip" data-v="500">R$ 500</button><button class="chip" data-v="1000">R$ 1.000</button></div></div>
-   <div class="card"><div id="cres"></div><p style="margin:var(--s-3) 0 0"><a href="home-c-sua-parte.html">Abrir a calculadora completa →</a></p></div></div></section>
+   <div class="card"><div id="cres"></div><p style="margin:var(--s-3) 0 0"><a class="go" href="home-c-sua-parte.html">Abrir a calculadora completa →</a></p></div></div></section>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, frase, cartao, duasLinhas, tipoGasto, dataNum, MESES, comAno, anoVista, exercicioAtual } from './assets/lib.js';
+import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, tipoGasto, dataNum, MESES, MESES_LONGO, comAno, anoVista, exercicioAtual, goLabel, pintarSetas, metaCard, tituloIa } from './assets/lib.js';
 const mun = await boot('inicio');
 tituloPagina();
 document.getElementById('ey').textContent = 'Prefeitura de '+mun.nome+' · '+mun.periodo.rotulo;
@@ -109,14 +123,21 @@ document.getElementById('ano').textContent = mun.exercicio;
 document.getElementById('subQuem').textContent = 'As 10 empresas e consórcios que mais receberam da prefeitura em '+mun.exercicio+'. Salários dos servidores não entram aqui.';
 const b = await load('base');
 let novosDoc = {ids: [], rotulo: ''};
+let titulosDoc = {habilitada: true, por_pagamento: {}};
 try {
-  const rn = await fetch('data/novos.json');
+  const rn = await fetch('data/novos.json', { cache: 'no-cache' });
   if (rn.ok) novosDoc = await rn.json();
 } catch (e) { /* a home segue sem o contador */ }
+try {
+  const rt = await fetch('data/titulos_ia.json', { cache: 'no-cache' });
+  if (rt.ok) titulosDoc = await rt.json();
+} catch (e) { /* fallback limpo */ }
+const iaOn = ((mun.ia && mun.ia.habilitada !== false) && (titulosDoc.habilitada !== false));
+const mapaTitulos = titulosDoc.por_pagamento || titulosDoc;
 const nNovos = (novosDoc.ids || []).length;
 const quandoNovos = novosDoc.rotulo || mun.sinc || '';
 document.getElementById('novosLinha').innerHTML = anoVista === exercicioAtual
-  ? 'Atualizado em <b>'+esc(quandoNovos)+'</b>. <a href="atencao.html#novos=1">Novos desta semana: '+int(nNovos)+'</a>.'
+  ? 'Atualizado em <b>'+esc(quandoNovos)+'</b>. <a class="go" href="atencao.html">'+goLabel('Novos desta semana: '+int(nNovos))+'</a>.'
   : 'Ano já encerrado no portal. A lista de atenção deste ano usa o histórico.';
 const orc = b.orc.bruto;
 const areas = b.areas.filter(a=>a.bruto>0);
@@ -141,24 +162,40 @@ const [tEmp,tFolha,tIprev]=inteiros100([b.blocos.fornecedor,b.blocos.folha,b.blo
 const c=b.concentracao;
 const meses=b.meses, mx=Math.max(...meses.map(m=>m.orc)); const cheios=meses.filter(m=>!m.parcial); const media=cheios.reduce((s,m)=>s+m.orc,0)/cheios.length;
 const destaque=(b.alertas&&b.alertas.destaques||[])[0];
-const cardAlerta = destaque
-  ? cartao({href:'alertas/'+encodeURIComponent(destaque.id)+'.html', olho:tipoGasto('', destaque.descricao||'', ''), titulo:esc(duasLinhas(frase(destaque.descricao||destaque.nome))), valor:brl(destaque.valor), meta:esc(titulo(destaque.nome))+(destaque.data?' · '+dataNum(destaque.data):''), ir:'Ver gasto'})
-  : '';
-const fimS=String(mun.periodo.fim); const diaFim=+fimS.slice(6); const mesFim=MESES[+fimS.slice(4,6)-1];
+const cardAlerta = destaque ? (() => {
+  const tipo = tipoGasto('', destaque.descricao || '', '');
+  const pid = destaque.pagamentoId || destaque.pagamento_id;
+  const nomeGasto = tituloIa(mapaTitulos, iaOn, pid, destaque.descricao || '');
+  const quem = titulo(destaque.nome || '');
+  const meta = metaCard(quem, destaque.data ? dataNum(destaque.data) : '');
+  const href = pid ? 'gastos/' + encodeURIComponent(pid) + '.html' : 'alertas/' + encodeURIComponent(destaque.id) + '.html';
+  return '<a class="card mini" id="card-holofote" href="'+href+'" aria-label="'+esc('Ver gasto: '+nomeGasto)+'"><span class="k">No holofote</span><span class="olho">'+esc(tipo)+'</span><span class="nome" title="'+esc(nomeGasto)+'">'+esc(nomeGasto)+'</span><span class="preco">'+brl(destaque.valor)+'</span><span class="meta">'+meta+'</span><span class="go">'+goLabel('Ver gasto')+'</span></a>';
+})() : '';
+const fimS=String(mun.periodo.fim); const diaFim=+fimS.slice(6); const mesIdx=+fimS.slice(4,6)-1;
+const mesLongo=MESES_LONGO[mesIdx]||''; const mesNum=String(mesIdx+1).padStart(2,'0'); const diaPad=String(diaFim).padStart(2,'0');
+const parcialMes=meses.some(m=>m.parcial);
 const svg='<svg viewBox="0 0 240 56" preserveAspectRatio="none" role="img" aria-label="Gasto em cada mês de '+mun.exercicio+'">'+meses.map((m,i)=>{const h=Math.max(3,m.orc/mx*50);return '<rect x="'+(i*20+2)+'" y="'+(54-h)+'" width="16" height="'+h+'" rx="3" fill="'+(m.parcial?'#C9CED6':'#34445A')+'"><title>'+MESES[i]+': '+brlShort(m.orc)+(m.parcial?' (até dia '+diaFim+')':'')+'</title></rect>';}).join('')+'</svg>';
+const linhasQuem=c.topEmpresas.slice(0,3).map(t=>{
+  const nome=titulo(t.nome); const valor=brlShort(t.bruto);
+  return '<li><a href="empresa.html?id='+t.id+'" title="'+esc(nome)+'" aria-label="'+esc(nome)+', '+esc(valor)+'"><span class="nome">'+esc(nome)+'</span><b class="valor">'+valor+'</b></a></li>';
+}).join('');
+const notaMes=parcialMes
+  ? '<span class="s">'+esc(mesLongo.charAt(0).toUpperCase()+mesLongo.slice(1))+' parcial, até '+diaPad+'/'+mesNum+'</span>'
+  : '';
 document.getElementById('cards').innerHTML =
- '<a class="card mini" href="home-b-mapa.html"><span class="k">Empresas, salários e previdência</span><div class="stack" aria-hidden="true"><span style="width:'+tEmp+'%;background:'+TIPO.fornecedor[2]+'"></span><span style="width:'+tFolha+'%;background:'+TIPO.folha[2]+'"></span><span style="width:'+tIprev+'%;background:'+TIPO.iprev[2]+'"></span></div><span class="s"><span class="dot" style="background:'+TIPO.fornecedor[2]+'"></span> <b>R$ '+tEmp+'</b> empresas e serviços<br><span class="dot" style="background:'+TIPO.folha[2]+'"></span> <b>R$ '+tFolha+'</b> salários<br><span class="dot" style="background:'+TIPO.iprev[2]+'"></span> <b>R$ '+tIprev+'</b> previdência</span><span class="go">Explorar →</span></a>'+
- '<div class="card mini"><span class="k">Quem mais recebeu</span><ol>'+c.topEmpresas.slice(0,3).map(t=>'<li><a href="empresa.html?id='+t.id+'"><span>'+esc(titulo(t.nome))+'</span><b>'+brlShort(t.bruto)+'</b></a></li>').join('')+'</ol><a class="go" href="#quem-recebeu" style="text-decoration:none">Ver as 10 maiores →</a></div>'+
+ '<a class="card mini" id="card-blocos" href="home-b-mapa.html"><span class="k">Empresas, salários e previdência</span><div class="stack" aria-hidden="true"><span style="width:'+tEmp+'%;background:'+TIPO.fornecedor[2]+'"></span><span style="width:'+tFolha+'%;background:'+TIPO.folha[2]+'"></span><span style="width:'+tIprev+'%;background:'+TIPO.iprev[2]+'"></span></div><span class="s"><span class="dot" style="background:'+TIPO.fornecedor[2]+'"></span> <b>R$ '+tEmp+'</b> empresas e serviços<br><span class="dot" style="background:'+TIPO.folha[2]+'"></span> <b>R$ '+tFolha+'</b> salários<br><span class="dot" style="background:'+TIPO.iprev[2]+'"></span> <b>R$ '+tIprev+'</b> previdência</span><span class="go">'+goLabel('Explorar')+'</span></a>'+
+ '<div class="card mini" id="card-quem"><span class="k">Quem mais recebeu</span><ol>'+linhasQuem+'</ol><a class="go" href="#quem-recebeu">'+goLabel('Ver as 10 maiores')+'</a></div>'+
  cardAlerta+
- '<a class="card mini" href="home-b-mapa.html"><span class="k">Gasto mês a mês</span>'+svg+'<span class="s">Cerca de <b>'+brlShort(media)+'</b> por mês'+(meses.some(m=>m.parcial)?' · '+mesFim+' até o dia '+diaFim:'')+'</span><span class="go">Ver por mês →</span></a>';
+ '<a class="card mini" id="card-meses" href="home-b-mapa.html"><span class="k">Gasto mês a mês</span>'+svg+'<span class="s">Média de <b>'+brlShort(media)+'</b> por mês</span>'+notaMes+'<span class="go">'+goLabel('Ver por mês')+'</span></a>';
+pintarSetas();
 // áreas
 const mxA=areas[0].bruto; const qa=areas.map(a=>a.bruto/orc*100);
 const alist=document.getElementById('alist'); let todas=false;
 const nLista=mun.listaAreas||8;
-function pintaAreas(){ alist.innerHTML=areas.slice(0,todas?areas.length:nLista).map((a,i)=>'<li><a class="row" href="area.html?a='+a.slug+'"><span class="t"><span class="dot" style="background:'+corArea(a.slug)+';margin-right:var(--s-2)"></span>'+esc(a.nome)+'</span><span class="v">R$ '+fmt(qa[i])+' <span class="small muted" style="font-weight:500">de cada R$ 100</span></span><span class="s">'+brlShort(a.bruto)+' · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join(''); document.getElementById('verTodas').textContent=todas?'Ver só as '+nLista+' maiores':'Ver as '+areas.length+' áreas'; }
+function pintaAreas(){ alist.innerHTML=areas.slice(0,todas?areas.length:nLista).map((a,i)=>'<li><a class="row" href="area.html?a='+a.slug+'"><span class="t" title="'+esc(a.nome)+'"><span class="dot" style="background:'+corArea(a.slug)+';margin-right:var(--s-2)"></span>'+esc(a.nome)+'</span><span class="v">R$ '+fmt(qa[i])+' <span class="small muted" style="font-weight:500">de cada R$ 100</span></span><span class="s">'+brlShort(a.bruto)+' · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join(''); document.getElementById('verTodas').textContent=todas?'Ver só as '+nLista+' maiores':'Ver as '+areas.length+' áreas'; }
 document.getElementById('verTodas').onclick=()=>{todas=!todas;pintaAreas();}; pintaAreas();
 // ranking
-const T=c.topEmpresas; document.getElementById('rank').innerHTML=T.map((t,i)=>'<li><a class="row" href="empresa.html?id='+t.id+'"><span class="t">'+(i+1)+'. '+esc(titulo(t.nome))+'</span><span class="v">'+brlShort(t.bruto)+'</span><span class="s">R$ '+(t.bruto/c.brutoFornecedores*100).toFixed(1).replace('.',',')+' de cada R$ 100 pagos a empresas · '+int(t.n)+' pagamentos</span><span class="bar"><i style="width:'+(t.bruto/T[0].bruto*100)+'%"></i></span></a></li>').join('');
+const T=c.topEmpresas; document.getElementById('rank').innerHTML=T.map((t,i)=>{ const nome=titulo(t.nome); return '<li><a class="row" href="empresa.html?id='+t.id+'"><span class="t" title="'+esc(nome)+'">'+(i+1)+'. '+esc(nome)+'</span><span class="v">'+brlShort(t.bruto)+'</span><span class="s">R$ '+(t.bruto/c.brutoFornecedores*100).toFixed(1).replace('.',',')+' de cada R$ 100 pagos a empresas · '+int(t.n)+' pagamentos</span><span class="bar"><i style="width:'+(t.bruto/T[0].bruto*100)+'%"></i></span></a></li>'; }).join('');
 // busca
 const PR=(mun.buscas||[]).map(p=>p[0]);
 document.getElementById('prontas').innerHTML=PR.map((p,i)=>'<a class="chip" href="busca.html?p='+i+'">'+p+'</a>').join('');

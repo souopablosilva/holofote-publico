@@ -30,15 +30,23 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s-1) var(--s-3);font-si
     <div class="card"><h3>Outros pagamentos para o mesmo favorecido</h3><div id="outros"></div></div>
   </div>
 </div>
+<div class="card" style="margin-top:var(--s-4)" id="gastosCard" hidden>
+  <div class="eyebrow">Gastos</div>
+  <p class="small" id="gastosIntro" style="margin:var(--s-2) 0">Este pagamento merece explicação.</p>
+  <div class="lista-cards" id="gastos"></div>
+</div>
 <details class="card" style="margin-top:var(--s-4)"><summary>Dados técnicos (como no portal oficial)</summary><dl id="tec"></dl></details>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, qs, brl, brlShort, int, pct, corArea, FAM, TIPO, esc, titulo, frase, dataBR, cartao, duasLinhas, tipoGasto, dataNum } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, qs, brl, brlShort, int, pct, corArea, FAM, TIPO, esc, titulo, frase, tituloIa, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno } from './assets/lib.js';
 await boot('buscar');
 tituloPagina('Pagamento');
-const [P,PR,RG]=await Promise.all([pagamentos(),load('proc'),load('regiao')]);
+const [P,PR,RG,titulos]=await Promise.all([pagamentos(),load('proc'),load('regiao'),carregarTitulosIa()]);
+const {iaOn, mapa: mapaTitulos}=titulos;
 let DI = {porPagamento:{}};
 try { DI = await load('diario'); } catch (e) { DI = {porPagamento:{}}; }
+let AL = {itens:[], faixas:{alta:70,media:45}};
+try { AL = await load('alertas'); } catch (e) { AL = {itens:[], faixas:{alta:70,media:45}}; }
 const id=+(qs('id')||170700); const p=P.find(x=>x.id===id);
 document.getElementById('cId').textContent='Pagamento '+int(id);
 const fav=titulo(p.fav); const itens=(p.desc||'').split(' | ');
@@ -64,7 +72,7 @@ document.getElementById('flow').innerHTML='<div><span>Valor do pagamento</span><
 document.getElementById('path').innerHTML=[p.area,p.sub,p.org,p.prog,p.acao].filter(Boolean).map((t,i)=>(i?' <span class="muted">›</span> ':'')+'<span class="rotulo">'+esc(t)+'</span>').join('');
 document.getElementById('fonte').textContent=p.fonte?'Dinheiro saiu da fonte: '+p.fonte.split(' — ')[1]+(p.fonte.startsWith('01')?' (caixa da própria prefeitura)':p.fonte.startsWith('02')?' (repasse do Estado)':p.fonte.startsWith('05')?' (repasse da União)':''):'';
 const outros=P.filter(x=>x.docId===p.docId&&x.id!==id).sort((a,b)=>b.data-a.data);
-document.getElementById('outros').innerHTML=(isFolha?'<p class="small muted">Folha: a prefeitura aparece como favorecida. São '+int(outros.length)+' outros lançamentos de folha.</p>':'<div class="lista-cards">'+outros.slice(0,6).map(x=>cartao({href:'pagamento.html?id='+x.id, olho:esc(tipoGasto(x.nat, x.desc, x.area)), titulo:esc(duasLinhas(frase(x.desc))), valor:brl(x.bruto), meta:esc(titulo(x.fav))+' · '+dataNum(x.data), ir:'Ver pagamento'})).join('')+'</div><p><a href="empresa.html?id='+p.docId+'">Ver os '+int(outros.length+1)+' pagamentos de '+esc(fav)+'</a></p>');
+document.getElementById('outros').innerHTML=(isFolha?'<p class="small muted">Folha: a prefeitura aparece como favorecida. São '+int(outros.length)+' outros lançamentos de folha.</p>':'<div class="lista-cards">'+outros.slice(0,6).map(x=>cartao({href:'pagamento.html?id='+x.id, olho:esc(tipoGasto(x.nat, x.desc, x.area)), titulo:esc(tituloIa(mapaTitulos, iaOn, x.id, x.desc)), valor:brl(x.bruto), meta:metaCard(titulo(x.fav), dataNum(x.data)), ir:'Ver pagamento'})).join('')+'</div><p><a class="go" href="empresa.html?id='+p.docId+'">Ver os '+int(outros.length+1)+' pagamentos de '+esc(fav)+' →</a></p>');
 const rc = RG && RG.habilitada && RG.porPagamento ? RG.porPagamento[String(id)] : null;
 if(rc){
   document.getElementById('regiaoCard').hidden = false;
@@ -84,4 +92,22 @@ if(rc){
   document.getElementById('regiaoTxt').innerHTML = cmp+'<span class="small muted" style="display:block;margin-top:var(--s-2)">'+esc(RG.avisoComparacao||'')+'</span>';
 }
 document.getElementById('tec').innerHTML=[['Favorecido',p.fav],['CNPJ/CPF',p.docId],['Natureza',p.nat],['Modalidade',p.mod],['Processo',p.proc],['Secretaria',p.org],['Programa',p.prog],['Ação',p.acao],['Fonte',p.fonte],['ID',p.id]].filter(x=>x[1]).map(x=>'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>').join('');
+const ligados=(AL.itens||[]).filter(a=>a.pagamento_id===id || (a.pagamentos||[]).includes(id))
+  .sort((a,b)=>(b.severidade||0)-(a.severidade||0)||String(a.id).localeCompare(String(b.id)));
+if(ligados.length){
+  const faixas=AL.faixas||{alta:70,media:45};
+  const principal=ligados[0];
+  const sev=principal.severidade||0;
+  const nivel=sev>=faixas.alta?'Atenção alta':sev>=faixas.media?'Atenção média':'Atenção baixa';
+  let nomeTitulo=tituloIa(mapaTitulos, iaOn, id, p.desc||principal.descricao||'');
+  document.getElementById('gastosCard').hidden=false;
+  document.getElementById('gastos').innerHTML=cartao({
+    href:comAno('alertas/'+encodeURIComponent(principal.id)+'.html'),
+    olho:esc(tipoGasto(p.nat,p.desc,p.area)+' · '+nivel),
+    titulo:esc(nomeTitulo),
+    valor:brl(principal.valor||p.bruto),
+    meta:metaCard(titulo(p.fav), dataNum(principal.data||p.data)),
+    ir:'Ver gasto'
+  });
+}
 </script></body></html>

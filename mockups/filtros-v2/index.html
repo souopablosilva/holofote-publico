@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Filtros v2 — exploração</title><link rel="stylesheet" href="_craft.css">
+<style>
+.cmp{padding:32px 0 64px} table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--brand-2);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--brand)}
+.rec{background:#F8EBE7} .dirs{display:grid;gap:16px}@media(min-width:900px){.dirs{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+<main class="wrap cmp">
+<p class="tag">Mockups v2 · craft elevado · sem mudar o app</p>
+<h1 style="font-family:var(--display);font-size:36px;margin:8px 0 0;line-height:1.15">Três direções, mesma disciplina visual</h1>
+<p class="support" style="margin-top:12px">Título contido, bloco quieto de aviso+método, toolbar de filtros alinhada, ano como contexto — não como widget competindo.</p>
+<div class="dirs" style="margin-top:24px">
+<article class="ficha"><p class="olho">A</p><p class="nome">Ano na frase</p><p class="meta">Home · Holofote · Empresa</p>
+<p style="margin-top:12px"><a href="a-home.html">home</a> · <a href="a-home.html?open=1">ano aberto</a><br>
+<a href="a-holofote.html">holofote</a> · <a href="a-holofote.html?disc=1">método</a> · <a href="a-holofote.html?sheet=1">sheet</a><br>
+<a href="a-empresa.html">empresa</a></p></article>
+<article class="ficha"><p class="olho">B</p><p class="nome">Abas de ano</p><p class="meta">Comparar no último segmento</p>
+<p style="margin-top:12px"><a href="b-home.html">home</a><br>
+<a href="b-holofote.html">holofote</a> · <a href="b-holofote.html?disc=1">método</a> · <a href="b-holofote.html?sheet=1">sheet</a><br>
+<a href="b-empresa.html">empresa</a></p></article>
+<article class="ficha"><p class="olho">C</p><p class="nome">Contexto no topo</p><p class="meta">Paulínia · 2026 no header</p>
+<p style="margin-top:12px"><a href="c-home.html">home</a> · <a href="c-home.html?open=1">ano aberto</a><br>
+<a href="c-holofote.html">holofote</a> · <a href="c-holofote.html?disc=1">método</a> · <a href="c-holofote.html?sheet=1">sheet</a><br>
+<a href="c-empresa.html">empresa</a></p></article>
+</div>
+<h2 style="font-family:var(--display);font-size:28px;margin:48px 0 16px">Comparação</h2>
+<table><thead><tr><th>Critério</th><th>A</th><th>B</th><th>C</th></tr></thead>
+<tbody>
+<tr><td><b>Foco na home</b></td><td class="rec">Manchete editorial; ano é tipografia</td><td>Abas competem com o H1</td><td>Hero limpo; ano no chrome</td></tr>
+<tr><td><b>Método + aviso</b></td><td colspan="3">Bloco único quieto (ícone + 1 linha + disclosure). Legenda de 3 níveis com ponto — sem parágrafos de “afastamento”.</td></tr>
+<tr><td><b>Filtros</b></td><td colspan="3">Toolbar alinhada à coluna; rótulos 13px; selects 44px; mobile: Filtros + badge + sheet.</td></tr>
+<tr><td><b>Mobile</b></td><td>Token + popover; tabbar 5 aperta</td><td>Abas ok; Comparar no fim</td><td>Header + ctx apertam</td></tr>
+<tr><td><b>A11y</b></td><td>button + listbox</td><td>tablist; Comparar misturado</td><td>switcher no header</td></tr>
+<tr><td><b>Custo</b></td><td>Médio</td><td>Baixo–médio</td><td>Baixo nas páginas</td></tr>
+</tbody></table>
+<aside class="info" style="margin-top:32px"><p class="info-line"><b>Recomendação:</b> A na home e nos cabeçalhos de detalhe; sync global de ano (URL) como em C; Comparar anos na navegação, não como aba. Evitar B como padrão visual da home.</p></aside>
+</main></body></html>

@@ -205,6 +205,40 @@ def gravar_resumo(raiz, resumo):
     return caminho
 
 
+def emp_anos_de(resumos):
+    """doc → anos com pagamento a fornecedor, mais recente primeiro."""
+    acc = {}
+    for res in resumos or []:
+        ano = int(res.get("ano") or 0)
+        if not ano:
+            continue
+        for f in res.get("fornecedores") or []:
+            doc = str(f.get("doc") or "").strip()
+            bruto = int(f.get("bruto") or 0)
+            if not doc or bruto <= 0:
+                continue
+            acc.setdefault(doc, []).append({"ano": ano, "bruto": bruto})
+    saida = {}
+    for doc, itens in acc.items():
+        por_ano = {}
+        for it in itens:
+            por_ano[it["ano"]] = it
+        saida[doc] = sorted(por_ano.values(), key=lambda x: -x["ano"])
+    return saida
+
+
+def gravar_emp_anos(raiz, resumos=None):
+    """Índice leve para o filtro de ano na página do fornecedor."""
+    raiz = Path(raiz)
+    if resumos is None:
+        resumos = ler_resumos(raiz)
+    doc = emp_anos_de(resumos)
+    caminho = raiz / "data" / "emp_anos.json"
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    caminho.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return caminho
+
+
 def _cor_area(slug, i, cfg):
     return (cfg.get("cores_area") or {}).get(slug) or _cor(slug, i)
 

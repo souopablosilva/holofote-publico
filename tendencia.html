@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Como o gasto mudou</title>
+<title>Comparar anos</title>
 <meta name="description" content="Gasto da prefeitura por área ao longo dos anos, quem mais cresceu e os meses anteriores às eleições.">
 <link rel="stylesheet" href="assets/app.css">
 <style>
@@ -14,7 +14,7 @@
 </style></head><body>
 <main id="main" class="wrap">
   <p class="eyebrow" id="ey" style="margin-top:var(--s-4)"></p>
-  <h1 class="display" style="margin-top:var(--s-2)">Como o gasto mudou</h1>
+  <h1 class="display" style="margin-top:var(--s-2)">Comparar anos</h1>
   <p class="lead" id="lead"></p>
   <div id="chart" class="chart" role="img" aria-label="Gasto orçamentário das maiores áreas em cada ano"></div>
   <p class="small muted" id="legendaEle"></p>
@@ -34,7 +34,7 @@
 <script type="module">
 import { boot, tituloPagina, load, brl, brlShort, int, esc, titulo, cartao, duasLinhas, MESES_LONGO } from './assets/lib.js';
 const mun = await boot('tendencia');
-tituloPagina('Como o gasto mudou');
+tituloPagina('Comparar anos');
 const s = await load('serie');
 document.getElementById('ey').textContent = 'Prefeitura de ' + mun.nome;
 const primeiro = s.anos[0];

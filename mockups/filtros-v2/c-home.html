@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C · Início</title>
+<link rel="stylesheet" href="_craft.css">
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><span class="mark" aria-hidden="true"></span>Holofote Público</a>
+  <span class="rel" style="display:inline-flex;align-items:center">
+      <button type="button" class="ctx" id="ctxBtn" aria-haspopup="listbox" aria-expanded="false">Paulínia · <strong>2026</strong> <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="popover" id="anoPop" role="listbox" hidden>
+        <button type="button" class="op" aria-current="true"><span>2026 · até 10/12</span><span class="tot">R$ 2,56 bi</span></button>
+        <button type="button" class="op"><span>2025</span><span class="tot">R$ 2,41 bi</span></button>
+        <button type="button" class="op"><span>2024</span><span class="tot">R$ 2,18 bi</span></button>
+        <p class="hint">Troca o ano em todas as telas.</p>
+      </div>
+    </span>
+  <nav class="topnav" aria-label="Principal"><a href="#" aria-current=page>Início</a><a href="#" >Explorar</a><a href="#" >Buscar</a><a href="#" >No holofote</a><a href="#" >Comparar anos</a></nav>
+</div></header>
+<main class="wrap">
+
+<p class="tag">Direção C · Contexto no topo · v2</p>
+<section class="hero">
+  <p class="kicker">Prefeitura de Paulínia · 2026</p>
+  <h1>A prefeitura gastou R$&nbsp;2,56&nbsp;bi</h1>
+  <p class="lead">O exercício fica no cabeçalho, ao lado da cidade. A página fica só com o dado.</p>
+</section>
+<div class="grid3">
+  <div class="mini"><p class="k">Empresas e serviços</p><p class="v">R$ 42</p><p class="s">de cada R$ 100</p><a class="go" href="#">Explorar <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+  <div class="mini"><p class="k">No holofote</p><p class="v">156</p><p class="s">gastos em atenção</p><a class="go" href="#">Ver gastos <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+  <div class="mini"><p class="k">Quem mais recebeu</p><p class="v">10</p><p class="s">empresas no topo</p><a class="go" href="#">Ver as 10 maiores <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</div>
+
+</main>
+
+<nav class="tabbar" style="grid-template-columns:repeat(5,1fr)" aria-label="Atalhos"><a href="#" aria-current=page><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a><a href="#" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="10" height="11" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="11" width="6" height="10" rx="1.5"/><rect x="3" y="16" width="10" height="5" rx="1.5"/></svg>Explorar</a><a href="#" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar</a><a href="#" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>Holofote</a><a href="#" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16l5-5 4 4 7-8"/><path d="M14 7h6v6"/></svg>Comparar</a></nav>
+
+<script>
+const disc=document.getElementById('discBtn'), panel=document.getElementById('discPanel');
+if(disc&&panel){
+  disc.onclick=()=>{const o=disc.getAttribute('aria-expanded')==='true';disc.setAttribute('aria-expanded',String(!o));panel.hidden=o;};
+}
+const bg=document.getElementById('sheetBg'), sh=document.getElementById('sheet');
+function openSheet(on){if(bg)bg.hidden=!on;if(sh)sh.hidden=!on;}
+document.getElementById('abrirFiltro')?.addEventListener('click',()=>openSheet(true));
+document.getElementById('aplicar')?.addEventListener('click',()=>openSheet(false));
+bg?.addEventListener('click',()=>openSheet(false));
+if(new URLSearchParams(location.search).get('sheet')==='1') openSheet(true);
+if(new URLSearchParams(location.search).get('disc')==='1' && disc && panel){disc.setAttribute('aria-expanded','true');panel.hidden=false;}
+const anoBtn=document.getElementById('anoBtn')||document.getElementById('ctxBtn');
+const pop=document.getElementById('anoPop');
+if(anoBtn&&pop){
+  if(new URLSearchParams(location.search).get('open')==='1'){pop.hidden=false;anoBtn.setAttribute('aria-expanded','true');}
+  anoBtn.onclick=()=>{const o=pop.hidden;pop.hidden=!o;anoBtn.setAttribute('aria-expanded',String(o));};
+}
+</script>
+
+</body></html>

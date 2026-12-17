@@ -13,32 +13,49 @@ function dataStatus(iso) {
   return s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4);
 }
 
+function statusDoPagamento(itens, pid) {
+  const suf = '-' + String(pid);
+  const chaves = Object.keys(itens || {}).filter(k => k === String(pid) || k.endsWith(suf));
+  if (!chaves.length) return null;
+  const peso = { confirmado: 0, prefeitura_explicou: 1, descartado: 2, em_aberto: 3 };
+  chaves.sort((a, b) => (peso[itens[a].status] ?? 9) - (peso[itens[b].status] ?? 9) || a.localeCompare(b));
+  return itens[chaves[0]];
+}
+
 async function lerStatus() {
-  const id = document.querySelector('main')?.dataset.alerta;
-  if (!id) return;
+  const pid = document.querySelector('main')?.dataset.pagamento;
+  if (!pid) return;
   let doc;
   try {
-    const r = await fetch('data/status-alertas.json');
+    const r = await fetch('data/status-alertas.json', { cache: 'no-cache' });
     if (!r.ok) return;
     doc = await r.json();
   } catch (e) {
     return;
   }
-  const info = (doc.itens || {})[id];
+  const info = statusDoPagamento(doc.itens || {}, pid);
   if (!info) return;
   const rotulo = Object.fromEntries((doc.legenda || []).map(s => [s.id, s.rotulo]));
-  const pill = document.querySelector('.ap-hero .pill[data-status]');
-  if (pill) {
-    pill.dataset.status = info.status || 'em_aberto';
-    pill.textContent = rotulo[info.status] || info.status || 'Em aberto';
-  }
+  const st = info.status || 'em_aberto';
+  const texto = rotulo[st] || st || 'Pedido em aberto';
+  const mostra = st !== 'em_aberto' || info.nota;
   const nota = document.getElementById('nota-status');
+  const meta = document.getElementById('meta-status');
+  if (!mostra) {
+    if (nota) nota.hidden = true;
+    return;
+  }
+  if (meta) {
+    meta.innerHTML = '<span class="ponto slate" aria-hidden="true"></span>' + esc(texto)
+      + (info.nota ? '. ' + esc(info.nota) : (st === 'em_aberto' ? '. Ainda não há resposta registrada aqui.' : ''));
+  }
   if (!nota) return;
   const partes = [];
   const quando = dataStatus(info.data);
   if (quando) partes.push(esc(quando) + '.');
   if (info.nota) partes.push(esc(info.nota));
   if (info.fonte) partes.push('<a href="' + esc(info.fonte) + '" rel="noopener">Fonte da explicação</a>');
+  nota.hidden = partes.length === 0;
   nota.innerHTML = partes.join(' ');
 }
 
@@ -96,6 +113,16 @@ document.getElementById('compartilhar')?.addEventListener('click', async () => {
     link.select();
   }
   aviso('aviso-link', ok, 'Link copiado.', 'Selecione o endereço e copie.');
+});
+
+document.querySelectorAll('.desc-portal .desc-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const box = btn.closest('.desc-portal');
+    if (!box) return;
+    const aberta = box.classList.toggle('aberta');
+    btn.setAttribute('aria-expanded', aberta ? 'true' : 'false');
+    btn.textContent = aberta ? 'Ver menos' : 'Ver descrição completa';
+  });
 });
 
 await lerStatus();

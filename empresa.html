@@ -4,16 +4,29 @@
 .hero{padding:var(--s-4) 0 var(--s-2)}
 .hero .big{font-size:clamp(var(--fs-lg),10vw,var(--fs-2xl));margin:var(--s-3) 0 var(--s-1)}
 #meses{height:170px}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin-top:var(--s-4)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin-top:var(--s-4);align-items:stretch}
 @media(min-width:760px){.facts{grid-template-columns:repeat(4,1fr)}}
-.facts .card{padding:var(--s-3)}
+.facts .card{display:flex;flex-direction:column;gap:var(--s-1);padding:var(--s-4);height:100%;min-height:0}
+.facts .fact-k{margin:0;font-size:12px;font-weight:500;color:var(--brand);line-height:1.3;white-space:nowrap}
+.facts .fact-s{margin:0;font-size:12px;font-weight:500;color:var(--ink3);line-height:1.3;min-height:1.3em;white-space:nowrap}
+.facts .fact-v{margin:auto 0 0;padding-top:var(--s-2);font-family:var(--display);font-size:var(--fs-md);font-weight:700;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
 .pay{display:grid;grid-template-columns:1fr auto;gap:var(--s-1) var(--s-3);padding:var(--s-3) var(--s-1);border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
 .pay:hover{background:#fff}.pay span.l{grid-column:1/-1}
 .modo{display:flex;justify-content:space-between;gap:var(--s-2);padding:var(--s-2) 0;border-bottom:1px solid var(--line)}
 .proc{padding:var(--s-3) 0;border-bottom:1px solid var(--line)}
+.holofote-emp{margin-top:var(--s-4)}
+.holofote-emp .lista-cards{margin-top:var(--s-3)}
 </style></head><body>
 <main id="main" class="wrap">
-<nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="index.html#quem-recebeu">Quem mais recebeu</a><span class="sep">›</span><b id="cNome"></b></nav>
+<nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="index.html#quem-recebeu">Quem mais recebeu</a><span class="sep">›</span><b id="cNome">…</b></nav>
+<p class="estado" id="carregando">Os pagamentos desta empresa vêm agora.</p>
+<p class="estado" id="erro" hidden>Não foi possível abrir esta empresa. Tente de novo.</p>
+<div class="estado" id="vazioAno" hidden>
+  <h2 id="vazioTitulo">Nenhum pagamento a esta empresa neste ano.</h2>
+  <p id="vazioTexto"></p>
+  <p><a class="go" id="vazioLink" href="#">Ver o ano mais recente com dados →</a></p>
+</div>
+<div id="conteudo" hidden>
 <div class="hero">
   <div class="eyebrow" id="ey"></div>
   <h1 class="display" id="nome" style="font-size:clamp(var(--fs-md),6vw,var(--fs-xl))"></h1>
@@ -22,6 +35,11 @@
   <div id="resumo" class="lead"></div>
   <div class="facts" id="facts"></div>
 </div>
+<div class="card holofote-emp" id="holofoteCard" hidden>
+  <h3>No holofote</h3>
+  <p class="small muted" style="margin:var(--s-1) 0 0">Gastos desta empresa que estão na lista de atenção neste ano.</p>
+  <div class="lista-cards" id="holofote"></div>
+</div>
 <div class="card" style="margin-top:var(--s-4)" id="regiaoCard" hidden><h3 id="regiaoTit">Como se compara</h3><p class="small muted" id="regiaoLead"></p><div id="regiaoCorpo"></div></div>
 <div class="grid g2" style="margin-top:var(--s-4)">
   <div class="card"><h3>Como foi contratada</h3><p class="small muted" style="margin:var(--s-1) 0 var(--s-2)">A forma de escolha informada em cada pagamento.</p><div id="modos"></div></div>
@@ -29,50 +47,268 @@
 </div>
 <div class="card" style="margin-top:var(--s-4)" id="procCard"><h3>Contratos encontrados no PNCP</h3><p class="small muted" style="margin:var(--s-1) 0 0">PNCP é o portal nacional onde as prefeituras publicam contratações.</p><div id="procs"></div></div>
 <div class="card" style="margin-top:var(--s-4)"><h3>Todos os pagamentos</h3><input type="search" id="q" placeholder="Filtrar pela descrição" aria-label="Filtrar pagamentos" style="margin:var(--s-2) 0"><div class="lista-cards" id="pags"></div><button class="chip" id="mais" style="margin-top:var(--s-3)">Ver mais</button></div>
+</div>
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, FAM, MESES, MESES_LONGO, esc, titulo, frase, dataBR, cartao, duasLinhas, tipoGasto, dataNum } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, tituloIa, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio, goLabel } from './assets/lib.js';
+
 const mun = await boot('explorar');
-let id=qs('id')||'';
-const [b,E,P,PR,RG]=await Promise.all([load('base'),load('emp'),pagamentos(),load('proc'),load('regiao')]);
-if(!id){ const fora0=new Set(mun.excluirRanking||[]); id=(E.find(x=>!fora0.has(x.id)&&x.blocos.fornecedor>0)||E[0]).id; }
-const c=E.find(x=>x.id===id); const R=P.filter(p=>p.docId===id).sort((a,b)=>b.bruto-a.bruto);
-const nome=titulo(c.nome); document.title=nome+' — '+mun.nome+' '+mun.exercicio;
-document.getElementById('cNome').textContent=nome; document.getElementById('nome').textContent=nome;
-document.getElementById('doc').textContent=(c.pessoa==='pj'?'CNPJ ':'CPF ')+c.doc;
-const fora=new Set(mun.excluirRanking||[]);
-const forn=E.filter(x=>!fora.has(x.id)&&x.blocos.fornecedor>0).sort((a,b)=>b.blocos.fornecedor-a.blocos.fornecedor);
-const rank=forn.findIndex(x=>x.id===id)+1;
-document.getElementById('ey').textContent= rank? 'Nº '+rank+' entre '+int(b.concentracao.nFornecedores)+' fornecedores':'Favorecido';
-document.getElementById('valor').textContent=brlExtenso(c.bruto);
-const fornTot=b.concentracao.brutoFornecedores;
-document.getElementById('resumo').innerHTML='<span class="small muted">'+brl(c.bruto)+'</span><br>recebidos em <b>'+int(c.n)+' pagamentos</b>, de '+dataBR(c.de)+' a '+dataBR(c.ate)+'.'+(c.blocos.fornecedor? ' É <b>'+pct(c.blocos.fornecedor/fornTot,1)+'</b> de tudo o que a prefeitura pagou a empresas.':'');
-const semDisp=c.mods.filter(m=>['dispensa','inexigibilidade'].includes(m.cod)).reduce((s,m)=>s+m.bruto,0);
-const med=c.bruto/c.n;
-document.getElementById('facts').innerHTML=[
- ['De cada R$ 100 pagos a empresas', c.blocos.fornecedor? 'R$ '+(c.blocos.fornecedor/b.concentracao.brutoFornecedores*100).toFixed(2).replace('.',','):'—'],['Pagamento médio',brlShort(med)],['Sem disputa',pct(semDisp/c.bruto,0)],['Maior pagamento',brlShort(R[0]?.bruto||0)]
-].map(f=>'<div class="card"><div class="small muted">'+f[0]+'</div><b class="num" style="font-size:var(--fs-sm)">'+f[1]+'</b></div>').join('');
-document.getElementById('modos').innerHTML=c.mods.sort((a,b)=>b.bruto-a.bruto).map(m=>{const f=FAM[m.cod]||{nome:m.cod,txt:''}; const pillc=f.disputa===true?'ok':f.disputa===false?'alerta':''; const pt=f.disputa===true?'com disputa':f.disputa===false?'sem disputa':'—';
-  return '<div class="modo"><div><b>'+esc(f.nome)+'</b> <span class="pill '+pillc+'">'+pt+'</span><div class="small muted">'+esc(f.txt)+'</div></div><div class="num" style="text-align:right;white-space:nowrap"><b>'+brlShort(m.bruto)+'</b><div class="small muted">'+pct(m.bruto/c.bruto,0)+'</div></div></div>';}).join('');
-const ch=echarts.init(document.getElementById('meses')); addEventListener('resize',()=>ch.resize());
-ch.setOption({color:['#A8703A','#34445A','#7D6BA8'],grid:{left:4,right:4,top:10,bottom:22},xAxis:{type:'category',data:MESES,axisTick:{show:false},axisLine:{show:false}},yAxis:{show:false},tooltip:{trigger:'axis',valueFormatter:v=>brlShort(v)},series:[{type:'bar',data:c.meses,barWidth:'60%',itemStyle:{color:'#A8703A',borderRadius:[4,4,0,0]}}]});
-document.getElementById('areas').innerHTML=c.areas.map(a=>'<a class="modo" style="text-decoration:none;color:inherit" href="area.html?a='+a.slug+'"><span><span class="dot" style="background:'+corArea(a.slug)+'"></span> '+esc(a.nome)+'</span><b>'+brlShort(a.bruto)+'</b></a>').join('');
-const rf = RG && RG.habilitada && RG.porFornecedor ? RG.porFornecedor[id] : null;
-if(rf){
-  document.getElementById('regiaoCard').hidden = false;
-  document.getElementById('regiaoTit').textContent = 'Como '+RG.municipio+' se compara';
-  const lista = rf.outros.length ? rf.outros.map(o=>'<div class="mrow" style="display:flex;justify-content:space-between;gap:var(--s-2);padding:var(--s-1) 0;border-bottom:1px solid var(--line)"><span>'+esc(o.municipio)+'</span><b>'+brlShort(o.bruto)+'</b></div>').join('') : '<p>Não aparece em nenhuma outra prefeitura da '+esc(RG.rotulo)+' no recorte do TCE (pago até '+esc(RG.ate)+').</p>';
-  document.getElementById('regiaoLead').textContent = (rf.nCidades ? 'Recebeu em '+rf.nCidades+' outras prefeituras da '+RG.rotulo+', no período publicado pelo TCE.' : 'Neste recorte regional, o fornecedor só aparece aqui.')+' '+(RG.avisoComparacao||'');
-  document.getElementById('regiaoCorpo').innerHTML = lista;
+const carregando = document.getElementById('carregando');
+const erro = document.getElementById('erro');
+const vazioAno = document.getElementById('vazioAno');
+const conteudo = document.getElementById('conteudo');
+
+function hrefAno(id, ano){
+  const url = new URL('empresa.html', location.href);
+  url.searchParams.set('id', id);
+  if (String(ano) !== String(exercicioAtual)) url.searchParams.set('ano', String(ano));
+  return url.pathname.replace(/^\//,'') + url.search;
 }
-// processos
-const procs=new Map(); R.forEach(p=>{const l=PR.porPag[p.id]; if(l){const o=procs.get(l[0])||{id:l[0],v:0,n:0,conf:l[1]}; o.v+=p.bruto; o.n++; procs.set(l[0],o);}});
-const PL=[...procs.values()].sort((a,b)=>b.v-a.v);
-document.getElementById('procs').innerHTML=PL.length? PL.slice(0,8).map(x=>{const q=PR.proc[x.id]; return '<div class="proc"><div style="display:flex;justify-content:space-between;gap:var(--s-2)"><b>'+esc(q.mod)+' · processo '+esc(q.proc)+'</b><b class="num">'+brlShort(x.v)+'</b></div><div class="small">'+esc((q.objeto||'').slice(0,220))+'</div><div class="small muted">'+esc(q.amparo||'')+' · <a href="'+q.url+'" rel="noopener">abrir no PNCP</a></div></div>';}).join('') : '<p class="note warn" style="margin-top:var(--s-2)">Nenhum pagamento desta empresa foi ligado a um processo publicado no PNCP. Isso não quer dizer que o processo não exista: pode estar só no Diário Oficial ou ser anterior a 2021.</p>';
-let lim=12; const q=document.getElementById('q');
-function lista(){ const t=q.value.trim().toLowerCase(); const L=R.filter(p=>!t||(p.desc||'').toLowerCase().includes(t));
-  document.getElementById('pags').innerHTML=L.slice(0,lim).map(p=>cartao({href:'pagamento.html?id='+p.id, olho:esc(tipoGasto(p.nat, p.desc, p.area)), titulo:esc(duasLinhas(frase(p.desc))), valor:brl(p.bruto), meta:esc(titulo(p.fav))+' · '+dataNum(p.data), ir:'Ver pagamento'})).join('')||'<p class="estado">Nada encontrado.</p>';
-  const m=document.getElementById('mais'); m.hidden=L.length<=lim; m.textContent='Ver mais ('+(L.length-lim)+')'; }
-q.oninput=()=>{lim=12;lista();}; document.getElementById('mais').onclick=()=>{lim+=24;lista();}; lista();
+
+function preencherSelectFornecedor(anosEmp, anoAtual, vazio){
+  const sel = document.getElementById('anoSel');
+  if (!sel) return;
+  const tem = (anosEmp || []).some(a => String(a.ano) === String(anoAtual));
+  let html = '';
+  if (vazio && !tem && anoAtual) {
+    html += '<option value="'+esc(String(anoAtual))+'" selected disabled>'+esc(String(anoAtual))+' · sem pagamentos</option>';
+  }
+  html += (anosEmp || []).map(a => {
+    const marca = (!vazio && String(a.ano) === String(anoAtual)) ? ' selected' : '';
+    return '<option value="'+a.ano+'"'+marca+'>'+a.ano+' · '+brlShort(a.bruto)+'</option>';
+  }).join('');
+  if (!html) return;
+  sel.innerHTML = html;
+}
+
+function mostrarVazio(id, anoPedido, anosEmp, nomeHint){
+  carregando.hidden = true;
+  conteudo.hidden = true;
+  vazioAno.hidden = false;
+  const recente = anosEmp[0];
+  document.getElementById('cNome').textContent = nomeHint || 'Esta empresa';
+  document.getElementById('vazioTitulo').textContent =
+    'Nenhum pagamento a esta empresa em ' + anoPedido + '.';
+  document.getElementById('vazioTexto').textContent = recente
+    ? 'Há pagamentos em outros anos. O mais recente é ' + recente.ano + '.'
+    : 'Não há pagamentos a esta empresa nos anos publicados.';
+  const link = document.getElementById('vazioLink');
+  if (recente) {
+    link.hidden = false;
+    link.href = hrefAno(id, recente.ano);
+    link.innerHTML = goLabel('Ver ' + recente.ano);
+  } else {
+    link.hidden = true;
+  }
+  preencherSelectFornecedor(anosEmp, anoPedido, true);
+}
+
+try {
+  let id = qs('id') || '';
+  const anoPedidoUrl = qs('ano');
+  let empAnos = {};
+  try {
+    const r = await fetch('data/emp_anos.json', { cache: 'no-cache' });
+    if (r.ok) empAnos = await r.json();
+  } catch (e) { empAnos = {}; }
+
+  if (!id) {
+    const [E0] = await Promise.all([load('emp')]);
+    const fora0 = new Set(mun.excluirRanking || []);
+    id = (E0.find(x => !fora0.has(x.id) && x.blocos.fornecedor > 0) || E0[0]).id;
+  }
+
+  let anosEmp = (empAnos[id] || []).slice().sort((a, b) => b.ano - a.ano);
+  const anoVistaAtual = String(anoVista || mun.exercicio);
+  const temAnoVista = anosEmp.some(a => String(a.ano) === anoVistaAtual);
+
+  if (anoPedidoUrl && !anosEmp.some(a => String(a.ano) === String(anoPedidoUrl))) {
+    let nomeHint = '';
+    try {
+      const Ehint = await load('emp');
+      nomeHint = titulo((Ehint.find(x => x.id === id) || {}).nome || '');
+    } catch (e) { /* segue */ }
+    mostrarVazio(id, String(anoPedidoUrl), anosEmp, nomeHint);
+  } else if (!temAnoVista && anosEmp.length && String(anosEmp[0].ano) !== anoVistaAtual && !anoPedidoUrl) {
+    location.replace(hrefAno(id, anosEmp[0].ano));
+  } else {
+    const [b, E, P, PR, RG, A, titulos] = await Promise.all([
+      load('base'), load('emp'), pagamentos(), load('proc'), load('regiao'), load('alertas'), carregarTitulosIa(),
+    ]);
+    const {iaOn, mapa: mapaTitulos} = titulos;
+    const c = E.find(x => x.id === id);
+    if (!c) {
+      mostrarVazio(id, anoVistaAtual, anosEmp, '');
+    } else {
+      if (!anosEmp.length) {
+        anosEmp = [{ ano: Number(mun.exercicio), bruto: c.bruto }];
+      }
+      preencherSelectFornecedor(anosEmp, mun.exercicio);
+      const R = P.filter(p => p.docId === id).sort((a, b) => b.bruto - a.bruto);
+      const nome = titulo(c.nome);
+      document.title = nome + ' — ' + mun.nome + ' ' + mun.exercicio;
+      document.getElementById('cNome').textContent = nome;
+      document.getElementById('nome').textContent = nome;
+      document.getElementById('doc').textContent = (c.pessoa === 'pj' ? 'CNPJ ' : 'CPF ') + c.doc;
+      const fora = new Set(mun.excluirRanking || []);
+      const forn = E.filter(x => !fora.has(x.id) && x.blocos.fornecedor > 0).sort((a, b) => b.blocos.fornecedor - a.blocos.fornecedor);
+      const rank = forn.findIndex(x => x.id === id) + 1;
+      document.getElementById('ey').textContent = rank
+        ? 'Nº ' + rank + ' entre ' + int(b.concentracao.nFornecedores) + ' fornecedores'
+        : 'Favorecido';
+      document.getElementById('valor').textContent = brlExtenso(c.bruto);
+      const fornTot = b.concentracao.brutoFornecedores;
+      document.getElementById('resumo').innerHTML =
+        '<span class="small muted">' + brl(c.bruto) + '</span><br>recebidos em <b>' + int(c.n) +
+        ' pagamentos</b>, de ' + dataBR(c.de) + ' a ' + dataBR(c.ate) + '.' +
+        (c.blocos.fornecedor
+          ? ' É <b>' + pct(c.blocos.fornecedor / fornTot, 1) + '</b> de tudo o que a prefeitura pagou a empresas.'
+          : '');
+      const semDisp = c.mods.filter(m => ['dispensa', 'inexigibilidade'].includes(m.cod)).reduce((s, m) => s + m.bruto, 0);
+      const med = c.bruto / c.n;
+      document.getElementById('facts').innerHTML = [
+        ['De cada R$ 100', 'pagos a empresas', c.blocos.fornecedor ? 'R$ ' + (c.blocos.fornecedor / b.concentracao.brutoFornecedores * 100).toFixed(2).replace('.', ',') : '—'],
+        ['Pagamento médio', 'neste fornecedor', brlShort(med)],
+        ['Sem disputa', 'do valor recebido', pct(semDisp / c.bruto, 0)],
+        ['Maior pagamento', 'neste fornecedor', brlShort(R[0]?.bruto || 0)],
+      ].map(f => '<div class="card"><p class="fact-k">' + esc(f[0]) + '</p><p class="fact-s">' + esc(f[1]) + '</p><b class="fact-v num">' + f[2] + '</b></div>').join('');
+
+      document.getElementById('modos').innerHTML = c.mods.sort((a, b) => b.bruto - a.bruto).map(m => {
+        const f = FAM[m.cod] || { nome: m.cod, txt: '' };
+        const pillc = f.disputa === true ? 'ok' : f.disputa === false ? 'alerta' : '';
+        const pt = f.disputa === true ? 'com disputa' : f.disputa === false ? 'sem disputa' : '—';
+        return '<div class="modo"><div><b>' + esc(f.nome) + '</b> <span class="pill ' + pillc + '">' + pt +
+          '</span><div class="small muted">' + esc(f.txt) + '</div></div><div class="num" style="text-align:right;white-space:nowrap"><b>' +
+          brlShort(m.bruto) + '</b><div class="small muted">' + pct(m.bruto / c.bruto, 0) + '</div></div></div>';
+      }).join('');
+
+      const ch = echarts.init(document.getElementById('meses'));
+      addEventListener('resize', () => ch.resize());
+      ch.setOption({
+        color: ['#A8703A', '#34445A', '#7D6BA8'],
+        grid: { left: 4, right: 4, top: 10, bottom: 22 },
+        xAxis: { type: 'category', data: MESES, axisTick: { show: false }, axisLine: { show: false } },
+        yAxis: { show: false },
+        tooltip: { trigger: 'axis', valueFormatter: v => brlShort(v) },
+        series: [{ type: 'bar', data: c.meses, barWidth: '60%', itemStyle: { color: '#A8703A', borderRadius: [4, 4, 0, 0] } }],
+      });
+      document.getElementById('areas').innerHTML = c.areas.map(a =>
+        '<a class="modo" style="text-decoration:none;color:inherit" href="' + comAno('area.html?a=' + a.slug) +
+        '"><span><span class="dot" style="background:' + corArea(a.slug) + '"></span> ' + esc(a.nome) +
+        '</span><b>' + brlShort(a.bruto) + '</b></a>'
+      ).join('');
+
+      const rf = RG && RG.habilitada && RG.porFornecedor ? RG.porFornecedor[id] : null;
+      if (rf && String(anoVista) === String(exercicioAtual)) {
+        document.getElementById('regiaoCard').hidden = false;
+        document.getElementById('regiaoTit').textContent = 'Como ' + RG.municipio + ' se compara';
+        const lista = rf.outros.length
+          ? rf.outros.map(o =>
+            '<div class="mrow" style="display:flex;justify-content:space-between;gap:var(--s-2);padding:var(--s-1) 0;border-bottom:1px solid var(--line)"><span>' +
+            esc(o.municipio) + '</span><b>' + brlShort(o.bruto) + '</b></div>'
+          ).join('')
+          : '<p>Não aparece em nenhuma outra prefeitura da ' + esc(RG.rotulo) + ' no recorte do TCE (pago até ' + esc(RG.ate) + ').</p>';
+        document.getElementById('regiaoLead').textContent =
+          (rf.nCidades
+            ? 'Recebeu em ' + rf.nCidades + ' outras prefeituras da ' + RG.rotulo + ', no período publicado pelo TCE.'
+            : 'Neste recorte regional, o fornecedor só aparece aqui.') +
+          ' ' + (RG.avisoComparacao || '');
+        document.getElementById('regiaoCorpo').innerHTML = lista;
+      }
+
+      const procs = new Map();
+      R.forEach(p => {
+        const l = PR.porPag[p.id];
+        if (l) {
+          const o = procs.get(l[0]) || { id: l[0], v: 0, n: 0, conf: l[1] };
+          o.v += p.bruto; o.n++; procs.set(l[0], o);
+        }
+      });
+      const PL = [...procs.values()].sort((a, b) => b.v - a.v);
+      document.getElementById('procs').innerHTML = PL.length
+        ? PL.slice(0, 8).map(x => {
+          const q = PR.proc[x.id];
+          return '<div class="proc"><div style="display:flex;justify-content:space-between;gap:var(--s-2)"><b>' +
+            esc(q.mod) + ' · processo ' + esc(q.proc) + '</b><b class="num">' + brlShort(x.v) +
+            '</b></div><div class="small">' + esc((q.objeto || '').slice(0, 220)) +
+            '</div><div class="small muted">' + esc(q.amparo || '') +
+            ' · <a href="' + q.url + '" rel="noopener">abrir no PNCP</a></div></div>';
+        }).join('')
+        : '<p class="note warn" style="margin-top:var(--s-2)">Nenhum pagamento desta empresa foi ligado a um processo publicado no PNCP. Isso não quer dizer que o processo não exista: pode estar só no Diário Oficial ou ser anterior a 2021.</p>';
+
+      const pids = new Set(R.map(p => p.id));
+      const faixas = (A && A.faixas) || { alta: 70, media: 45 };
+      const porPag = new Map();
+      for (const a of (A && A.itens) || []) {
+        if (!pids.has(a.pagamento_id)) continue;
+        if (!porPag.has(a.pagamento_id)) porPag.set(a.pagamento_id, []);
+        porPag.get(a.pagamento_id).push(a);
+      }
+      const gastosHol = [];
+      for (const [pid, lista] of porPag) {
+        lista.sort((a, b) => (b.severidade || 0) - (a.severidade || 0));
+        const principal = lista[0];
+        const sev = principal.severidade || 0;
+        let nivel = 'Atenção baixa';
+        if (sev >= faixas.alta) nivel = 'Atenção alta';
+        else if (sev >= faixas.media) nivel = 'Atenção média';
+        const pag = R.find(p => p.id === pid);
+        gastosHol.push({
+          id: pid,
+          nivel,
+          valor: principal.valor || (pag && pag.bruto) || 0,
+          titulo: tituloIa(mapaTitulos, iaOn, pid, (pag && pag.desc) || principal.descricao || ''),
+          olho: tipoGasto(pag && pag.nat, (pag && pag.desc) || '', pag && pag.area),
+          metaEmp: titulo((pag && pag.fav) || principal.nome || ''),
+          metaData: pag ? dataNum(pag.data) : '',
+        });
+      }
+      gastosHol.sort((a, b) => b.valor - a.valor);
+      const boxHol = document.getElementById('holofoteCard');
+      if (gastosHol.length) {
+        boxHol.hidden = false;
+        document.getElementById('holofote').innerHTML = gastosHol.slice(0, 6).map(g =>
+          cartao({
+            href: comAno('gastos/' + encodeURIComponent(g.id) + '.html'),
+            olho: esc(g.olho + (g.nivel ? ' · ' + g.nivel : '')),
+            titulo: esc(g.titulo),
+            valor: brl(g.valor),
+            meta: metaCard(g.metaEmp, g.metaData),
+            ir: 'Ver gasto',
+          })
+        ).join('');
+      }
+
+      let lim = 12;
+      const q = document.getElementById('q');
+      function lista() {
+        const t = q.value.trim().toLowerCase();
+        const L = R.filter(p => !t || (p.desc || '').toLowerCase().includes(t));
+        document.getElementById('pags').innerHTML = L.slice(0, lim).map(p =>
+          cartao({
+            href: comAno('pagamento.html?id=' + p.id),
+            olho: esc(tipoGasto(p.nat, p.desc, p.area)),
+            titulo: esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)),
+            valor: brl(p.bruto),
+            meta: metaCard(titulo(p.fav), dataNum(p.data)),
+            ir: 'Ver pagamento',
+          })
+        ).join('') || '<p class="estado">Nada encontrado.</p>';
+        const m = document.getElementById('mais');
+        m.hidden = L.length <= lim;
+        m.textContent = 'Ver mais (' + (L.length - lim) + ')';
+      }
+      q.oninput = () => { lim = 12; lista(); };
+      document.getElementById('mais').onclick = () => { lim += 24; lista(); };
+      lista();
+
+      carregando.hidden = true;
+      conteudo.hidden = false;
+    }
+  }
+} catch (e) {
+  carregando.hidden = true;
+  erro.hidden = false;
+}
 </script></body></html>
