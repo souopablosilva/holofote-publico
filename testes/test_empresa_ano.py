@@ -1,4 +1,4 @@
-"""Página do fornecedor: filtro de ano e estado vazio."""
+"""Página do fornecedor: segmentos de ano e estado vazio."""
 import threading
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -38,18 +38,21 @@ class EmpresaAno(unittest.TestCase):
         cls.httpd.shutdown()
         cls.httpd.server_close()
 
-    def test_anos_do_fornecedor_no_select(self):
+    def test_anos_municipais_nos_segmentos(self):
         page = self.browser.new_page(viewport={"width": 1280, "height": 900})
         page.goto(f"{self.base}/empresa.html?id={self.emp}", wait_until="networkidle")
         page.locator("#conteudo").wait_for(timeout=15000)
-        opts = page.locator("#anoSel option").evaluate_all("els => els.map(e => ({v:e.value,t:e.textContent}))")
-        self.assertTrue(opts)
-        self.assertTrue(all(" · R$" in o["t"] for o in opts))
-        anos = [o["v"] for o in opts]
-        self.assertEqual(anos, sorted(anos, reverse=True))
+        page.locator("#anosSegs .ano-seg[aria-current='true']").wait_for(timeout=5000)
+        anos = page.locator("#anosSegs .ano-seg").evaluate_all("els => els.map(e => e.dataset.ano)")
+        self.assertEqual(anos, sorted(anos))
         self.assertIn("2026", anos)
         self.assertIn("2025", anos)
-        self.assertNotIn("2024", anos)
+        self.assertIn("2024", anos)
+        self.assertEqual(
+            page.locator("#anosSegs .ano-seg[aria-current='true']").inner_text().strip(),
+            "2026",
+        )
+        self.assertEqual(page.locator(".ano-bar, #anoSel").count(), 0)
         self.assertIn("Consórcio Giz&Lápis", page.locator("#nome").inner_text())
         page.close()
 
@@ -58,12 +61,15 @@ class EmpresaAno(unittest.TestCase):
         page.goto(f"{self.base}/empresa.html?id={self.emp}", wait_until="networkidle")
         page.locator("#conteudo").wait_for(timeout=15000)
         v2026 = page.locator("#valor").inner_text()
-        page.locator("#anoSel").select_option("2025")
+        page.locator('#anosSegs .ano-seg[data-ano="2025"]').click()
         page.wait_for_url("**ano=2025**", timeout=10000)
         page.locator("#conteudo").wait_for(timeout=15000)
         v2025 = page.locator("#valor").inner_text()
         self.assertNotEqual(v2026, v2025)
-        self.assertIn("2025", page.locator("#anoSel option:checked").inner_text())
+        self.assertEqual(
+            page.locator("#anosSegs .ano-seg[aria-current='true']").inner_text().strip(),
+            "2025",
+        )
         page.close()
 
     def test_ano_sem_pagamento_mostra_vazio(self):
@@ -75,4 +81,8 @@ class EmpresaAno(unittest.TestCase):
         href = page.locator("#vazioLink").get_attribute("href")
         self.assertTrue(href)
         self.assertIn(self.emp, href)
+        self.assertEqual(
+            page.locator("#anosSegs .ano-seg[aria-current='true']").inner_text().strip(),
+            "2024",
+        )
         page.close()

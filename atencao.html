@@ -14,22 +14,7 @@
 .como-link:hover{text-decoration-thickness:2px}
 .como-link:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:2px}
 
-/* Ano — segmentos */
-.ano-bloco{margin:var(--s-5) 0 0}
-.ano-bloco .rot{display:block;font-size:var(--fs-xs);font-weight:600;color:var(--brand);margin:0 0 var(--s-2)}
-.segs{
-  display:flex;gap:6px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:var(--r);
-  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%;
-}
-.segs::-webkit-scrollbar{display:none}
-.seg{
-  appearance:none;border:0;background:transparent;color:var(--ink2);
-  font:700 15px/1 var(--font);padding:12px 16px;min-height:44px;min-width:4.25rem;
-  border-radius:var(--r-sm);cursor:pointer;white-space:nowrap;flex:none;text-decoration:none;
-}
-.seg[aria-current="true"]{background:var(--ink);color:#fff}
-.seg:hover:not([aria-current="true"]){background:var(--brand-soft,#E7EBF0);color:var(--ink)}
-.seg:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.hero-hol .anos-bloco{margin:var(--s-5) 0 0}
 
 /* Chips de filtro (desktop) */
 .filtros-linha{
@@ -46,7 +31,6 @@
 .chip-filtro .chip-val{font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:12rem}
 .chip-filtro[aria-expanded="true"] .chip-val{color:rgba(255,255,255,.85)}
 .chip-filtro svg{width:14px;height:14px;flex:none;opacity:.7}
-.filtros-linha .sum{margin-left:auto;font-size:var(--fs-sm);font-weight:600;color:var(--ink2)}
 
 /* Popover desktop */
 .pop-filtro{
@@ -108,10 +92,7 @@
     <button type="button" class="como-link" id="abrirComo" aria-haspopup="dialog" aria-controls="folhaComo">Como classificamos</button>
   </p>
 
-  <div class="ano-bloco">
-    <span class="rot" id="anoRot">Ano</span>
-    <div class="segs" id="anosSegs" role="radiogroup" aria-labelledby="anoRot"></div>
-  </div>
+  <div id="anosHost"></div>
 
   <div class="barra-movel">
     <button class="btn" type="button" id="abrirFiltro">Filtros</button>
@@ -131,7 +112,6 @@
       <span>Nível</span> <span class="chip-val" id="chipNivelVal"></span>
       <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
     </button>
-    <p class="sum" id="sumChips"></p>
     <div class="pop-filtro" id="popPeriodo" role="listbox" hidden aria-labelledby="chipPeriodo"></div>
     <div class="pop-filtro" id="popTipo" role="listbox" hidden aria-labelledby="chipTipo"></div>
     <div class="pop-filtro" id="popNivel" role="listbox" hidden aria-labelledby="chipNivel"></div>
@@ -195,7 +175,7 @@
 </div>
 
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, cartao, metaCard, tipoGasto, comAno, municipio, anoVista, exercicioAtual, MESES, MESES_LONGO, dataNum, tituloIa } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, cartao, metaCard, tipoGasto, comAno, municipio, anoVista, exercicioAtual, MESES, MESES_LONGO, dataNum, tituloIa, montarAnosSegs, irParaAno } from './assets/lib.js';
 
 const mun = await boot('atencao');
 tituloPagina('No holofote');
@@ -304,33 +284,6 @@ function ultimoMesAno(){
   const fim = a.periodo && a.periodo.fim ? String(a.periodo.fim) : '';
   if (a.parcial && fim.length >= 6) return Math.max(1, +fim.slice(4, 6));
   return 12;
-}
-
-function irParaAno(ano){
-  const url = new URL(location.href);
-  if (String(ano) === String(exercicioAtual)) url.searchParams.delete('ano');
-  else url.searchParams.set('ano', String(ano));
-  // Troca de ano: limpa mês (não existe no outro exercício da mesma forma)
-  url.searchParams.delete('mes');
-  if (tipo) url.searchParams.set('tipo', tipo); else url.searchParams.delete('tipo');
-  if (nivel) url.searchParams.set('nivel', nivel); else url.searchParams.delete('nivel');
-  location.href = url.pathname + url.search;
-}
-
-function pintarAnos(){
-  const box = document.getElementById('anosSegs');
-  const atual = String(mun.exercicio);
-  box.innerHTML = anosLista().map(a => {
-    const ano = String(a.ano);
-    const cur = ano === atual;
-    return '<a class="seg" role="radio" href="?ano='+encodeURIComponent(ano)+'"'
-      + ' data-ano="'+esc(ano)+'"'
-      + ' aria-checked="'+(cur?'true':'false')+'"'
-      + (cur?' aria-current="true" tabindex="0"':' tabindex="-1"')
-      + '>'+esc(ano)+'</a>';
-  }).join('');
-  const curEl = box.querySelector('[aria-current="true"]');
-  if (curEl) curEl.scrollIntoView({inline:'center', block:'nearest'});
 }
 
 function contagemTipos(lista){
@@ -505,7 +458,6 @@ function desenha(){
   let linha = int(L.length) + ' gasto' + (L.length === 1 ? '' : 's');
   if (nNovos) linha += ' · ' + nNovos + ' novo' + (nNovos === 1 ? '' : 's') + ' esta semana';
   document.getElementById('resumo').textContent = linha;
-  document.getElementById('sumChips').textContent = int(L.length) + ' gasto' + (L.length === 1 ? '' : 's');
   const meta = [];
   if (novosDoc.rotulo) meta.push('Atualizado em ' + novosDoc.rotulo + '.');
   meta.push('Atenção alta primeiro, depois o maior valor.');
@@ -514,36 +466,7 @@ function desenha(){
   if (btnAplicar) btnAplicar.textContent = 'Ver ' + int(L.length) + ' gasto' + (L.length === 1 ? '' : 's');
 }
 
-/* Anos */
-pintarAnos();
-document.getElementById('anosSegs').addEventListener('click', e => {
-  const a = e.target.closest('a.seg');
-  if (!a) return;
-  e.preventDefault();
-  const ano = a.dataset.ano;
-  if (ano === String(mun.exercicio)) return;
-  irParaAno(ano);
-});
-document.getElementById('anosSegs').addEventListener('keydown', e => {
-  const segs = [...document.querySelectorAll('#anosSegs .seg')];
-  const i = segs.indexOf(document.activeElement);
-  if (i < 0) return;
-  let next = -1;
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = Math.min(segs.length - 1, i + 1);
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = Math.max(0, i - 1);
-  if (e.key === 'Home') next = 0;
-  if (e.key === 'End') next = segs.length - 1;
-  if (next >= 0) {
-    e.preventDefault();
-    segs.forEach(s => s.tabIndex = -1);
-    segs[next].tabIndex = 0;
-    segs[next].focus();
-  }
-  if (e.key === ' ' || e.key === 'Enter') {
-    e.preventDefault();
-    document.activeElement.click();
-  }
-});
+montarAnosSegs('#anosHost', mun);
 
 /* Chips / pops */
 document.getElementById('chipPeriodo').addEventListener('click', () => abrirPop('chipPeriodo', 'popPeriodo'));

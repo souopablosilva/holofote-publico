@@ -44,13 +44,13 @@ class HolofoteDirecaoC(unittest.TestCase):
         page = self.browser.new_page(viewport={"width": 360, "height": 800})
         try:
             page.goto(f"{self.base}/atencao.html", wait_until="networkidle")
-            cur = page.locator("#anosSegs .seg[aria-current='true']")
+            cur = page.locator("#anosSegs .ano-seg[aria-current='true']")
             cur.wait_for(timeout=5000)
             self.assertEqual(cur.inner_text().strip(), "2026")
             # ano ativo visível na viewport do radiogroup
             vis = page.evaluate(
                 """() => {
-                  const el = document.querySelector('#anosSegs .seg[aria-current="true"]');
+                  const el = document.querySelector('#anosSegs .ano-seg[aria-current="true"]');
                   const r = el.getBoundingClientRect();
                   const box = document.getElementById('anosSegs').getBoundingClientRect();
                   return r.left >= box.left - 2 && r.right <= box.right + 2;
@@ -58,12 +58,12 @@ class HolofoteDirecaoC(unittest.TestCase):
             )
             self.assertTrue(vis)
             # troca de ano navega com ?ano=
-            page.locator('#anosSegs .seg[data-ano="2024"]').click()
+            page.locator('#anosSegs .ano-seg[data-ano="2024"]').click()
             page.wait_for_url("**ano=2024**", timeout=8000)
             self.assertIn("ano=2024", page.url)
-            page.locator("#anosSegs .seg[aria-current='true']").wait_for(timeout=5000)
+            page.locator("#anosSegs .ano-seg[aria-current='true']").wait_for(timeout=5000)
             self.assertEqual(
-                page.locator("#anosSegs .seg[aria-current='true']").inner_text().strip(),
+                page.locator("#anosSegs .ano-seg[aria-current='true']").inner_text().strip(),
                 "2024",
             )
         finally:
@@ -85,7 +85,7 @@ class HolofoteDirecaoC(unittest.TestCase):
             self.assertNotIn("mes=", page.url)
             self.assertIn("ano=2025", page.url)
             self.assertEqual(
-                page.locator("#anosSegs .seg[aria-current='true']").inner_text().strip(),
+                page.locator("#anosSegs .ano-seg[aria-current='true']").inner_text().strip(),
                 "2025",
             )
         finally:

@@ -201,9 +201,9 @@ class ListaHtml(unittest.TestCase):
         self.assertIn("Gastos que merecem explicação", tela)
         self.assertIn("Como classificamos", tela)
         self.assertIn("É um ponto de atenção, não uma acusação.", tela)
-        # Direção C: segmentos de ano + chips; Como = link → sheet
-        self.assertIn('id="anosSegs"', tela)
-        self.assertIn('role="radiogroup"', tela)
+        # Direção C: segmentos de ano (montarAnosSegs) + chips; Como = link → sheet
+        self.assertIn('id="anosHost"', tela)
+        self.assertIn("montarAnosSegs", tela)
         self.assertIn('id="chipPeriodo"', tela)
         self.assertIn('id="chipTipo"', tela)
         self.assertIn('id="chipNivel"', tela)

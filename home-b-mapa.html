@@ -20,6 +20,7 @@
   <div class="eyebrow">Explorar</div>
   <h1 class="display" style="font-size:clamp(var(--fs-md),6vw,var(--fs-xl))">Explore para onde vai o dinheiro</h1>
   <p class="lead">Cada bloco é proporcional ao valor. Toque para abrir: área → tipo de serviço → quem recebeu → pagamentos.</p>
+  <div id="anosHost"></div>
   <div class="seg" role="group" aria-label="Visão"><button aria-pressed="true" data-v="tree">Para onde foi</button><button aria-pressed="false" data-v="sankey">De onde veio</button></div>
 </div>
 <div id="v-tree">
@@ -38,9 +39,10 @@
 <div class="sheet-bg" id="sbg"></div><aside class="sheet" id="sheet" aria-label="Pagamentos"><div class="grab"></div><div id="sheetBody"></div></aside>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { textoSobre, boot, tituloPagina, load, pagamentos, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, tituloIa, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum } from './assets/lib.js';
+import { textoSobre, boot, tituloPagina, load, pagamentos, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, tituloIa, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, montarAnosSegs } from './assets/lib.js';
 const mun = await boot('explorar');
 tituloPagina('Explorar');
+montarAnosSegs('#anosHost', mun);
 const [b, P, titulos] = await Promise.all([load('base'), pagamentos(), carregarTitulosIa()]);
 const {iaOn, mapa: mapaTitulos} = titulos;
 const orcRows = P.filter(p=>p.bucket!=='extra');

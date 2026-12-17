@@ -32,20 +32,12 @@ a{color:var(--brand)} img{max-width:100%}
 .disclaimer{font-size:var(--fs-sm);color:var(--ink2);background:#EFECE5;border-bottom:1px solid var(--line);padding:var(--s-2) 0;text-align:center}
 .disclaimer a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .disclaimer a:hover,.disclaimer a:focus-visible{text-decoration-thickness:2px}
-/* Barra de filtros compartilhada (ano global + No holofote). Não é sticky. */
-.filtro-bar,.ano-bar{background:#fff;border-bottom:1px solid var(--line)}
-.filtro-bar > .wrap,.ano-bar > .wrap{
-  display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--s-4);
-  padding:var(--s-3) var(--s-4);
-}
-.campo-filtro,.filtro-bar .campo-ano,.ano-bar .campo-ano{
+/* Campos de filtro (folha móvel do holofote etc.). */
+.campo-filtro{
   display:flex;flex-direction:column;gap:4px;margin:0;min-width:0;width:max-content;max-width:100%;
 }
-.campo-filtro > span,.filtro-bar .campo-ano > span,.ano-bar .campo-ano > span{
-  font-size:12px;font-weight:500;color:var(--brand);line-height:1.2;
-}
-.filtro-bar .ano-ajuda,.ano-bar .ano-ajuda{font-size:12px;font-weight:500;color:var(--ink3);line-height:1.3;margin:0}
-.filtro-bar select,.ano-bar select,.campo-filtro select{
+.campo-filtro > span{font-size:12px;font-weight:500;color:var(--brand);line-height:1.2}
+.campo-filtro select{
   appearance:none;-webkit-appearance:none;-moz-appearance:none;
   box-sizing:border-box;width:max-content;max-width:100%;min-width:6.5rem;
   height:44px;min-height:44px;padding:0 40px 0 12px;
@@ -54,17 +46,31 @@ a{color:var(--brand)} img{max-width:100%}
   background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;
   color:var(--ink);font:500 16px/1.25 var(--font);cursor:pointer;
 }
-.filtro-bar .campo-filtro select{min-width:10.5rem}
-.filtro-bar select:hover,.ano-bar select:hover,.campo-filtro select:hover{border-color:rgba(52,68,90,.35)}
-.filtro-bar select:focus,.ano-bar select:focus,.campo-filtro select:focus{outline:none}
-.filtro-bar select:focus-visible,.ano-bar select:focus-visible,.campo-filtro select:focus-visible{
+.campo-filtro select:hover{border-color:rgba(52,68,90,.35)}
+.campo-filtro select:focus{outline:none}
+.campo-filtro select:focus-visible{
   outline:2px solid var(--brand);outline-offset:2px;border-color:var(--brand);
 }
-/* Link à direita, centrado na altura do campo (não do rótulo nem da ajuda). */
-.filtro-bar-acao{
-  margin-left:auto;
-  margin-top:calc(12px * 1.2 + 4px);
-  display:inline-flex;align-items:center;height:44px;min-height:44px;
+/* Segmentos de ano (Direção C). Em 360: largura total + rolagem; ≥760: abraça o conteúdo. */
+.anos-bloco{margin:var(--s-4) 0 var(--s-2)}
+.anos-rot{display:block;font-size:var(--fs-xs);font-weight:600;color:var(--brand);margin:0 0 var(--s-2)}
+.anos-segs{
+  display:flex;gap:6px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:var(--r);
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  width:100%;max-width:100%;box-sizing:border-box;
+}
+.anos-segs::-webkit-scrollbar{display:none}
+.ano-seg{
+  appearance:none;border:0;background:transparent;color:var(--ink2);
+  font:700 15px/1 var(--font);padding:12px 16px;min-height:44px;min-width:4.25rem;
+  border-radius:var(--r-sm);cursor:pointer;white-space:nowrap;flex:none;text-decoration:none;
+}
+.ano-seg[aria-current="true"]{background:var(--ink);color:#fff}
+.ano-seg:hover:not([aria-current="true"]){background:#E7EBF0;color:var(--ink)}
+.ano-seg:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.nota-parcial{margin:var(--s-1) 0 0;font-size:var(--fs-xs);font-weight:500;color:var(--ink3);line-height:1.3}
+@media(min-width:760px){
+  .anos-segs{display:inline-flex;width:fit-content;max-width:100%}
 }
 a.go,.go{display:inline-flex;align-items:center;gap:6px;min-height:0;font-size:var(--fs-sm);font-weight:600;color:#34445A;text-decoration:none;line-height:1.3}
 a.go .seta,.go .seta{flex:none;display:block;transition:transform .15s ease}
