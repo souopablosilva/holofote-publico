@@ -92,6 +92,8 @@ h3{font-size:var(--fs-md)}
 .num{font-variant-numeric:tabular-nums}
 section{padding:var(--s-7) 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s-4);box-shadow:var(--shadow)}
+/* .card é container de consulta: sem largura própria, dentro de um flex em linha ele encolhe ao padding. */
+.card{width:100%}
 .grid{display:grid;gap:var(--s-4)}
 @media(min-width:760px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g-side{grid-template-columns:1.25fr 1fr;align-items:start}}
 .btn{display:inline-flex;align-items:center;gap:var(--s-2);min-height:var(--s-7);padding:0 var(--s-4);border-radius:var(--r-pill);background:var(--ink);color:#fff;text-decoration:none;font-weight:600;border:0;font:inherit;cursor:pointer}
