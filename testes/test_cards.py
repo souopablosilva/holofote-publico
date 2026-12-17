@@ -178,21 +178,86 @@ class Cards(unittest.TestCase):
                               aria: go.getAttribute('aria-label') || '',
                               olhoSize: ocs.fontSize,
                               olhoColor: ocs.color,
+                              metaTxt: (meta && meta.textContent) || '',
+                              olhoTxt: (olho && olho.textContent) || '',
+                              cardMode: getComputedStyle(c).display,
                             };
                           });
                         }"""
                     )
                     self.assertGreater(len(hol), 0)
                     for h in hol:
+                        if h["cardMode"] == "grid":
+                            continue  # anatomia de linha (contêiner estreito)
                         self.assertFalse(h["wrap"], f"preço quebrou no holofote em {largura}px")
                         self.assertEqual(h["olhoNome"], 8, f"olho→nome ≠ 8px: {h}")
                         self.assertEqual(h["nomePreco"], 12, f"nome→preço ≠ 12px: {h}")
                         self.assertEqual(h["precoMeta"], 4, f"preço→meta ≠ 4px: {h}")
-                        self.assertEqual(h["metaGo"], 16, f"meta→go ≠ 16px: {h}")
+                        # Corpo flex:1 empurra o rodapé; o vão mínimo é 16px e cresce para alinhar a linha.
+                        self.assertGreaterEqual(h["metaGo"], 16, f"meta→go < 16px: {h}")
                         self.assertEqual(h["goSize"], "16px")
                         self.assertIn(h["goWeight"], ("600", "bold"))
                         self.assertTrue(h["seta"], "faltou a seta SVG no rodapé")
                         self.assertEqual(h["links"], 1, "card deve ter um único link")
                         self.assertTrue(h["aria"].startswith("Ver gasto: "), h["aria"])
+                        self.assertNotIn("atenção", (h.get("metaTxt") or "").lower())
+                        self.assertIn("atenção", (h.get("olhoTxt") or "").lower())
                 finally:
                     page.close()
+
+    def test_rodape_alinhado_por_linha_em_todas_as_grades(self):
+        """Em cada linha visual, mesmos y do link e mesma altura dos cards (±1px)."""
+        paginas = [
+            ("/atencao.html", "#alertas .ficha"),
+            ("/index.html", "#cards .mini, #cards .card.mini"),
+            ("/area.html?a=saude", "#pags .ficha"),
+            ("/empresa.html?id=54531556000133", "#pags .ficha, #holofote .ficha"),
+            ("/busca.html?q=merenda", ".lista-cards .ficha"),
+            ("/gastos/100902.html", ".lista-cards .ficha"),
+        ]
+        for largura in (360, 768, 1280):
+            page = self.browser.new_page(viewport={"width": largura, "height": 900})
+            try:
+                for path, sel in paginas:
+                    page.goto(f"http://127.0.0.1:{self.port}{path}", wait_until="networkidle")
+                    if page.locator(sel).count() == 0:
+                        continue
+                    page.locator(sel).first.wait_for(timeout=15000)
+                    linhas = page.evaluate(
+                        """(sel) => {
+                          const cards = [...document.querySelectorAll(sel)];
+                          if (cards.length < 2) return [];
+                          const rows = [];
+                          for (const c of cards) {
+                            const go = c.querySelector('a.go, .go');
+                            if (!go) continue;
+                            const r = c.getBoundingClientRect();
+                            const g = go.getBoundingClientRect();
+                            const top = Math.round(r.top);
+                            let row = rows.find(x => Math.abs(x.top - top) <= 2);
+                            if (!row) { row = { top, items: [] }; rows.push(row); }
+                            row.items.push({
+                              h: Math.round(r.height),
+                              goY: Math.round(g.top),
+                              meta: (c.querySelector('.meta') || {}).textContent || '',
+                            });
+                          }
+                          return rows.filter(r => r.items.length >= 2);
+                        }""",
+                        sel,
+                    )
+                    for row in linhas:
+                        ys = [i["goY"] for i in row["items"]]
+                        hs = [i["h"] for i in row["items"]]
+                        self.assertLessEqual(
+                            max(ys) - min(ys),
+                            1,
+                            f"{path} {largura}px rodapés: {ys}",
+                        )
+                        self.assertLessEqual(
+                            max(hs) - min(hs),
+                            1,
+                            f"{path} {largura}px alturas: {hs}",
+                        )
+            finally:
+                page.close()

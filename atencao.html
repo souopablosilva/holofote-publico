@@ -402,11 +402,12 @@ function desenha(){
   box.innerHTML = mostra.map(g => {
     const a = g.principal;
     const st = statusDe(a);
+    // Nível no eyebrow (não na meta) — evita quebra feia "· Atenção alta".
+    const olho = (!nivel || g.chave !== nivel) ? (g.tipo + ' · ' + g.nivel) : g.tipo;
     const partes = [titulo(a.nome), dataNum(a.data)];
-    if (!nivel || g.chave !== nivel) partes.push(g.nivel);
     if (mostraStatus(st)) partes.push(rotuloStatus[st.status] || st.status);
     const meta = partes.filter(Boolean).map(esc).join(' · ');
-    return cartao({href: comAno(g.href), olho: esc(g.tipo), titulo: esc(g.titulo), valor: brl(g.valor), meta, ir: 'Ver gasto'});
+    return cartao({href: comAno(g.href), olho: esc(olho), titulo: esc(g.titulo), valor: brl(g.valor), meta, ir: 'Ver gasto'});
   }).join('');
   const nNovos = (novosDoc.ids && novosDoc.ids.length) ? int(novosDoc.ids.length) : 0;
   let linha = int(L.length) + ' gasto' + (L.length === 1 ? '' : 's');

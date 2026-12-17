@@ -9,6 +9,11 @@ import unicodedata
 from pathlib import Path
 
 _PREFIXOS = (
+    "contrato de rateio que tem por objeto a execucao de ",
+    "contrato de rateio que tem por objeto a ",
+    "contrato de rateio que tem por objeto o ",
+    "contrato de rateio que tem por objeto ",
+    "contrato de rateio para ",
     "contratacao de empresa especializada para a realizacao da ",
     "contratacao de empresa especializada para a realizacao de ",
     "contratacao de empresa especializada em ",

@@ -342,10 +342,12 @@ def _cartao_html(*, href, olho, titulo, valor, meta, ir):
     aria = _e(f"{rotulo}: {nome}")
     return (
         f'<article class="ficha">'
+        f'<div class="ficha-corpo">'
         f'<p class="olho">{_e(olho)}</p>'
         f'<p class="nome" title="{_e(nome)}">{_e(nome)}</p>'
         f'<p class="preco">{_e(valor)}</p>'
         f'<p class="meta">{meta}</p>'
+        f"</div>"
         f'<a class="go" href="{_e(href)}" aria-label="{aria}">'
         f"{_e(rotulo)} {_SETA_SVG}</a></article>"
     )

@@ -192,7 +192,7 @@ export function cartao({ href, olho, titulo, valor, meta, ir }){
   const nomeCheio = String(titulo || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   const rotulo = String(ir || 'Ver').replace(/\s*→\s*$/, '').trim();
   const nomeAcessivel = esc(rotulo + ': ' + nomeCheio);
-  return '<article class="ficha"><p class="olho">'+olho+'</p><p class="nome" title="'+esc(nomeCheio)+'">'+titulo+'</p><p class="preco">'+valor+'</p><p class="meta">'+meta+'</p><a class="go" href="'+href+'" aria-label="'+nomeAcessivel+'">'+goLabel(rotulo)+'</a></article>';
+  return '<article class="ficha"><div class="ficha-corpo"><p class="olho">'+olho+'</p><p class="nome" title="'+esc(nomeCheio)+'">'+titulo+'</p><p class="preco">'+valor+'</p><p class="meta">'+meta+'</p></div><a class="go" href="'+href+'" aria-label="'+nomeAcessivel+'">'+goLabel(rotulo)+'</a></article>';
 }
 export const qs = (k) => new URLSearchParams(location.search).get(k);
 export const $ = (s, el = document) => el.querySelector(s);
