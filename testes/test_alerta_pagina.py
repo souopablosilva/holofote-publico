@@ -8,7 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from pipeline.lai import PRAZO, pedido
-from pipeline.paginas import gerar, render_alerta
+from pipeline.paginas import gerar, pagamentos_relacionados, render_alerta
 from pipeline.run import carregar_config, executar
 from pipeline.status_alertas import ler
 
@@ -157,7 +157,7 @@ class PaginaEstatica(unittest.TestCase):
         self.assertIn("No holofote", html)
         self.assertIn("Este gasto", html)
         self.assertIn("Por que merece explicação", html)
-        self.assertIn("Pagamentos ligados", html)
+        self.assertNotIn("pagamentos-ligados", html)
         self.assertIn('property="og:title"', html)
         self.assertIn('property="og:description"', html)
         self.assertIn('name="twitter:title"', html)
@@ -194,6 +194,104 @@ class PaginaEstatica(unittest.TestCase):
         self.assertIn("não está na configuração", html)
         self.assertIn("pedido de teste", html)
         self.assertNotIn("exemplo.invalid/esic", html)
+
+
+class PagamentosLigados(unittest.TestCase):
+    def _pag(self, **troca):
+        base = {
+            "id": 9,
+            "data": 20260323,
+            "desc": "Decoração natalina",
+            "fav": "ESTELAR ILUMINACAO LTDA",
+            "docId": "05313061000122",
+            "bruto": 100000,
+            "nat": "3.3.90.39.00",
+            "area": "Cultura",
+            "empenho": 4521,
+            "proc": "33267/2025",
+        }
+        base.update(troca)
+        return base
+
+    def _ctx(self, pag, por_pagamento, **extra):
+        alerta = _alerta(pagamento_id=pag["id"], pagamentos=[pag["id"]], valor=pag["bruto"])
+        ctx = {
+            "cfg": _cfg(),
+            "regras": _regras(),
+            "camadas": [],
+            "pag": pag,
+            "irmaos": [],
+            "grupo": [alerta],
+            "status": {"status": "em_aberto", "data": "", "nota": "", "fonte": ""},
+            "pedido": "pedido",
+            "por_pagamento": por_pagamento,
+            "titulo_gasto": "Decoração natalina",
+        }
+        ctx.update(extra)
+        return alerta, ctx
+
+    def test_bloco_so_com_chave_compartilhada_de_contrato(self):
+        atual = self._pag()
+        irmao = self._pag(
+            id=10, data=20260401, bruto=50000, empenho=4521, proc="33267/2025",
+        )
+        outro_alerta = self._pag(
+            id=99, data=20260501, bruto=80000, docId="99999999000199",
+            empenho=9999, proc="1/2020", desc="Outra coisa",
+        )
+        por = {p["id"]: p for p in (atual, irmao, outro_alerta)}
+        rel = pagamentos_relacionados(atual, por)
+        self.assertEqual(rel["modo"], "contrato")
+        self.assertEqual([p["id"] for p in rel["outros"]], [10])
+        self.assertEqual(rel["total_n"], 2)
+        self.assertEqual(rel["total_bruto"], 150000)
+
+        alerta, ctx = self._ctx(atual, por)
+        html = render_alerta(alerta, ctx)
+        self.assertIn("Outros pagamentos deste contrato", html)
+        self.assertIn("Mesmo contrato: 2 pagamentos, R$ 1.500,00 no total.", html)
+        self.assertIn("Ver pagamento →", html)
+        self.assertIn("Estelar Iluminação LTDA · 01/04/2026", html)
+        self.assertNotIn("pagamento 10", html)
+        self.assertNotIn("pagamento 99", html)
+        self.assertIn('href="pagamento.html?id=10"', html)
+        self.assertNotIn('href="pagamento.html?id=99"', html)
+        self.assertNotIn("empenho", html.lower().split("pagamentos-ligados", 1)[-1][:400])
+
+    def test_rotulo_empresa_quando_so_objeto_em_comum(self):
+        atual = self._pag(empenho=1, proc="A/2026")
+        irmao = self._pag(
+            id=11, data=20260410, bruto=20000, empenho=2, proc="B/2026",
+            desc="Decoração natalina",
+        )
+        por = {p["id"]: p for p in (atual, irmao)}
+        rel = pagamentos_relacionados(atual, por)
+        self.assertEqual(rel["modo"], "empresa")
+        self.assertEqual([p["id"] for p in rel["outros"]], [11])
+
+        alerta, ctx = self._ctx(atual, por)
+        html = render_alerta(alerta, ctx)
+        self.assertIn("Outros pagamentos desta empresa", html)
+        self.assertIn("Mesma empresa e objeto: 2 pagamentos, R$ 1.200,00 no total.", html)
+        self.assertNotIn("Outros pagamentos deste contrato", html)
+
+    def test_bloco_oculto_sem_vinculo(self):
+        atual = self._pag()
+        estranho = self._pag(
+            id=12, docId="11111111000111", empenho=9, proc="Z/2020",
+            desc="Material de limpeza",
+        )
+        por = {p["id"]: p for p in (atual, estranho)}
+        self.assertIsNone(pagamentos_relacionados(atual, por))
+        alerta, ctx = self._ctx(atual, por)
+        # Lista do alerta não basta: sem chave real o bloco some.
+        alerta["pagamentos"] = [9, 12]
+        ctx["grupo"] = [alerta]
+        html = render_alerta(alerta, ctx)
+        self.assertNotIn("pagamentos-ligados", html)
+        self.assertNotIn("Outros pagamentos deste contrato", html)
+        self.assertNotIn("Outros pagamentos desta empresa", html)
+        self.assertNotIn("Pagamentos ligados", html)
 
 
 class GeracaoNoDisco(unittest.TestCase):
@@ -268,7 +366,7 @@ class PaginaPublicada(unittest.TestCase):
         self.assertIn("Pedir explicação", html)
         self.assertIn("não pede nem guarda", html)
         self.assertIn("Por que merece explicação", html)
-        self.assertIn("Pagamentos ligados", html)
+        self.assertNotIn("pagamentos-ligados", html)
         self.assertIn("análise da ia", html.lower())
         self.assertIn("tem por objeto", html.lower())
         self.assertIn("prefeitura pode esclarecer", html.lower())
