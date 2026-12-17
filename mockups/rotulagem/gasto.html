@@ -5,47 +5,82 @@
 <link rel="stylesheet" href="_rotulo.css">
 </head><body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="index.html"><img class="marca" src="../../assets/marca.svg" alt="" width="28" height="28">Holofote Público <small>Município</small></a>
-  <span class="papel">Rotulador</span>
+  <a class="logo" href="index.html"><img class="marca" src="../../assets/marca.svg" alt="" width="28" height="28">Holofote Público <small>Paulínia</small></a>
   <nav class="topnav" aria-label="Área">
     <a href="fila.html">Fila</a>
     <a href="entrar.html">Sair</a>
   </nav>
 </div></header>
 <main class="wrap page">
-  <p class="meta-linha">49 de 200</p>
-  <article class="ficha-gasto">
-    <p class="kicker">Gasto para rotular</p>
-    <h1>Equipamento urodinâmico, aquisição e instalação</h1>
-    <p class="valor" id="valor">R$ 46.980,00</p>
-    <dl>
-      <dt>Quem recebeu</dt><dd>ALACER Comércio de Equipamentos LTDA · 12.345.678/0001-90</dd>
-      <dt>Quando</dt><dd>12 de março de 2026</dd>
-      <dt>Área</dt><dd>Saúde</dd>
-      <dt>Como foi contratado</dt><dd>Inexigibilidade</dd>
-    </dl>
-    <a class="abrir" href="../../pagamento.html" target="_blank" rel="noopener">Abrir ficha do gasto</a>
-  </article>
+  <div class="col-rotulo">
+    <p class="meta-linha">49 de 200</p>
+    <article class="ficha-gasto">
+      <p class="kicker">Gasto para rotular</p>
+      <h1>Equipamento para realização de estudo urodinâmico</h1>
+      <p class="valor">R$&nbsp;46.980,00</p>
+      <dl>
+        <div class="par">
+          <dt>Quem recebeu</dt>
+          <dd>ALACER INDUSTRIA ELETRONICA LTDA</dd>
+        </div>
+        <div class="par">
+          <dt>CNPJ</dt>
+          <dd class="nowrap">04.192.554/0001-99</dd>
+        </div>
+        <div class="par">
+          <dt>Quando</dt>
+          <dd class="nowrap">3 de dezembro de 2026</dd>
+        </div>
+        <div class="par">
+          <dt>Área</dt>
+          <dd>Saúde</dd>
+        </div>
+        <div class="par">
+          <dt>Como foi contratado</dt>
+          <dd>Inexigibilidade</dd>
+        </div>
+      </dl>
+      <a class="abrir" href="../../pagamento.html?id=188149" target="_blank" rel="noopener">Abrir ficha do gasto</a>
+    </article>
 
-  <div class="acoes-primarias" role="group" aria-label="Rótulo">
-    <button type="button" class="btn-rotulo" id="r1" aria-pressed="false" aria-keyshortcuts="Digit1">Normal<span class="atalho">Tecla 1</span></button>
-    <button type="button" class="btn-rotulo merece" id="r2" aria-pressed="true" aria-keyshortcuts="Digit2">Merece explicação<span class="atalho">Tecla 2</span></button>
-    <button type="button" class="btn-rotulo" id="r3" aria-pressed="false" aria-keyshortcuts="Digit3">Não sei<span class="atalho">Tecla 3</span></button>
+    <label class="campo" style="margin-top:var(--s5)"><span>Comentário (opcional)</span>
+      <textarea id="comentario" placeholder="Só se precisar lembrar o porquê"></textarea>
+    </label>
+
+    <div class="acoes-primarias" role="group" aria-label="Rótulo">
+      <button type="button" class="btn-rotulo" id="r1" aria-pressed="false" aria-keyshortcuts="Digit1" data-valor="normal">Normal<span class="atalho">Tecla 1</span></button>
+      <button type="button" class="btn-rotulo merece" id="r2" aria-pressed="false" aria-keyshortcuts="Digit2" data-valor="merece_explicacao">Merece explicação<span class="atalho">Tecla 2</span></button>
+      <button type="button" class="btn-rotulo" id="r3" aria-pressed="false" aria-keyshortcuts="Digit3" data-valor="nao_sei">Não sei<span class="atalho">Tecla 3</span></button>
+    </div>
+
+    <div class="toast-desfazer" id="toast" hidden role="status" aria-live="polite">
+      <span>Rótulo salvo</span>
+      <button type="button" id="desfazer">Desfazer</button>
+    </div>
+
+    <p class="atalhos-pe">Toque no rótulo (ou teclas 1, 2 ou 3) para salvar e ir ao próximo.</p>
+    <p class="nota-vies">A nota do modelo não aparece aqui de propósito.</p>
   </div>
-
-  <label class="campo" style="margin-top:var(--s5)"><span>Comentário (opcional)</span>
-    <textarea placeholder="Só se precisar lembrar o porquê"></textarea>
-  </label>
-  <button type="button" class="btn block">Salvar e próximo</button>
-  <p class="atalhos-pe">Atalhos: 1 normal · 2 merece explicação · 3 não sei · Enter salva</p>
-  <p class="nota-vies">A nota do modelo não aparece aqui de propósito.</p>
 </main>
 <script>
 const btns = [...document.querySelectorAll('.btn-rotulo')];
-btns.forEach(b => b.addEventListener('click', () => {
+const toast = document.getElementById('toast');
+let ultimo = null;
+
+function salvar(btn){
   btns.forEach(x => x.setAttribute('aria-pressed', 'false'));
-  b.setAttribute('aria-pressed', 'true');
-}));
+  btn.setAttribute('aria-pressed', 'true');
+  ultimo = {valor: btn.dataset.valor, comentario: document.getElementById('comentario').value};
+  toast.hidden = false;
+  /* No produto: grava e avança após o toast; no mockup o toast permanece para o print. */
+}
+
+btns.forEach(b => b.addEventListener('click', () => salvar(b)));
+document.getElementById('desfazer').addEventListener('click', () => {
+  btns.forEach(x => x.setAttribute('aria-pressed', 'false'));
+  toast.hidden = true;
+  ultimo = null;
+});
 addEventListener('keydown', e => {
   if (e.target.matches('textarea, input')) return;
   if (e.key === '1') document.getElementById('r1').click();

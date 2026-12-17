@@ -110,13 +110,15 @@ Fluxo de sessão (rotulador):
 flowchart TD
   A[Entrar] --> B{Fila tem item?}
   B -->|sim| C[Abrir gasto]
-  C --> D[Escolher rótulo]
-  D --> E[Salvar e próximo]
-  E --> B
-  B -->|não| F[Fila concluída]
-  C --> G[Erro ao carregar]
-  G --> H[Tentar de novo]
-  H --> C
+  C --> D[Comentário opcional]
+  D --> E[Toque no rótulo ou tecla 1/2/3]
+  E --> F[Rótulo salvo · Desfazer]
+  F -->|Desfazer| C
+  F -->|avança| B
+  B -->|não| G[Fila concluída]
+  C --> H[Erro ao carregar]
+  H --> I[Tentar de novo]
+  I --> C
 ```
 
 ---
@@ -148,10 +150,10 @@ Município = `id` da config (`paulinia`, etc.). Rótulos e usuários são **scop
 | Tela | Papel | Conteúdo |
 | --- | --- | --- |
 | Entrar | ambos | e-mail + senha |
-| Fila | rotulador | progresso, próximo gasto, atalho pra continuar |
-| Gasto | rotulador | fatos + Normal / Merece explicação / Não sei + comentário |
-| Progresso | admin | cobertura, concordância, por rotulador |
-| Convidar | admin | gerar link / e-mail, prazo, remover acesso |
+| Fila | rotulador | título, progresso, Começar (0) ou Continuar — sem lista dos próximos |
+| Gasto | rotulador | fatos reais + comentário opcional + três rótulos neutros (1/2/3 salva e avança) |
+| Progresso | admin | cobertura, concordância, top-30 ∩ Merece explicação (ou vazio até X rótulos) |
+| Convidar | admin | e-mail, duração (7/30 dias), Quem tem acesso |
 | Exportar | admin | CSV e JSON |
 | Vazio | rotulador | fila concluída |
 | Erro | ambos | falha de rede/auth |
@@ -311,15 +313,17 @@ Ordem sugerida de PRs futuros: (1) limpeza de features/filtros no experimento �
 
 ## 7. UX writing — strings (pt-BR)
 
-Dinheiro: `R$ 1.234,56`. Data de pagamento por extenso. Sem “fraude”, “caso”, “pergunta”. Sem gerúndio de “estar + ndo”.
+Dinheiro: `R$ 1.234,56`. Data de pagamento por extenso. CNPJ/valor/data com `nowrap`. Sem “fraude”, “caso”, “pergunta”. Sem gerúndio de “estar + ndo”. Pessoas fictícias nos mockups levam o rótulo **Dados de exemplo**. Nome do município no header vem da config (`nome`), nunca “Município”.
 
 | id | onde | texto |
 | --- | --- | --- |
 | app.nome | Cabeçalho admin | Rotulagem |
 | app.marca | Cabeçalho | Holofote Público |
+| app.municipio | Cabeçalho · small | (nome da config, ex. Paulínia) |
 | nav.fila | Menu | Fila |
 | nav.progresso | Menu admin | Progresso |
 | nav.equipe | Menu admin | Equipe |
+| nav.voce_admin | Menu admin · texto | Você é admin |
 | nav.sair | Menu | Sair |
 | entrar.titulo | Login | Entrar na rotulagem |
 | entrar.email | Campo | E-mail |
@@ -329,33 +333,42 @@ Dinheiro: `R$ 1.234,56`. Data de pagamento por extenso. Sem “fraude”, “cas
 | fila.titulo | H1 | Fila de rotulagem |
 | fila.apoio | Sub | Marque se o gasto é normal ou merece explicação. A ordem é mista de propósito. |
 | fila.progresso | Meta | 48 de 200 · restam 152 |
-| fila.continuar | Botão | Continuar |
-| fila.proximo | Olho do card | Próximo gasto |
+| fila.progresso.zero | Meta | 0 de 200 · restam 200 |
+| fila.comecar | Botão (0 feitos) | Começar |
+| fila.continuar | Botão (≥1 feito) | Continuar |
 | gasto.kicker | Eyebrow | Gasto para rotular |
 | gasto.objeto | Título | (objeto do pagamento) |
 | gasto.valor | Hero | R$ … |
 | gasto.quem | Linha | Quem recebeu |
+| gasto.cnpj | Linha | CNPJ |
 | gasto.quando | Linha | Quando |
 | gasto.area | Linha | Área |
 | gasto.modo | Linha | Como foi contratado |
 | gasto.abrir | Link | Abrir ficha do gasto |
+| gasto.comentario | Label | Comentário (opcional) |
+| gasto.comentario.ph | Placeholder | Só se precisar lembrar o porquê |
 | gasto.normal | Botão / tecla 1 | Normal |
 | gasto.merece | Botão / tecla 2 | Merece explicação |
 | gasto.naosei | Botão / tecla 3 | Não sei |
-| gasto.comentario | Label | Comentário (opcional) |
-| gasto.comentario.ph | Placeholder | Só se precisar lembrar o porquê |
-| gasto.salvar | Botão | Salvar e próximo |
-| gasto.atalhos | Ajuda | Atalhos: 1 normal · 2 merece explicação · 3 não sei · Enter salva |
+| gasto.atalhos | Ajuda | Toque no rótulo (ou teclas 1, 2 ou 3) para salvar e ir ao próximo. |
+| gasto.salvo | Toast | Rótulo salvo |
+| gasto.desfazer | Toast · ação | Desfazer |
 | convite.titulo | H1 | Convidar rotulador |
 | convite.email | Campo | E-mail |
-| convite.prazo | Campo | O link vale até |
+| convite.prazo | Campo | O link vale por |
+| convite.prazo.7 | Opção | 7 dias |
+| convite.prazo.30 | Opção | 30 dias |
 | convite.acao | Botão | Gerar link |
 | convite.copiar | Botão | Copiar link |
-| convite.lista | Seção | Quem já entra |
-| convite.remover | Ação | Remover |
+| convite.lista | Seção | Quem tem acesso |
+| convite.exemplo | Tag | Dados de exemplo |
+| convite.remover | Link de texto | Remover |
+| convite.remover.confirm | Confirmação | Remover acesso de …? |
 | progresso.titulo | H1 | Progresso |
 | progresso.cobertura | KPI | 96 de 200 com pelo menos um rótulo |
 | progresso.acordo | KPI | Em 40 gastos, dois rotuladores bateram o mesmo rótulo |
+| progresso.top30 | KPI | 7 de 30 · Merece explicação |
+| progresso.top30.vazio | KPI vazio | Aparece depois de 20 rótulos. Faltam N. |
 | progresso.exportar.csv | Botão | Baixar CSV |
 | progresso.exportar.json | Botão | Baixar JSON |
 | vazio.titulo | Estado | Fila concluída |
@@ -370,13 +383,17 @@ Dinheiro: `R$ 1.234,56`. Data de pagamento por extenso. Sem “fraude”, “cas
 
 ## 8. Acessibilidade (WCAG 2.2 AA)
 
-- Alvos ≥44×44 px nos três rótulos e em Salvar.
+- Alvos ≥44×44 px nos três rótulos (e em Desfazer no toast).
 - Foco visível (`outline` slate).
-- Ordem de foco: fatos → comentário → Normal → Merece → Não sei → Salvar.
+- Ordem de foco: fatos → comentário → Normal → Merece → Não sei.
+- Toque / teclas 1–2–3 salvam e avançam; toast “Rótulo salvo · Desfazer” por alguns segundos.
+- Os três rótulos começam neutros e iguais — nada pré-selecionado.
 - `aria-keyshortcuts` / texto de atalhos visível.
-- Contraste texto ink/ink2 no bg `#F6F4F0`; botão destrutivo só para Remover (terracota).
+- Contraste texto ink/ink2 no bg `#F6F4F0`; Remover é link de texto terracota com confirmação (não botão pill).
+- Sem pílulas de papel no header (não clicáveis parecendo botão).
 - Sem informação só por cor: rótulo escolhido também com `aria-pressed` / texto.
-- Valor monetário: `white-space: nowrap`.
+- CNPJ, valor e data: `white-space: nowrap`. Em 360, fatos em rótulo em cima / valor embaixo.
+- Coluna de rotulagem ≤ ~720px, centrada. Container com padding lateral 16px em 360.
 
 ---
 
