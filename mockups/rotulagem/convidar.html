@@ -15,26 +15,28 @@
 </div></header>
 <main class="wrap page">
   <div class="col-rotulo">
-    <p class="kicker">Equipe</p>
+    <p class="kicker">Administração</p>
     <h1>Convidar rotulador</h1>
     <p class="support">O link expira. Quem receber define a própria senha na primeira entrada.</p>
 
-    <label class="campo"><span>E-mail</span><input type="email" placeholder="nome@exemplo.org" value="ana@exemplo.org"></label>
-    <label class="campo"><span>O link vale por</span>
-      <select>
-        <option value="7">7 dias</option>
-        <option value="30" selected>30 dias</option>
-      </select>
-    </label>
-    <button type="button" class="btn">Gerar link</button>
+    <div class="formulario">
+      <label class="campo"><span>E-mail</span><input type="email" placeholder="nome@exemplo.org" value="ana@exemplo.org"></label>
+      <label class="campo"><span>O link vale por</span>
+        <select>
+          <option value="7">7 dias</option>
+          <option value="30" selected>30 dias</option>
+        </select>
+      </label>
+      <button type="button" class="btn">Gerar link</button>
 
-    <div class="link-copia" aria-live="polite">
-      <code>https://rotulagem.local/convite/8f3a…c2</code>
-      <button type="button" class="btn ghost">Copiar link</button>
+      <div class="link-copia" aria-live="polite">
+        <code>https://rotulagem.local/convite/8f3a…c2</code>
+        <button type="button" class="btn ghost">Copiar link</button>
+      </div>
     </div>
 
-    <h2 style="margin-top:var(--s6);font-size:20px;font-family:var(--display)">Quem tem acesso</h2>
-    <p class="tag-exemplo">Dados de exemplo</p>
+    <h2 class="sec-titulo">Quem tem acesso</h2>
+    <p class="aviso-exemplo">Dados de exemplo</p>
     <ul class="lista-acesso">
       <li>
         <p class="nome">Ana Souza</p>

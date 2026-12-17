@@ -360,14 +360,20 @@ Dinheiro: `R$ 1.234,56`. Data de pagamento por extenso. CNPJ/valor/data com `now
 | convite.prazo.30 | Opção | 30 dias |
 | convite.acao | Botão | Gerar link |
 | convite.copiar | Botão | Copiar link |
+| convite.kicker | Eyebrow | Administração |
 | convite.lista | Seção | Quem tem acesso |
-| convite.exemplo | Tag | Dados de exemplo |
+| convite.exemplo | Aviso (itálico, sem chip) | Dados de exemplo |
 | convite.remover | Link de texto | Remover |
 | convite.remover.confirm | Confirmação | Remover acesso de …? |
+| progresso.kicker | Eyebrow | Administração |
 | progresso.titulo | H1 | Progresso |
-| progresso.cobertura | KPI | 96 de 200 com pelo menos um rótulo |
-| progresso.acordo | KPI | Em 40 gastos, dois rotuladores bateram o mesmo rótulo |
-| progresso.top30 | KPI | 7 de 30 · Merece explicação |
+| progresso.exemplo | Aviso no topo (itálico, sem chip) | Dados de exemplo |
+| progresso.cobertura | KPI | 96 de 200 |
+| progresso.cobertura.legenda | KPI · rótulo | Com pelo menos um rótulo |
+| progresso.acordo | KPI | 40 gastos |
+| progresso.acordo.legenda | KPI · rótulo | Dois rotuladores no mesmo gasto |
+| progresso.top30 | KPI | 7 de 30 |
+| progresso.top30.legenda | KPI · rótulo | Dos 30 primeiros do modelo, marcados como merece explicação |
 | progresso.top30.vazio | KPI vazio | Aparece depois de 20 rótulos. Faltam N. |
 | progresso.exportar.csv | Botão | Baixar CSV |
 | progresso.exportar.json | Botão | Baixar JSON |
