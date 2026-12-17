@@ -30,7 +30,7 @@
       {% for p in por_pessoa %}
       <li>
         <p class="nome">{{ p.nome }}</p>
-        <p class="acesso-papel">{{ p.feitos }} feitos · {{ p.merece }} Merece explicação · {{ p.nao_sei }} Não sei</p>
+        <p class="acesso-papel">{{ p.feitos }} {% if p.feitos == 1 %}feito{% else %}feitos{% endif %} · {{ p.merece }} Merece explicação · {{ p.nao_sei }} Não sei</p>
       </li>
       {% endfor %}
     </ul>
