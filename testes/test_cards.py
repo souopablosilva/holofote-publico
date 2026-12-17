@@ -191,7 +191,13 @@ class Cards(unittest.TestCase):
                             continue  # anatomia de linha (contêiner estreito)
                         self.assertFalse(h["wrap"], f"preço quebrou no holofote em {largura}px")
                         self.assertEqual(h["olhoNome"], 8, f"olho→nome ≠ 8px: {h}")
-                        self.assertEqual(h["nomePreco"], 12, f"nome→preço ≠ 12px: {h}")
+                        # 1 col: 8px título→valor; 2+ cols: 12px (com reserva de 2 linhas).
+                        esperado_nome_preco = 8 if largura < 616 else 12
+                        self.assertEqual(
+                            h["nomePreco"],
+                            esperado_nome_preco,
+                            f"nome→preço ≠ {esperado_nome_preco}px em {largura}px: {h}",
+                        )
                         self.assertEqual(h["precoMeta"], 4, f"preço→meta ≠ 4px: {h}")
                         # Corpo flex:1 empurra o rodapé; o vão mínimo é 16px e cresce para alinhar a linha.
                         self.assertGreaterEqual(h["metaGo"], 16, f"meta→go < 16px: {h}")
@@ -357,12 +363,15 @@ class Cards(unittest.TestCase):
                             h["titulo"].lower().startswith("contrato de rateio"),
                             f"{path} prefixo administrativo: {h['titulo']}",
                         )
-                        # ≤6 palavras de conteúdo (ignora o sufixo – dd/mm)
-                        base = h["titulo"].split("–")[0].strip()
                         self.assertLessEqual(
-                            len(base.split()),
+                            len(h["titulo"].split()),
                             6,
                             f"{path} título > 6 palavras: {h['titulo']}",
+                        )
+                        self.assertNotRegex(
+                            h["titulo"],
+                            r"[–—-]\s*(?:\d{1,2}/\d{1,2}(?:/\d{2,4})?|\d{1,2}/\d{4})\s*$",
+                            f"{path} data no título (deve ficar só na meta): {h['titulo']}",
                         )
                     if path.startswith("/area.html") and largura >= 1100:
                         chips = page.evaluate(

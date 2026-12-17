@@ -121,7 +121,7 @@
 </div>
 
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, cartao, metaCard, tipoGasto, comAno, municipio, anoVista, exercicioAtual, MESES, MESES_LONGO, dataNum } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, cartao, metaCard, tipoGasto, comAno, municipio, anoVista, exercicioAtual, MESES, MESES_LONGO, dataNum, tituloIa } from './assets/lib.js';
 
 const mun = await boot('atencao');
 tituloPagina('No holofote');
@@ -164,16 +164,6 @@ function agrupar(itens, faixas){
   }
   gastos.sort((a, b) => a.ordem - b.ordem || b.valor - a.valor || String(a.pagamento_id).localeCompare(String(b.pagamento_id)));
   return gastos;
-}
-
-function tituloIa(mapa, iaOn, pid, desc){
-  if (iaOn && mapa && mapa[String(pid)]) return mapa[String(pid)];
-  const bruto = String(desc || '').split('|')[0].trim();
-  const limpo = bruto
-    .replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '')
-    .replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '');
-  const corte = limpo.split(/[:;,.]/)[0].trim() || 'Pagamento sem descrição';
-  return corte.charAt(0).toUpperCase() + corte.slice(1).toLowerCase();
 }
 
 let A = null;

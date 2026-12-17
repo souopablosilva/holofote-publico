@@ -111,26 +111,29 @@ def titulo_ia_de(desc):
     return _frase(" ".join(curtas)).rstrip(".,;")
 
 
+# Data no título (ex.: "Gira carrossel – 02/09" ou "Folha – 08/2026") — a meta já mostra a data.
+_DATA_NO_TITULO = re.compile(
+    r"\s*[–—-]\s*(?:\d{1,2}/\d{1,2}(?:/\d{2,4})?|\d{1,2}/\d{4})\s*$"
+)
+
+
+def sem_data_no_titulo(titulo):
+    """Tira sufixo de data do título; a meta diferencia pagamentos iguais."""
+    return _DATA_NO_TITULO.sub("", str(titulo or "")).strip()
+
+
 def limpar_titulo_gravado(titulo):
-    """Remove token solto/cauda incompleta de um título já gravado (preserva sufixo – dd/mm)."""
-    bruto = str(titulo or "").strip()
+    """Remove data no fim, token solto e cauda incompleta de um título já gravado."""
+    bruto = sem_data_no_titulo(titulo)
     if not bruto:
-        return bruto
-    sufixo = ""
-    base = bruto
-    if "–" in bruto:
-        base, _, rest = bruto.partition("–")
-        base = base.strip()
-        sufixo = " – " + rest.strip()
-    palavras = [p for p in re.split(r"\s+", base) if p]
+        return str(titulo or "").strip()
+    palavras = [p for p in re.split(r"\s+", bruto) if p]
     if not palavras:
         return bruto
     curtas = _cortar_curtas(palavras)
     # Mantém a grafia já gravada; só corta a cauda.
     novo = " ".join(curtas).rstrip(" .,;-")
-    if not novo:
-        return bruto
-    return novo + sufixo
+    return novo or bruto
 
 
 def carregar(caminho):
@@ -190,7 +193,7 @@ def titulo_do_gasto(cfg, pagamento_id, desc, doc=None, raiz=None):
     mapa = doc.get("por_pagamento") or {}
     achado = mapa.get(str(pagamento_id))
     if achado:
-        return achado
+        return sem_data_no_titulo(achado) or titulo_ia_de(desc)
     # Sem entrada no arquivo: ainda assim corta em ≤6 palavras (mesmo gerador da IA).
     return titulo_ia_de(desc)
 

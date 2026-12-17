@@ -65,9 +65,12 @@ class TitulosIa(unittest.TestCase):
         self.assertTrue(pids.issubset(set(mapa)), "faltam títulos IA dos alertas")
         self.assertGreaterEqual(len(mapa), len(pids))
         for titulo in mapa.values():
-            # Sufixo "– dd/mm" (ou mês) diferencia pagamentos do mesmo objeto.
-            base = str(titulo).split("–")[0].strip()
-            self.assertLessEqual(len(base.split()), 6, titulo)
+            self.assertLessEqual(len(str(titulo).split()), 6, titulo)
+            self.assertNotRegex(
+                str(titulo),
+                r"[–—-]\s*(?:\d{1,2}/\d{1,2}(?:/\d{2,4})?|\d{1,2}/\d{4})\s*$",
+                f"data no título (vai na meta): {titulo}",
+            )
             self.assertNotIn("merece explicação", str(titulo).lower())
             self.assertNotIn("fraude", str(titulo).lower())
             self.assertFalse(
@@ -123,7 +126,16 @@ class TitulosIa(unittest.TestCase):
         )
         self.assertEqual(
             limpar_titulo_gravado("Rateio do consórcio – 12/01"),
-            "Rateio do consórcio – 12/01",
+            "Rateio do consórcio",
+        )
+        self.assertEqual(
+            titulo_do_gasto(
+                {"ia": {"habilitada": True, "titulos": str(RAIZ / "data" / "titulos_ia.json")}},
+                999001,
+                "GIRA CARROSSEL",
+                {"habilitada": True, "por_pagamento": {"999001": "Gira carrossel – 02/09"}},
+            ),
+            "Gira carrossel",
         )
 
     def test_limpar_porque_tira_metodo(self):
@@ -153,8 +165,7 @@ class TitulosIa(unittest.TestCase):
                     _TITULO_GRUDADO.search(titulo),
                     f"palavras grudadas: {titulo}",
                 )
-                base = str(titulo).split("–")[0].strip()
-                self.assertLessEqual(len(base.split()), 6, titulo)
+                self.assertLessEqual(len(str(titulo).split()), 6, titulo)
                 self.assertFalse(re.search(r"(?i)\b(lote|item)\s*\d+", titulo))
 
     def test_porque_neutro_dois_paragrafos(self):

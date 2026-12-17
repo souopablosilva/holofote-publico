@@ -191,8 +191,15 @@ function cortarTituloCurto(palavras){
   }
   return curtas;
 }
+/** Tira sufixo de data do título (ex. " – 02/09" ou " – 08/2026"); a meta já mostra a data. */
+export function semDataNoTitulo(titulo){
+  return String(titulo || '').replace(/\s*[–—-]\s*(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|\d{1,2}\/\d{4})\s*$/, '').trim();
+}
 export function tituloIa(mapa, iaOn, pid, desc){
-  if (iaOn && mapa && mapa[String(pid)]) return mapa[String(pid)];
+  if (iaOn && mapa && mapa[String(pid)]) {
+    const gravado = semDataNoTitulo(mapa[String(pid)]);
+    if (gravado) return gravado;
+  }
   let bruto = String(desc || '').split('|')[0].trim();
   bruto = bruto.replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '').replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '');
   let chave = semAcento(bruto);
@@ -207,7 +214,7 @@ export function tituloIa(mapa, iaOn, pid, desc){
   if (!bruto) return 'Pagamento sem descrição';
   const palavras = bruto.split(/\s+/).filter(Boolean);
   const curtas = cortarTituloCurto(palavras);
-  const t = curtas.join(' ').replace(/[.,;]+$/g, '');
+  const t = semDataNoTitulo(curtas.join(' ').replace(/[.,;]+$/g, ''));
   return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
 }
 export async function carregarTitulosIa(){

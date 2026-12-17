@@ -167,10 +167,11 @@ input[type=range]{width:100%;accent-color:var(--brand);height:var(--s-6)}
 @media(min-width:900px){.sheet{left:auto;top:0;bottom:0;width:480px;max-height:none;border-radius:0;transform:translateX(100%)}}
 /* Painéis estreitos (coluna do g-side, sheet) viram contexto de container query. */
 .card,.sheet,.g-side > section{container-type:inline-size;container-name:painel}
-/* auto-fit + min 260px: nunca gera card mais estreito que o conteúdo; 1 col se o painel for estreito. */
+/* Grade 1/2/3 cols (min ~300px): em 1120px cabem no máx. 3; nunca 4. */
 .lista-cards{
+  container-type:inline-size;container-name:grade;
   display:grid;gap:var(--s-4);margin-top:var(--s-4);align-items:stretch;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
 }
 /* Card único: coluna flex, altura da célula; corpo cresce e o link fica na mesma baseline da linha. */
 .ficha{
@@ -186,9 +187,14 @@ input[type=range]{width:100%;accent-color:var(--brand);height:var(--s-6)}
 .ficha > .go::after{content:"";position:absolute;inset:0;z-index:1;border-radius:var(--r)}
 .ficha > .go:focus,.ficha > .go:focus-visible{outline:none}
 .ficha .olho{margin:0;text-transform:none;letter-spacing:0;font-size:var(--fs-xs);font-weight:700;color:var(--ink2);line-height:1.3}
-/* Título ≤6 palavras: reserva 2 linhas p/ alinhar a linha sem vão enorme no rodapé. */
-.ficha .nome{margin:var(--s-2) 0 0;font-weight:700;font-size:var(--fs-sm);line-height:1.3;overflow:visible;overflow-wrap:anywhere;white-space:normal;min-height:calc(1.3em * 2)}
-.ficha .preco{margin:var(--s-3) 0 0;font-family:var(--display);font-weight:700;font-size:var(--fs-md);line-height:1.1;color:var(--warn);white-space:nowrap;font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:normal}
+/* 1 coluna: sem reserva de título; título→valor = 8px. */
+.ficha .nome{margin:var(--s-2) 0 0;font-weight:700;font-size:var(--fs-sm);line-height:1.3;overflow:visible;overflow-wrap:anywhere;white-space:normal;min-height:0}
+.ficha .preco{margin:var(--s-2) 0 0;font-family:var(--display);font-weight:700;font-size:var(--fs-md);line-height:1.1;color:var(--warn);white-space:nowrap;font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:normal}
+/* 2+ colunas: reserva 2 linhas no título p/ alinhar a fileira. */
+@container grade (min-width:616px){
+  .ficha .nome{min-height:calc(1.3em * 2)}
+  .ficha .preco{margin-top:var(--s-3)}
+}
 /* Meta: empresa numa linha, data (nowrap) na seguinte — sem · solto. */
 .ficha .meta{margin:var(--s-1) 0 0;color:var(--ink2);font-size:var(--fs-xs);font-weight:400;text-transform:none;display:flex;flex-direction:column;align-items:flex-start;gap:0;overflow:visible}
 .ficha .meta .meta-emp{min-width:0;max-width:100%;overflow-wrap:anywhere}
