@@ -12,7 +12,8 @@ from testes.apoio import RAIZ
 
 try:
     from fastapi.testclient import TestClient
-except ImportError:
+except (ImportError, RuntimeError):
+    # RuntimeError: starlette exige httpx instalado para o TestClient
     TestClient = None
 
 
