@@ -4,12 +4,13 @@
 .hero{padding:var(--s-4) 0 var(--s-2)}
 .hero .big{font-size:clamp(var(--fs-lg),10vw,var(--fs-2xl));margin:var(--s-3) 0 var(--s-1)}
 #meses{height:170px}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin-top:var(--s-4);align-items:stretch}
-@media(min-width:760px){.facts{grid-template-columns:repeat(4,1fr)}}
-.facts .card{display:flex;flex-direction:column;gap:var(--s-1);padding:var(--s-4);height:100%;min-height:0}
-.facts .fact-k{margin:0;font-size:12px;font-weight:500;color:var(--brand);line-height:1.3;white-space:nowrap}
-.facts .fact-s{margin:0;font-size:12px;font-weight:500;color:var(--ink3);line-height:1.3;min-height:1.3em;white-space:nowrap}
-.facts .fact-v{margin:auto 0 0;padding-top:var(--s-2);font-family:var(--display);font-size:var(--fs-md);font-weight:700;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+.facts{display:grid;grid-template-columns:1fr;gap:var(--s-3);margin-top:var(--s-4);align-items:stretch}
+@media(min-width:400px){.facts{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.facts{grid-template-columns:repeat(4,1fr)}}
+.facts .card{display:flex;flex-direction:column;gap:var(--s-1);padding:var(--s-4);height:100%;min-height:0;min-width:0;overflow:hidden}
+.facts .fact-k{margin:0;font-size:12px;font-weight:500;color:var(--brand);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.facts .fact-s{margin:0;font-size:12px;font-weight:500;color:var(--ink3);line-height:1.3;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.facts .fact-v{margin:auto 0 0;padding-top:var(--s-2);font-family:var(--display);font-size:clamp(16px,3.6vw,var(--fs-md));font-weight:700;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink);max-width:100%}
 .pay{display:grid;grid-template-columns:1fr auto;gap:var(--s-1) var(--s-3);padding:var(--s-3) var(--s-1);border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
 .pay:hover{background:#fff}.pay span.l{grid-column:1/-1}
 .modo{display:flex;justify-content:space-between;gap:var(--s-2);padding:var(--s-2) 0;border-bottom:1px solid var(--line)}
@@ -19,6 +20,7 @@
 </style></head><body>
 <main id="main" class="wrap">
 <nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="index.html#quem-recebeu">Quem mais recebeu</a><span class="sep">›</span><b id="cNome">…</b></nav>
+<div id="anosHost"></div>
 <p class="estado" id="carregando">Os pagamentos desta empresa vêm agora.</p>
 <p class="estado" id="erro" hidden>Não foi possível abrir esta empresa. Tente de novo.</p>
 <div class="estado" id="vazioAno" hidden>
@@ -32,6 +34,7 @@
   <h1 class="display" id="nome" style="font-size:clamp(var(--fs-md),6vw,var(--fs-xl))"></h1>
   <div class="muted small" id="doc"></div>
   <div class="big num" id="valor"></div>
+  <p class="nota-parcial" id="notaParcial" hidden></p>
   <div id="resumo" class="lead"></div>
   <div class="facts" id="facts"></div>
 </div>
@@ -51,9 +54,10 @@
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, tituloIa, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio, goLabel } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, tituloIa, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio, goLabel, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
 
 const mun = await boot('explorar');
+montarAnosSegs('#anosHost', mun);
 const carregando = document.getElementById('carregando');
 const erro = document.getElementById('erro');
 const vazioAno = document.getElementById('vazioAno');
@@ -64,22 +68,6 @@ function hrefAno(id, ano){
   url.searchParams.set('id', id);
   if (String(ano) !== String(exercicioAtual)) url.searchParams.set('ano', String(ano));
   return url.pathname.replace(/^\//,'') + url.search;
-}
-
-function preencherSelectFornecedor(anosEmp, anoAtual, vazio){
-  const sel = document.getElementById('anoSel');
-  if (!sel) return;
-  const tem = (anosEmp || []).some(a => String(a.ano) === String(anoAtual));
-  let html = '';
-  if (vazio && !tem && anoAtual) {
-    html += '<option value="'+esc(String(anoAtual))+'" selected disabled>'+esc(String(anoAtual))+' · sem pagamentos</option>';
-  }
-  html += (anosEmp || []).map(a => {
-    const marca = (!vazio && String(a.ano) === String(anoAtual)) ? ' selected' : '';
-    return '<option value="'+a.ano+'"'+marca+'>'+a.ano+' · '+brlShort(a.bruto)+'</option>';
-  }).join('');
-  if (!html) return;
-  sel.innerHTML = html;
 }
 
 function mostrarVazio(id, anoPedido, anosEmp, nomeHint){
@@ -101,7 +89,6 @@ function mostrarVazio(id, anoPedido, anosEmp, nomeHint){
   } else {
     link.hidden = true;
   }
-  preencherSelectFornecedor(anosEmp, anoPedido, true);
 }
 
 try {
@@ -144,7 +131,6 @@ try {
       if (!anosEmp.length) {
         anosEmp = [{ ano: Number(mun.exercicio), bruto: c.bruto }];
       }
-      preencherSelectFornecedor(anosEmp, mun.exercicio);
       const R = P.filter(p => p.docId === id).sort((a, b) => b.bruto - a.bruto);
       const nome = titulo(c.nome);
       document.title = nome + ' — ' + mun.nome + ' ' + mun.exercicio;
@@ -158,6 +144,9 @@ try {
         ? 'Nº ' + rank + ' entre ' + int(b.concentracao.nFornecedores) + ' fornecedores'
         : 'Favorecido';
       document.getElementById('valor').textContent = brlExtenso(c.bruto);
+      const notaP = notaAnoParcial(mun);
+      const elNota = document.getElementById('notaParcial');
+      if (notaP) { elNota.hidden = false; elNota.textContent = notaP; }
       const fornTot = b.concentracao.brutoFornecedores;
       document.getElementById('resumo').innerHTML =
         '<span class="small muted">' + brl(c.bruto) + '</span><br>recebidos em <b>' + int(c.n) +

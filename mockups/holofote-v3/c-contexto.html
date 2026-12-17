@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C · Ano + chips — Holofote</title>
+<link rel="stylesheet" href="_craft.css">
+<style>
+/* C: segmentos de ano + chips clicáveis para os 3 filtros; Como = link → sheet */
+.page{padding:28px 0 8px}
+.page h1{margin:0;font-family:var(--display);font-size:32px;line-height:1.12;letter-spacing:-.02em}
+@media(min-width:760px){.page h1{font-size:40px}}
+.page .lead{margin:8px 0 0;color:var(--ink2);font-size:15px}
+.aviso{margin:14px 0 0;font-size:15px;color:var(--ink2);line-height:1.45;max-width:48ch}
+.aviso b{color:var(--ink);font-weight:600}
+.aviso .como{
+  display:inline;margin:0;padding:0;border:0;background:none;
+  font:600 14px/1.4 var(--font);color:var(--brand);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;
+}
+
+.ano-bloco{margin:20px 0 0}
+.ano-bloco .rot{display:block;font-size:12px;font-weight:600;color:var(--brand);margin:0 0 8px}
+.segs{
+  display:flex;gap:6px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:12px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.segs::-webkit-scrollbar{display:none}
+.seg{
+  appearance:none;border:0;background:transparent;color:var(--ink2);
+  font:700 15px/1 var(--font);padding:12px 16px;min-height:44px;min-width:4.25rem;
+  border-radius:8px;cursor:pointer;white-space:nowrap;flex:none;
+}
+.seg[aria-current]{background:var(--ink);color:#fff}
+
+.chips{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;
+}
+.chip{
+  appearance:none;border:1px solid rgba(52,68,90,.22);background:#fff;color:var(--ink);
+  font:600 14px/1 var(--font);height:40px;padding:0 14px;border-radius:999px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.chip:hover{border-color:var(--brand);background:var(--brand-2)}
+.chip svg{width:14px;height:14px;opacity:.7}
+.chip .n{font-weight:500;color:var(--ink2)}
+.sum{margin-left:auto;font-size:14px;font-weight:600;color:var(--ink2)}
+@media(max-width:759px){.sum{display:none}}
+
+.lista{display:grid;gap:16px;margin-top:20px}
+@media(min-width:760px){.lista{grid-template-columns:1fr 1fr}}
+.sheet h2{margin:0 0 8px;font-family:var(--display);font-size:22px}
+.sheet .txt{margin:0;font-size:15px;color:var(--ink2);line-height:1.5}
+.sheet .txt + .txt{margin-top:12px}
+.sheet .field{display:flex;flex-direction:column;gap:4px;margin:0 0 14px}
+.sheet .field > span{font-size:12px;font-weight:500;color:var(--brand)}
+.sheet select{
+  appearance:none;height:44px;padding:0 40px 0 12px;width:100%;
+  border:1px solid rgba(52,68,90,.22);border-radius:8px;background:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%2334445A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;font:500 16px var(--font);
+}
+</style>
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><img class="marca" src="../../assets/marca.svg" alt="" width="28" height="28">Holofote Público <small>Paulínia</small></a>
+  <nav class="topnav"><a href="#">Início</a><a href="#">Explorar</a><a href="#">Buscar</a><a href="#" aria-current="page">No holofote</a><a href="#">Comparar anos</a></nav>
+</div></header>
+<main class="wrap">
+<header class="page">
+  <h1>No holofote</h1>
+  <p class="lead">Gastos que merecem explicação</p>
+  <p class="aviso">
+    <b>É um ponto de atenção, não uma acusação.</b>
+    <button type="button" class="como" id="abrirComo">Como classificamos</button>
+  </p>
+
+  <div class="ano-bloco">
+    <span class="rot" id="anoRot">Ano</span>
+    <div class="segs" role="tablist" aria-labelledby="anoRot">
+      <button type="button" class="seg">2021</button>
+      <button type="button" class="seg">2022</button>
+      <button type="button" class="seg">2023</button>
+      <button type="button" class="seg">2024</button>
+      <button type="button" class="seg">2025</button>
+      <button type="button" class="seg" aria-current="true">2026</button>
+    </div>
+  </div>
+
+  <div class="chips" aria-label="Filtros">
+    <button type="button" class="chip" id="chipPeriodo" aria-haspopup="dialog">
+      Todo o ano
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="chip" id="chipTipo" aria-haspopup="dialog">
+      Tipo <span class="n">Todos</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="chip" id="chipNivel" aria-haspopup="dialog">
+      Nível <span class="n">Todos</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+    </button>
+    <p class="sum">156 gastos</p>
+  </div>
+</header>
+<div class="lista">
+  <article class="ficha"><p class="olho">Eventos · Atenção alta</p><p class="nome">Decoração natalina</p><p class="preco">R$ 3.210.362,70</p><p class="meta">Estelar Iluminação LTDA<br>23/03/2026</p><a class="go" href="#">Ver gasto</a></article>
+  <article class="ficha"><p class="olho">Obras · Atenção alta</p><p class="nome">Conservação de cemitérios</p><p class="preco">R$ 85.711.533,80</p><p class="meta">Consórcio Lvf Paulínia<br>28/04/2026</p><a class="go" href="#">Ver gasto</a></article>
+</div>
+</main>
+
+<div class="sheet-bg" id="bgComo" hidden></div>
+<div class="sheet" id="sheetComo" hidden role="dialog" aria-modal="true" aria-labelledby="comoTit">
+  <div class="grab"></div>
+  <h2 id="comoTit">Como classificamos</h2>
+  <p class="txt">Análise da IA. Fontes públicas citáveis: CEIS/CNEP (sanções) e TSE (doações eleitorais), quando o caso se apoia nelas.</p>
+  <div class="acoes"><button type="button" class="btn" id="fecharComo">Entendi</button></div>
+</div>
+
+<div class="sheet-bg" id="bgFiltros" hidden></div>
+<div class="sheet" id="sheetFiltros" hidden role="dialog" aria-modal="true" aria-labelledby="filTit">
+  <div class="grab"></div>
+  <h2 id="filTit">Filtros</h2>
+  <label class="field"><span>Período</span><select id="selP"><option>Todo o ano</option><option>Últimos 30 dias</option><option>Esta semana</option></select></label>
+  <label class="field"><span>Tipo de gasto</span><select id="selT"><option>Todos</option><option>Obras</option><option>Eventos</option></select></label>
+  <label class="field"><span>Nível</span><select id="selN"><option>Todos</option><option>Atenção alta</option></select></label>
+  <div class="acoes"><button type="button" class="btn" id="okFiltros">Ver gastos</button></div>
+</div>
+<nav class="tabbar" style="grid-template-columns:repeat(5,1fr)"><a href="#">Início</a><a href="#">Explorar</a><a href="#">Buscar</a><a href="#" aria-current="page">Holofote</a><a href="#">Comparar</a></nav>
+<script>
+function sheet(bg,sh,on){bg.hidden=!on;sh.hidden=!on;}
+const bgC=document.getElementById('bgComo'),shC=document.getElementById('sheetComo');
+document.getElementById('abrirComo').onclick=()=>sheet(bgC,shC,true);
+document.getElementById('fecharComo').onclick=()=>sheet(bgC,shC,false);
+bgC.onclick=()=>sheet(bgC,shC,false);
+const bgF=document.getElementById('bgFiltros'),shF=document.getElementById('sheetFiltros');
+['chipPeriodo','chipTipo','chipNivel'].forEach(id=>document.getElementById(id).onclick=()=>sheet(bgF,shF,true));
+document.getElementById('okFiltros').onclick=()=>sheet(bgF,shF,false);
+bgF.onclick=()=>sheet(bgF,shF,false);
+document.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.seg').forEach(x=>x.removeAttribute('aria-current'));
+  b.setAttribute('aria-current','true');
+  b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+});
+const cur=document.querySelector('.seg[aria-current]');
+if(cur) cur.scrollIntoView({inline:'center',block:'nearest'});
+</script>
+</body></html>

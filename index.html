@@ -78,10 +78,12 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
 </style></head><body>
 <main id="main" class="wrap">
  <div class="top1">
+  <div id="anosHost"></div>
   <div class="hero">
    <div>
     <div class="eyebrow" id="ey"></div>
     <h1 class="display" style="margin-top:var(--s-2)">A prefeitura gastou <span class="tot" id="tot"></span> em <span id="ano"></span></h1>
+    <p class="nota-parcial" id="notaParcial" hidden></p>
     <p id="lead"></p>
     <p class="small" id="novosLinha"></p>
     <div class="acts"><a class="btn" href="home-b-mapa.html">Explorar</a><a class="btn ghost" href="home-a-historia.html">Entenda em 1 minuto</a></div>
@@ -115,11 +117,15 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
    <div class="card"><div id="cres"></div><p style="margin:var(--s-3) 0 0"><a class="go" href="home-c-sua-parte.html">Abrir a calculadora completa →</a></p></div></div></section>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, tipoGasto, dataNum, MESES, MESES_LONGO, comAno, anoVista, exercicioAtual, goLabel, pintarSetas, metaCard, tituloIa } from './assets/lib.js';
+import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, tipoGasto, dataNum, MESES, MESES_LONGO, comAno, anoVista, exercicioAtual, goLabel, pintarSetas, metaCard, tituloIa, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
 const mun = await boot('inicio');
 tituloPagina();
+montarAnosSegs('#anosHost', mun);
 document.getElementById('ey').textContent = 'Prefeitura de '+mun.nome+' · '+mun.periodo.rotulo;
 document.getElementById('ano').textContent = mun.exercicio;
+const notaP = notaAnoParcial(mun);
+const elNota = document.getElementById('notaParcial');
+if (notaP) { elNota.hidden = false; elNota.textContent = notaP; }
 document.getElementById('subQuem').textContent = 'As 10 empresas e consórcios que mais receberam da prefeitura em '+mun.exercicio+'. Salários dos servidores não entram aqui.';
 const b = await load('base');
 let novosDoc = {ids: [], rotulo: ''};

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A · Segmentos de ano — Holofote</title>
+<link rel="stylesheet" href="_craft.css">
+<style>
+/* A: ano = segmentos 2021–2026 (controle principal); Como classificamos = link → sheet */
+.page{padding:28px 0 8px}
+.page h1{margin:0;font-family:var(--display);font-size:32px;line-height:1.12;letter-spacing:-.02em}
+@media(min-width:760px){.page h1{font-size:40px}}
+.page .lead{margin:8px 0 0;color:var(--ink2);font-size:15px;max-width:42ch}
+.aviso{
+  margin:16px 0 0;font-size:15px;color:var(--ink2);line-height:1.45;max-width:48ch;
+}
+.aviso b{color:var(--ink);font-weight:600}
+.aviso .como{
+  display:inline;margin:0;padding:0;border:0;background:none;
+  font:600 14px/1.4 var(--font);color:var(--brand);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
+}
+.aviso .como:hover{text-decoration-thickness:2px}
+
+/* Ano — controle principal */
+.ano-bloco{margin:22px 0 0}
+.ano-bloco .rot{display:block;font-size:12px;font-weight:600;color:var(--brand);margin:0 0 8px;letter-spacing:.02em}
+.segs{
+  display:flex;gap:6px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:12px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%;
+}
+.segs::-webkit-scrollbar{display:none}
+.seg{
+  appearance:none;border:0;background:transparent;color:var(--ink2);
+  font:700 15px/1 var(--font);padding:12px 16px;min-height:44px;min-width:4.25rem;
+  border-radius:8px;cursor:pointer;white-space:nowrap;flex:none;
+}
+.seg[aria-current]{background:var(--ink);color:#fff}
+.seg:hover:not([aria-current]){background:var(--brand-2);color:var(--ink)}
+
+/* 3 filtros */
+.toolbar{
+  margin:14px 0 0;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;
+  display:flex;flex-wrap:wrap;gap:14px 16px;align-items:flex-end;
+}
+.toolbar .field{display:flex;flex-direction:column;gap:4px;margin:0;min-width:0}
+.toolbar .field > span{font-size:12px;font-weight:500;color:var(--brand)}
+.toolbar select{
+  appearance:none;height:44px;min-height:44px;padding:0 40px 0 12px;min-width:9rem;max-width:100%;
+  border:1px solid rgba(52,68,90,.22);border-radius:8px;background:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%2334445A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;font:500 16px/1.25 var(--font);color:var(--ink);
+}
+.toolbar .sum{margin-left:auto;font-size:14px;font-weight:600;color:var(--ink2);align-self:center}
+.mob{display:none;align-items:center;gap:12px;margin-top:14px}
+.mob .btn{appearance:none;border:0;background:var(--ink);color:#fff;font:600 15px/1 var(--font);height:44px;padding:0 18px;border-radius:999px;cursor:pointer}
+.mob .ativos{margin:0;font-size:14px;font-weight:600;color:var(--ink2)}
+@media(max-width:759px){
+  .toolbar.desk{display:none}
+  .mob{display:flex}
+}
+.lista{display:grid;gap:16px;margin-top:20px}
+@media(min-width:760px){.lista{grid-template-columns:1fr 1fr}}
+
+/* Sheet Como classificamos */
+.sheet h2{margin:0 0 8px;font-family:var(--display);font-size:22px}
+.sheet .txt{margin:0;font-size:15px;color:var(--ink2);line-height:1.5}
+.sheet .txt + .txt{margin-top:12px}
+</style>
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><span class="mark"></span>Holofote Público <small>Paulínia</small></a>
+  <nav class="topnav"><a href="#">Início</a><a href="#">Explorar</a><a href="#">Buscar</a><a href="#" aria-current="page">No holofote</a><a href="#">Comparar anos</a></nav>
+</div></header>
+<main class="wrap">
+<p class="tag">Direção A · Ano em segmentos</p>
+<header class="page">
+  <h1>No holofote</h1>
+  <p class="lead">Gastos que merecem explicação</p>
+  <p class="aviso">
+    <b>É um ponto de atenção, não uma acusação.</b>
+    <button type="button" class="como" id="abrirComo">Como classificamos</button>
+  </p>
+
+  <div class="ano-bloco">
+    <span class="rot" id="anoRot">Ano</span>
+    <div class="segs" role="tablist" aria-labelledby="anoRot">
+      <button type="button" class="seg">2021</button>
+      <button type="button" class="seg">2022</button>
+      <button type="button" class="seg">2023</button>
+      <button type="button" class="seg">2024</button>
+      <button type="button" class="seg">2025</button>
+      <button type="button" class="seg" aria-current="true">2026</button>
+    </div>
+  </div>
+
+  <div class="toolbar desk" aria-label="Filtros">
+    <label class="field"><span>Período</span>
+      <select aria-label="Período"><option>Todo o ano</option><option>Últimos 30 dias</option><option>Esta semana</option></select>
+    </label>
+    <label class="field"><span>Tipo de gasto</span>
+      <select aria-label="Tipo"><option>Todos</option><option>Obras</option><option>Eventos</option></select>
+    </label>
+    <label class="field"><span>Nível</span>
+      <select aria-label="Nível"><option>Todos</option><option>Atenção alta</option><option>Atenção média</option></select>
+    </label>
+    <p class="sum">156 gastos</p>
+  </div>
+  <div class="mob">
+    <button type="button" class="btn" id="abrirFiltros">Filtros</button>
+    <p class="ativos">Todo o ano · Todos</p>
+  </div>
+</header>
+<div class="lista">
+  <article class="ficha"><p class="olho">Obras · Atenção alta</p><p class="nome">Conservação de cemitérios</p><p class="preco">R$ 85.711.533,80</p><p class="meta">Consórcio Lvf Paulínia<br>28/04/2026</p><a class="go" href="#">Ver gasto</a></article>
+  <article class="ficha"><p class="olho">Educação · Atenção alta</p><p class="nome">Recolocação de rodapés e cordões</p><p class="preco">R$ 34.911.155,01</p><p class="meta">Engedrart Projetos e Obras LTDA<br>02/09/2026</p><a class="go" href="#">Ver gasto</a></article>
+</div>
+</main>
+
+<div class="sheet-bg" id="bgComo" hidden></div>
+<div class="sheet" id="sheetComo" hidden role="dialog" aria-modal="true" aria-labelledby="comoTit">
+  <div class="grab"></div>
+  <h2 id="comoTit">Como classificamos</h2>
+  <p class="txt">Análise da IA. Fontes públicas citáveis: CEIS/CNEP (sanções) e TSE (doações eleitorais), quando o caso se apoia nelas.</p>
+  <p class="txt">É um ponto de atenção, não uma acusação.</p>
+  <div class="acoes"><button type="button" class="btn" id="fecharComo">Entendi</button></div>
+</div>
+
+<div class="sheet-bg" id="bgFiltros" hidden></div>
+<div class="sheet" id="sheetFiltros" hidden role="dialog" aria-modal="true" aria-labelledby="filTit">
+  <div class="grab"></div>
+  <h2 id="filTit">Filtros</h2>
+  <label class="field"><span>Período</span><select><option>Todo o ano</option></select></label>
+  <label class="field"><span>Tipo de gasto</span><select><option>Todos</option></select></label>
+  <label class="field"><span>Nível</span><select><option>Todos</option></select></label>
+  <div class="acoes"><button type="button" class="btn" id="okFiltros">Ver gastos</button></div>
+</div>
+
+<nav class="tabbar" aria-label="Atalhos" style="grid-template-columns:repeat(5,1fr)">
+  <a href="#">Início</a><a href="#">Explorar</a><a href="#">Buscar</a><a href="#" aria-current="page">Holofote</a><a href="#">Comparar</a>
+</nav>
+<script>
+function sheet(bg,sh,on){bg.hidden=!on;sh.hidden=!on;}
+const bgC=document.getElementById('bgComo'),shC=document.getElementById('sheetComo');
+document.getElementById('abrirComo').onclick=()=>sheet(bgC,shC,true);
+document.getElementById('fecharComo').onclick=()=>sheet(bgC,shC,false);
+bgC.onclick=()=>sheet(bgC,shC,false);
+const bgF=document.getElementById('bgFiltros'),shF=document.getElementById('sheetFiltros');
+document.getElementById('abrirFiltros').onclick=()=>sheet(bgF,shF,true);
+document.getElementById('okFiltros').onclick=()=>sheet(bgF,shF,false);
+bgF.onclick=()=>sheet(bgF,shF,false);
+document.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.seg').forEach(x=>x.removeAttribute('aria-current'));
+  b.setAttribute('aria-current','true');
+  b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+});
+const cur=document.querySelector('.seg[aria-current]');
+if(cur) cur.scrollIntoView({inline:'center',block:'nearest'});
+</script>
+</body></html>

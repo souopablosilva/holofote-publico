@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holofote v3 — cabeçalho + ano + Como classificamos</title>
+<link rel="stylesheet" href="_craft.css">
+<style>
+.hero{padding:40px 0 24px}
+.hero h1{margin:0;font-family:var(--display);font-size:36px;letter-spacing:-.02em;line-height:1.15}
+.hero p{margin:10px 0 0;color:var(--ink2);max-width:54ch;font-size:16px}
+.bench{margin:28px 0;padding:20px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.bench h2{margin:0 0 12px;font-size:18px}
+.bench table{width:100%;border-collapse:collapse;font-size:14px}
+.bench th,.bench td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+.bench th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);border-top:0}
+.grid3{display:grid;gap:16px;margin:24px 0}
+@media(min-width:900px){.grid3{grid-template-columns:repeat(3,1fr)}}
+.card-dir{display:flex;flex-direction:column;gap:10px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}
+.card-dir:hover{border-color:var(--brand)}
+.card-dir h3{margin:0;font-size:17px}
+.card-dir p{margin:0;font-size:14px;color:var(--ink2);flex:1}
+.card-dir .go{font-weight:600;font-size:14px;color:var(--brand)}
+.cmp{margin:32px 0;overflow-x:auto}
+.cmp table{width:100%;min-width:720px;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.cmp th,.cmp td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{background:var(--brand-2);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.cmp tr:last-child td{border-bottom:0}
+.tag{display:inline-block;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:var(--brand-2);color:var(--brand);font:600 12px/1 var(--font)}
+.regras{margin:0 0 24px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--ink2)}
+.regras b{color:var(--ink)}
+</style>
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><span class="mark"></span>Holofote Público <small>mockups</small></a>
+</div></header>
+<main class="wrap">
+<header class="hero">
+  <p class="tag">Só mockups · não implementar</p>
+  <h1>Topo do No holofote — v3</h1>
+  <p>Repensa juntos: cabeçalho, onde fica “Como classificamos” e a barra com o <b>ano como controle principal</b>. Sem acordeão de níveis no hero. Sem faixa fraca de selects nativos escondendo o ano.</p>
+</header>
+
+<p class="regras">
+  <b>Sempre visível:</b> “Gastos que merecem explicação” · “É um ponto de atenção, não uma acusação.”
+  <br><b>Só 3 filtros</b> além do ano (Período · Tipo · Nível). Chips só se forem clicáveis. Sem verde. Sem barra de ano extra. Sem pill “até agora”.
+</p>
+
+<section class="bench" aria-labelledby="bm">
+  <h2 id="bm">Benchmark — o que copiar</h2>
+  <table>
+    <thead><tr><th>Portal</th><th>Copiar</th><th>Evitar</th></tr></thead>
+    <tbody>
+      <tr><td><b>USAspending</b></td><td>Ano com peso de controle; toolbar com hierarquia</td><td>Ano perdido no meio dos selects</td></tr>
+      <tr><td><b>OpenSecrets</b></td><td>Ano no título/contexto editorial</td><td>KPI/pill no hero</td></tr>
+      <tr><td><b>Serenata / Rosie</b></td><td>Aviso cidadão sempre à vista</td><td>Método técnico no 1º viewport</td></tr>
+      <tr><td><b>Portal CGU</b></td><td>Faixa de filtros clara</td><td>Muro de método no H1</td></tr>
+      <tr><td><b>Nubank / banco</b></td><td>Segmentos + sheet no mobile</td><td>Barra global solta</td></tr>
+      <tr><td><b>GOV.UK / OWID</b></td><td>Link quieto → painel (não acordeão longo)</td><td>3 parágrafos de nível no topo</td></tr>
+    </tbody>
+  </table>
+  <p style="margin:12px 0 0;font-size:14px"><a href="BENCHMARK.md">BENCHMARK.md completo</a></p>
+</section>
+
+<section aria-labelledby="dirs">
+  <h2 id="dirs" style="font-size:18px;margin:0 0 12px">Três direções</h2>
+  <div class="grid3">
+    <a class="card-dir" href="a-toolbar.html">
+      <h3>A · Segmentos de ano</h3>
+      <p>2021–2026 segmentados (scroll horizontal no mobile) como controle principal. “Como classificamos” = link → sheet. 3 selects abaixo.</p>
+      <span class="go">Abrir A →</span>
+    </a>
+    <a class="card-dir" href="b-segmentos.html">
+      <h3>B · Título com ano ▾</h3>
+      <p>“No holofote em <b>2026 ▾</b>”. Ano no H1. Link → painel/sheet. 3 filtros na faixa (mobile: botão Filtros).</p>
+      <span class="go">Abrir B →</span>
+    </a>
+    <a class="card-dir" href="c-contexto.html">
+      <h3>C · Ano + chips</h3>
+      <p>Segmentos de ano + 3 chips clicáveis (abrem sheet). Sem select nativo no primeiro viewport. Mesmo link → sheet para “Como classificamos”.</p>
+      <span class="go">Abrir C →</span>
+    </a>
+  </div>
+</section>
+
+<section class="cmp" aria-labelledby="cmp">
+  <h2 id="cmp" style="font-size:18px;margin:0 0 12px">Tabela comparativa</h2>
+  <table>
+    <thead>
+      <tr><th></th><th>A · Segmentos</th><th>B · Título ▾</th><th>C · Ano + chips</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>Ano (principal)</b></td><td>Segmentos 2021–2026, scroll no mobile</td><td>“No holofote em 2026 ▾” no H1</td><td>Segmentos iguais a A</td></tr>
+      <tr><td><b>Como classificamos</b></td><td>Link → sheet</td><td>Link → painel (desk) / sheet (mobile)</td><td>Link → sheet</td></tr>
+      <tr><td><b>Acordeão no topo</b></td><td>Não</td><td>Não</td><td>Não</td></tr>
+      <tr><td><b>Faixas alta/média/baixa</b></td><td>Fora do hero</td><td>Fora do hero</td><td>Fora do hero</td></tr>
+      <tr><td><b>3 filtros</b></td><td>Selects na faixa</td><td>Selects na faixa</td><td>Chips clicáveis → sheet</td></tr>
+      <tr><td><b>Sempre visível</b></td><td colspan="3">“Gastos que merecem explicação” · “É um ponto de atenção, não uma acusação.”</td></tr>
+      <tr><td><b>Melhor quando</b></td><td>Troca de ano é frequente e precisa ser óbvia</td><td>Ano é contexto editorial do título</td><td>Quer menos “form” no desktop/mobile</td></tr>
+      <tr><td><b>Risco</b></td><td>Segmentos + selects = duas faixas</td><td>Ano menos óbvio para quem não clica no ▾</td><td>Chips precisam parecer clicáveis (e ser)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="prints">
+  <h2 id="prints" style="font-size:18px;margin:0 0 8px">Prints</h2>
+  <p style="margin:0;color:var(--ink2);font-size:14px">360 e 1280 de cada direção em <code>/cursor/stores/self/ux-fila/01-mockup-*.png</code>.</p>
+</section>
+</main>
+</body></html>

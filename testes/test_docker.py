@@ -104,7 +104,7 @@ class DockerContexto(unittest.TestCase):
 
     def test_nginx_revalida_assets_e_data(self):
         conf = (RAIZ / "nginx.conf").read_text(encoding="utf-8")
-        self.assertIn('Cache-Control "no-cache"', conf)
+        self.assertIn('Cache-Control "no-cache, must-revalidate"', conf)
         self.assertNotIn("max-age=86400", conf)
         self.assertNotIn("max-age=3600", conf)
         self.assertIn("location /vendor/", conf)

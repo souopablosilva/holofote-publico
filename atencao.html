@@ -2,21 +2,55 @@
 <title>No holofote</title><link rel="stylesheet" href="assets/app.css">
 <style>
 .hero-hol{padding:var(--s-5) 0 var(--s-2)}
+.hero-hol h1{margin:0}
 .apoio{margin:var(--s-1) 0 0;color:var(--ink2)}
-.regra-pe{margin:var(--s-3) 0 0;color:var(--ink2);font-weight:500;line-height:1.4}
-.como{margin:var(--s-2) 0 0;background:transparent;border:0;padding:0;box-shadow:none}
-.como summary{list-style:none;cursor:pointer;min-height:44px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);padding:var(--s-2) 0;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:600;color:var(--ink)}
-.como summary::-webkit-details-marker{display:none}
-.como summary:hover{color:var(--brand)}
-.como summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.como .rot{font-weight:600}
-.como .seta{flex:none;width:20px;height:20px;color:var(--brand);transition:transform .2s ease}
-.como[open] .seta{transform:rotate(180deg)}
-.como .mais{margin-top:var(--s-2);padding-bottom:var(--s-2)}
-.como .mais p{margin:var(--s-2) 0 0;color:var(--ink2);line-height:1.45}
+.regra-pe{margin:var(--s-3) 0 0;color:var(--ink2);font-weight:500;line-height:1.45;max-width:48ch}
+.regra-pe b{color:var(--ink);font-weight:600}
+.como-link{
+  display:inline;margin:0;padding:0;border:0;background:none;
+  font:600 var(--fs-sm)/1.4 var(--font);color:var(--brand);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
+}
+.como-link:hover{text-decoration-thickness:2px}
+.como-link:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:2px}
+
+.hero-hol .anos-bloco{margin:var(--s-5) 0 0}
+
+/* Chips de filtro (desktop) */
+.filtros-linha{
+  display:none;flex-wrap:wrap;gap:var(--s-2);align-items:center;margin:var(--s-4) 0 var(--s-2);position:relative;
+}
+.chip-filtro{
+  appearance:none;border:1px solid rgba(52,68,90,.22);background:#fff;color:var(--ink);
+  font:600 14px/1 var(--font);height:40px;padding:0 14px;border-radius:999px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;max-width:100%;
+}
+.chip-filtro:hover{border-color:var(--brand);background:#E7EBF0}
+.chip-filtro:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.chip-filtro[aria-expanded="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.chip-filtro .chip-val{font-weight:500;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:12rem}
+.chip-filtro[aria-expanded="true"] .chip-val{color:rgba(255,255,255,.85)}
+.chip-filtro svg{width:14px;height:14px;flex:none;opacity:.7}
+
+/* Popover desktop */
+.pop-filtro{
+  position:absolute;z-index:25;top:calc(100% + 6px);left:0;min-width:14rem;max-width:min(20rem,calc(100vw - 32px));
+  background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:8px;
+}
+.pop-filtro[hidden]{display:none!important}
+.pop-filtro .pop-tit{margin:4px 8px 8px;font-size:var(--fs-xs);font-weight:600;color:var(--brand)}
+.pop-filtro button.opt{
+  display:flex;justify-content:space-between;gap:16px;width:100%;border:0;background:transparent;
+  padding:10px 12px;border-radius:var(--r-sm);font:500 14px/1.3 var(--font);cursor:pointer;text-align:left;color:var(--ink);
+}
+.pop-filtro button.opt:hover,.pop-filtro button.opt[aria-current="true"]{background:#E7EBF0}
+.pop-filtro button.opt[aria-current="true"]{font-weight:700}
+.pop-filtro button.opt:focus-visible{outline:2px solid var(--brand);outline-offset:0}
+
+/* Mobile: botão Filtros */
 .barra-movel{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-4) 0 var(--s-2)}
-.barra-movel .ativos{margin:0;font-size:var(--fs-sm);font-weight:600;line-height:1.3;min-height:44px;display:flex;align-items:center}
-.filtro-bar--holofote{display:none;margin:var(--s-4) 0 var(--s-2)}
+.barra-movel .ativos{margin:0;font-size:var(--fs-sm);font-weight:600;line-height:1.3;min-height:44px;display:flex;align-items:center;color:var(--ink2)}
+
 .chips-ativos{display:flex;flex-wrap:wrap;gap:var(--s-2);margin:0 0 var(--s-2)}
 .chips-ativos:empty{display:none}
 .chip.x{gap:var(--s-1)}
@@ -24,18 +58,26 @@
 .resumo-bloco{margin:var(--s-2) 0 0}
 .resumo-bloco .ordem{margin:0;color:var(--ink);font-size:var(--fs-sm);font-weight:600}
 .resumo-bloco .meta{margin:4px 0 0;color:var(--ink3);font-size:var(--fs-xs);font-weight:500;line-height:1.4}
+
 .folha{position:fixed;inset:0;z-index:45;background:rgba(29,32,37,.45);display:flex;align-items:flex-end}
 .folha[hidden]{display:none!important}
 .folha .painel{background:var(--bg);width:100%;max-height:88vh;overflow:auto;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:var(--s-3) var(--s-4) var(--s-6)}
 .folha header{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-bottom:var(--s-3)}
-.folha h2{font-size:var(--fs-md)}
+.folha h2{font-size:var(--fs-md);font-family:var(--display)}
 .folha .campo-filtro{margin-bottom:var(--s-3);width:100%;max-width:none}
 .folha .campo-filtro select{width:100%;max-width:none;min-width:0}
 .folha .acoes-folha{display:flex;gap:var(--s-2);margin-top:var(--s-4)}
+.folha .txt{margin:0 0 var(--s-3);color:var(--ink2);line-height:1.5;font-size:var(--fs-sm)}
+
+/* Como: painel lateral no desktop */
 @media(min-width:760px){
   .barra-movel{display:none}
-  .filtro-bar--holofote{display:block}
-  .folha{display:none!important}
+  .filtros-linha{display:flex}
+  #folhaComo{align-items:stretch;justify-content:flex-end}
+  #folhaComo .painel{
+    width:min(380px,100%);max-height:none;height:100%;border-radius:0;
+    box-shadow:-8px 0 28px rgba(29,32,37,.12);
+  }
 }
 .vazio-box h2{font-size:var(--fs-md);margin:0 0 var(--s-2)}
 .vazio-box p{margin:0 0 var(--s-3);color:var(--ink2)}
@@ -45,40 +87,37 @@
 <div class="hero-hol">
   <h1 class="display">No holofote</h1>
   <p class="apoio">Gastos que merecem explicação</p>
-  <p class="regra-pe">É um ponto de atenção, não uma acusação.</p>
-  <details class="como" id="como">
-    <summary>
-      <span class="rot">Como classificamos</span>
-      <svg class="seta" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 7.5L10 12.5L15 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </summary>
-    <div class="mais">
-      <p>Comparamos com o histórico da prefeitura, com preços e com cadastros públicos, como sanções e doações eleitorais.</p>
-      <p><b>Atenção alta.</b> O pagamento se distancia bastante do histórico, do preço ou de um cadastro público.</p>
-      <p><b>Atenção média.</b> O afastamento pede explicação e é menor que o da alta.</p>
-      <p><b>Atenção baixa.</b> O afastamento é pequeno, e o gasto continua na lista.</p>
-    </div>
-  </details>
-</div>
+  <p class="regra-pe">
+    <b>É um ponto de atenção, não uma acusação.</b>
+    <button type="button" class="como-link" id="abrirComo" aria-haspopup="dialog" aria-controls="folhaComo">Como classificamos</button>
+  </p>
 
-<div class="barra-movel">
-  <button class="btn" type="button" id="abrirFiltro">Filtrar</button>
-  <p class="ativos" id="ativosMovel"></p>
-</div>
-</div>
-<div class="filtro-bar filtro-bar--holofote" id="filtrosLargos" aria-label="Filtros">
-  <div class="wrap">
-    <label class="campo-filtro"><span>Período</span>
-      <select id="periodoFiltro" aria-label="Período"></select>
-    </label>
-    <label class="campo-filtro"><span>Tipo de gasto</span>
-      <select id="tipoFiltro" aria-label="Tipo de gasto"></select>
-    </label>
-    <label class="campo-filtro"><span>Nível de atenção</span>
-      <select id="nivelFiltro" aria-label="Nível de atenção"></select>
-    </label>
+  <div id="anosHost"></div>
+
+  <div class="barra-movel">
+    <button class="btn" type="button" id="abrirFiltro">Filtros</button>
+    <p class="ativos" id="ativosMovel"></p>
+  </div>
+
+  <div class="filtros-linha" id="filtrosChips" aria-label="Filtros">
+    <button type="button" class="chip-filtro" id="chipPeriodo" aria-haspopup="listbox" aria-expanded="false" aria-controls="popPeriodo">
+      <span>Período</span> <span class="chip-val" id="chipPeriodoVal"></span>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="chip-filtro" id="chipTipo" aria-haspopup="listbox" aria-expanded="false" aria-controls="popTipo">
+      <span>Tipo</span> <span class="chip-val" id="chipTipoVal"></span>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="chip-filtro" id="chipNivel" aria-haspopup="listbox" aria-expanded="false" aria-controls="popNivel">
+      <span>Nível</span> <span class="chip-val" id="chipNivelVal"></span>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+    </button>
+    <div class="pop-filtro" id="popPeriodo" role="listbox" hidden aria-labelledby="chipPeriodo"></div>
+    <div class="pop-filtro" id="popTipo" role="listbox" hidden aria-labelledby="chipTipo"></div>
+    <div class="pop-filtro" id="popNivel" role="listbox" hidden aria-labelledby="chipNivel"></div>
   </div>
 </div>
-<div class="wrap">
+
 <div class="chips-ativos" id="chipsAtivos" role="list"></div>
 <div class="resumo-bloco">
   <p class="ordem" id="resumo"></p>
@@ -101,7 +140,7 @@
 <div class="folha" id="folha" hidden>
   <div class="painel" role="dialog" aria-modal="true" aria-labelledby="folhaTitulo">
     <header>
-      <h2 id="folhaTitulo">Filtrar</h2>
+      <h2 id="folhaTitulo">Filtros</h2>
       <button class="btn ghost" type="button" id="fecharFiltro">Fechar</button>
     </header>
     <label class="campo-filtro"><span>Período</span>
@@ -120,8 +159,23 @@
   </div>
 </div>
 
+<div class="folha" id="folhaComo" hidden>
+  <div class="painel" role="dialog" aria-modal="true" aria-labelledby="comoTitulo">
+    <header>
+      <h2 id="comoTitulo">Como classificamos</h2>
+      <button class="btn ghost" type="button" id="fecharComo">Fechar</button>
+    </header>
+    <div class="mais">
+      <p class="txt">Análise da IA. Fontes públicas citáveis: CEIS/CNEP (sanções) e TSE (doações eleitorais), quando o caso se apoia nelas.</p>
+    </div>
+    <div class="acoes-folha">
+      <button class="btn" type="button" id="entendiComo">Entendi</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, cartao, metaCard, tipoGasto, comAno, municipio, anoVista, exercicioAtual, MESES, MESES_LONGO, dataNum, tituloIa } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, cartao, metaCard, tipoGasto, comAno, municipio, anoVista, exercicioAtual, MESES, MESES_LONGO, dataNum, tituloIa, montarAnosSegs, irParaAno } from './assets/lib.js';
 
 const mun = await boot('atencao');
 tituloPagina('No holofote');
@@ -133,14 +187,7 @@ const NIVEIS = [
   ['media', 'Atenção média'],
   ['baixa', 'Atenção baixa'],
 ];
-
-function dataExtenso(d){
-  const s = String(d || '');
-  if (s.length < 8) return s;
-  const dia = +s.slice(6, 8);
-  const mesNome = MESES_LONGO[+s.slice(4, 6) - 1] || '';
-  return dia + ' de ' + mesNome + ' de ' + s.slice(0, 4);
-}
+const CHEV = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>';
 
 function agrupar(itens, faixas){
   const alta = (faixas && faixas.alta) || 70;
@@ -223,6 +270,22 @@ let mes = params.get('mes') || '';
 let tipo = params.get('tipo') || '';
 let nivel = params.get('nivel') || '';
 
+function anosLista(){
+  const lista = [...(mun.anos || [])].sort((a, b) => Number(a.ano) - Number(b.ano));
+  return lista.length ? lista : [{ano: mun.exercicio}];
+}
+
+function metaAnoAtual(){
+  return anosLista().find(a => String(a.ano) === String(mun.exercicio)) || {ano: mun.exercicio};
+}
+
+function ultimoMesAno(){
+  const a = metaAnoAtual();
+  const fim = a.periodo && a.periodo.fim ? String(a.periodo.fim) : '';
+  if (a.parcial && fim.length >= 6) return Math.max(1, +fim.slice(4, 6));
+  return 12;
+}
+
 function contagemTipos(lista){
   const c = new Map();
   for (const g of lista) c.set(g.tipo, (c.get(g.tipo) || 0) + 1);
@@ -238,50 +301,6 @@ function filtrados(){
   });
 }
 
-function valorPeriodo(){
-  if (mes) return String(mun.exercicio) + '-' + String(+mes).padStart(2, '0');
-  return String(mun.exercicio);
-}
-
-function optsPeriodo(){
-  const anos = [...(mun.anos || [])].sort((a, b) => Number(b.ano) - Number(a.ano));
-  const atual = valorPeriodo();
-  return anos.map(a => {
-    const ano = String(a.ano);
-    const fim = a.periodo && a.periodo.fim ? String(a.periodo.fim) : '';
-    const ultimo = (a.parcial && fim.length >= 6) ? Math.max(1, +fim.slice(4, 6)) : 12;
-    const meses = [];
-    for (let m = ultimo; m >= 1; m--) {
-      const val = ano + '-' + String(m).padStart(2, '0');
-      const rot = MESES[m - 1] + ' ' + ano;
-      meses.push('<option value="'+val+'"'+(atual===val?' selected':'')+'>'+esc(rot)+'</option>');
-    }
-    return '<optgroup label="'+esc(ano)+'">'
-      + '<option value="'+ano+'"'+(atual===ano?' selected':'')+'>'+esc(ano)+'</option>'
-      + meses.join('')
-      + '</optgroup>';
-  }).join('');
-}
-
-function preencherSelects(){
-  const optsTipo = [['', 'Todos os tipos']].concat(contagemTipos(filtradosSemTipo()).map(([n, c]) => [n, n+' ('+c+')']))
-    .map(([v, r]) => '<option value="'+esc(v)+'"'+(tipo===v?' selected':'')+'>'+esc(r)+'</option>').join('');
-  const optsNivel = NIVEIS.map(([v, r]) => '<option value="'+v+'"'+(nivel===v?' selected':'')+'>'+r+'</option>').join('');
-  const optsPer = optsPeriodo();
-  for (const id of ['periodoFiltro','periodoFiltroMovel']) {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = optsPer;
-  }
-  for (const id of ['tipoFiltro','tipoFiltroMovel']) {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = optsTipo;
-  }
-  for (const id of ['nivelFiltro','nivelFiltroMovel']) {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = optsNivel;
-  }
-}
-
 function filtradosSemTipo(){
   return gastos.filter(g => {
     if (mes && g.mes !== String(+mes)) return false;
@@ -290,23 +309,96 @@ function filtradosSemTipo(){
   });
 }
 
-function resumoAtivos(){
-  const ano = String(mun.exercicio);
-  const mesR = mes ? ((MESES[+mes - 1] || mes) + ' ' + ano) : ano;
-  const tipoR = tipo || 'todos os tipos';
-  const nivelR = nivel ? (NIVEIS.find(x => x[0] === nivel) || [,nivel])[1].toLowerCase() : 'todos os níveis';
-  return mesR + ' · ' + tipoR + ' · ' + nivelR;
+function optsPeriodoDentroDoAno(){
+  const ultimo = ultimoMesAno();
+  const atual = mes ? String(+mes) : '';
+  let html = '<option value=""'+(atual===''?' selected':'')+'>Todo o ano</option>';
+  for (let m = ultimo; m >= 1; m--) {
+    const v = String(m);
+    html += '<option value="'+v+'"'+(atual===v?' selected':'')+'>'+esc(MESES[m-1])+'</option>';
+  }
+  return html;
 }
 
-function chips(){
+function rotuloPeriodo(){
+  if (!mes) return 'Todo o ano';
+  return MESES[+mes - 1] || mes;
+}
+function rotuloTipo(){ return tipo || 'Todos'; }
+function rotuloNivel(){
+  if (!nivel) return 'Todos';
+  return (NIVEIS.find(x => x[0] === nivel) || [,nivel])[1];
+}
+
+function resumoAtivos(){
+  return rotuloPeriodo() + ' · ' + rotuloTipo() + (nivel ? ' · ' + rotuloNivel() : '');
+}
+
+function fecharPops(){
+  for (const id of ['popPeriodo','popTipo','popNivel']) {
+    const el = document.getElementById(id);
+    if (el) el.hidden = true;
+  }
+  for (const id of ['chipPeriodo','chipTipo','chipNivel']) {
+    const el = document.getElementById(id);
+    if (el) el.setAttribute('aria-expanded', 'false');
+  }
+}
+
+function abrirPop(chipId, popId){
+  const chip = document.getElementById(chipId);
+  const pop = document.getElementById(popId);
+  const ja = chip.getAttribute('aria-expanded') === 'true';
+  fecharPops();
+  if (ja) return;
+  preencherPops();
+  pop.hidden = false;
+  chip.setAttribute('aria-expanded', 'true');
+  // alinha pop sob o chip
+  const linha = document.getElementById('filtrosChips');
+  const cr = chip.getBoundingClientRect();
+  const lr = linha.getBoundingClientRect();
+  pop.style.left = Math.max(0, cr.left - lr.left) + 'px';
+  pop.style.right = 'auto';
+  const first = pop.querySelector('button.opt');
+  if (first) first.focus();
+}
+
+function preencherPops(){
+  const popP = document.getElementById('popPeriodo');
+  const ultimo = ultimoMesAno();
+  let opts = [['', 'Todo o ano']];
+  for (let m = ultimo; m >= 1; m--) opts.push([String(m), MESES[m-1]]);
+  popP.innerHTML = '<p class="pop-tit">Período</p>' + opts.map(([v, r]) =>
+    '<button type="button" class="opt" role="option" data-k="mes" data-v="'+esc(v)+'" aria-current="'+(String(mes||'')===v?'true':'false')+'">'+esc(r)+'</button>'
+  ).join('');
+
+  const tipos = [['', 'Todos']].concat(contagemTipos(filtradosSemTipo()).map(([n, c]) => [n, n+' ('+c+')']));
+  document.getElementById('popTipo').innerHTML = '<p class="pop-tit">Tipo de gasto</p>' + tipos.map(([v, r]) =>
+    '<button type="button" class="opt" role="option" data-k="tipo" data-v="'+esc(v)+'" aria-current="'+(tipo===v?'true':'false')+'">'+esc(r)+'</button>'
+  ).join('');
+
+  document.getElementById('popNivel').innerHTML = '<p class="pop-tit">Nível de atenção</p>' + NIVEIS.map(([v, r]) =>
+    '<button type="button" class="opt" role="option" data-k="nivel" data-v="'+esc(v)+'" aria-current="'+(nivel===v?'true':'false')+'">'+esc(r)+'</button>'
+  ).join('');
+}
+
+function preencherSelectsMovel(){
+  document.getElementById('periodoFiltroMovel').innerHTML = optsPeriodoDentroDoAno();
+  const optsTipo = [['', 'Todos os tipos']].concat(contagemTipos(filtradosSemTipo()).map(([n, c]) => [n, n+' ('+c+')']))
+    .map(([v, r]) => '<option value="'+esc(v)+'"'+(tipo===v?' selected':'')+'>'+esc(r)+'</option>').join('');
+  document.getElementById('tipoFiltroMovel').innerHTML = optsTipo;
+  document.getElementById('nivelFiltroMovel').innerHTML = NIVEIS.map(([v, r]) =>
+    '<option value="'+v+'"'+(nivel===v?' selected':'')+'>'+r+'</option>'
+  ).join('');
+}
+
+function chipsAtivos(){
   const box = document.getElementById('chipsAtivos');
   const itens = [];
-  if (mes) itens.push(['mes', (MESES[+mes - 1] || mes) + ' ' + mun.exercicio]);
+  if (mes) itens.push(['mes', rotuloPeriodo()]);
   if (tipo) itens.push(['tipo', tipo]);
-  if (nivel) {
-    const rot = (NIVEIS.find(x => x[0] === nivel) || [,nivel])[1];
-    itens.push(['nivel', rot]);
-  }
+  if (nivel) itens.push(['nivel', rotuloNivel()]);
   if (!itens.length) { box.innerHTML = ''; return; }
   box.innerHTML = itens.map(([k, r]) =>
     '<button type="button" class="chip x" data-limpar="'+k+'" role="listitem">'+esc(r)+' ×</button>'
@@ -324,55 +416,19 @@ function sincronizarUrl(){
 }
 
 function limparTudo(){
+  // Mantém o ano (?ano= / segmentos)
   mes = '';
   tipo = '';
   nivel = '';
+  fecharPops();
   desenha();
-}
-
-function parsePeriodo(valor){
-  const m = String(valor || '').match(/^(\d{4})(?:-(\d{1,2}))?$/);
-  if (!m) return null;
-  return { ano: m[1], mes: m[2] ? String(+m[2]) : '' };
-}
-
-function irParaPeriodo(ano, mesNovo){
-  const url = new URL(location.href);
-  if (ano === String(exercicioAtual)) url.searchParams.delete('ano');
-  else url.searchParams.set('ano', ano);
-  if (mesNovo) url.searchParams.set('mes', mesNovo); else url.searchParams.delete('mes');
-  if (tipo) url.searchParams.set('tipo', tipo); else url.searchParams.delete('tipo');
-  if (nivel) url.searchParams.set('nivel', nivel); else url.searchParams.delete('nivel');
-  location.href = url.pathname + url.search;
-}
-
-function aplicarPeriodo(valor){
-  const p = parsePeriodo(valor);
-  if (!p) return;
-  if (p.ano !== String(mun.exercicio)) {
-    irParaPeriodo(p.ano, p.mes);
-    return;
-  }
-  mes = p.mes;
-  desenha();
-}
-
-function lerFiltrosDaFolha(){
-  tipo = document.getElementById('tipoFiltroMovel').value;
-  nivel = document.getElementById('nivelFiltroMovel').value;
-  const p = parsePeriodo(document.getElementById('periodoFiltroMovel').value);
-  if (!p) return true;
-  if (p.ano !== String(mun.exercicio)) {
-    irParaPeriodo(p.ano, p.mes);
-    return false;
-  }
-  mes = p.mes;
-  return true;
 }
 
 function desenha(){
-  preencherSelects();
-  chips();
+  document.getElementById('chipPeriodoVal').textContent = rotuloPeriodo();
+  document.getElementById('chipTipoVal').textContent = rotuloTipo();
+  document.getElementById('chipNivelVal').textContent = rotuloNivel();
+  chipsAtivos();
   sincronizarUrl();
   document.getElementById('ativosMovel').textContent = resumoAtivos();
   document.getElementById('esqueleto')?.remove();
@@ -384,15 +440,13 @@ function desenha(){
   excesso.hidden = L.length <= LIMITE;
   vazio.hidden = L.length > 0;
   if (!L.length) {
-    const ano = mun.exercicio;
     document.getElementById('vazioTexto').textContent =
-      'Em ' + ano + ', este recorte não tem gasto. Limpar tudo volta aos ' + int(gastos.length) + ' gastos do ano.';
+      'Em ' + mun.exercicio + ', este recorte não tem gasto. Limpar tudo volta aos ' + int(gastos.length) + ' gastos do ano.';
   }
   const mostra = L.slice(0, LIMITE);
   box.innerHTML = mostra.map(g => {
     const a = g.principal;
     const st = statusDe(a);
-    // Nível no eyebrow (não na meta) — evita quebra feia "· Atenção alta".
     const olho = (!nivel || g.chave !== nivel) ? (g.tipo + ' · ' + g.nivel) : g.tipo;
     let meta = metaCard(titulo(a.nome), dataNum(a.data));
     if (mostraStatus(st)) {
@@ -412,12 +466,33 @@ function desenha(){
   if (btnAplicar) btnAplicar.textContent = 'Ver ' + int(L.length) + ' gasto' + (L.length === 1 ? '' : 's');
 }
 
-document.getElementById('periodoFiltro')?.addEventListener('change', e => aplicarPeriodo(e.target.value));
-document.getElementById('tipoFiltro')?.addEventListener('change', e => { tipo = e.target.value; desenha(); });
-document.getElementById('nivelFiltro')?.addEventListener('change', e => { nivel = e.target.value; desenha(); });
+montarAnosSegs('#anosHost', mun);
 
+/* Chips / pops */
+document.getElementById('chipPeriodo').addEventListener('click', () => abrirPop('chipPeriodo', 'popPeriodo'));
+document.getElementById('chipTipo').addEventListener('click', () => abrirPop('chipTipo', 'popTipo'));
+document.getElementById('chipNivel').addEventListener('click', () => abrirPop('chipNivel', 'popNivel'));
+document.getElementById('filtrosChips').addEventListener('click', e => {
+  const opt = e.target.closest('button.opt');
+  if (!opt) return;
+  const k = opt.dataset.k;
+  const v = opt.dataset.v || '';
+  if (k === 'mes') mes = v;
+  if (k === 'tipo') tipo = v;
+  if (k === 'nivel') nivel = v;
+  fecharPops();
+  desenha();
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#filtrosChips')) fecharPops();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') fecharPops();
+});
+
+/* Folha filtros mobile */
 document.getElementById('abrirFiltro')?.addEventListener('click', () => {
-  preencherSelects();
+  preencherSelectsMovel();
   document.getElementById('folha').hidden = false;
 });
 document.getElementById('fecharFiltro')?.addEventListener('click', () => {
@@ -427,15 +502,29 @@ document.getElementById('folha')?.addEventListener('click', e => {
   if (e.target.id === 'folha') document.getElementById('folha').hidden = true;
 });
 document.getElementById('aplicarFiltro')?.addEventListener('click', () => {
-  if (!lerFiltrosDaFolha()) return;
+  mes = document.getElementById('periodoFiltroMovel').value || '';
+  tipo = document.getElementById('tipoFiltroMovel').value || '';
+  nivel = document.getElementById('nivelFiltroMovel').value || '';
   document.getElementById('folha').hidden = true;
   desenha();
 });
 document.getElementById('limparFolha')?.addEventListener('click', () => {
-  document.getElementById('periodoFiltroMovel').value = String(mun.exercicio);
+  document.getElementById('periodoFiltroMovel').value = '';
   document.getElementById('tipoFiltroMovel').value = '';
   document.getElementById('nivelFiltroMovel').value = '';
 });
+
+/* Como classificamos */
+function abrirComo(on){
+  document.getElementById('folhaComo').hidden = !on;
+}
+document.getElementById('abrirComo').addEventListener('click', () => abrirComo(true));
+document.getElementById('fecharComo').addEventListener('click', () => abrirComo(false));
+document.getElementById('entendiComo').addEventListener('click', () => abrirComo(false));
+document.getElementById('folhaComo').addEventListener('click', e => {
+  if (e.target.id === 'folhaComo') abrirComo(false);
+});
+
 document.getElementById('limparVazio')?.addEventListener('click', limparTudo);
 document.getElementById('chipsAtivos')?.addEventListener('click', e => {
   const b = e.target.closest('[data-limpar]');
@@ -462,6 +551,7 @@ window.__holofote = {
     if ('nivel' in novo) nivel = novo.nivel;
   },
   setGastos(lista) { gastos = lista; },
+  irParaAno,
 };
 }
 </script></body></html>

@@ -16,11 +16,13 @@
 </style></head><body>
 <main id="main" class="wrap">
 <nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="home-b-mapa.html">Explorar</a><span class="sep">›</span><b id="cNome"></b></nav>
+<div id="anosHost"></div>
 <div class="hero">
   <div class="eyebrow" id="ey"></div>
   <h1 class="display" id="nome"></h1>
   <p class="lead" id="desc"></p>
   <div class="big num" id="valor"></div>
+  <p class="nota-parcial" id="notaParcial" hidden></p>
   <div id="sub" class="muted"></div>
 </div>
 <div class="card" id="regiaoCard" hidden style="margin-bottom:var(--s-4)"><h3 id="regiaoTit">Como se compara</h3><p class="small" id="regiaoTxt"></p></div>
@@ -38,13 +40,17 @@
 <div class="sheet-bg" id="sbg"></div><aside class="sheet" id="sheet" aria-label="Pagamentos"><div class="grab"></div><button class="chip" id="fecha" style="float:right">Fechar</button><div id="sheetBody"></div></aside>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, tituloIa, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, municipio, anoVista, exercicioAtual } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, tituloIa, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, municipio, anoVista, exercicioAtual, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
 await boot('explorar');
+montarAnosSegs('#anosHost', municipio);
 const slug=qs('a')||'educacao';
 const [b,P,RG,titulos]=await Promise.all([load('base'),pagamentos(),load('regiao'),carregarTitulosIa()]);
 const {iaOn, mapa: mapaTitulos}=titulos;
 const A=b.areas.find(a=>a.slug===slug); const cor=corArea(slug); const orc=b.orc.bruto;
 document.title=A.nome+' — '+municipio.nome+' '+municipio.exercicio;
+const notaP = notaAnoParcial(municipio);
+const elNota = document.getElementById('notaParcial');
+if (notaP) { elNota.hidden = false; elNota.textContent = notaP; }
 const ra = RG && RG.habilitada && RG.porArea ? RG.porArea[slug] : null;
 if(ra && ra.n && anoVista === exercicioAtual){
   document.getElementById('regiaoCard').hidden = false;

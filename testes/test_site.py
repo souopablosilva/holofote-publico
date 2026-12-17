@@ -127,7 +127,9 @@ class Site(unittest.TestCase):
                 with self.subTest(pagina=nome, largura=largura):
                     del erros[:]
                     page.goto(base + caminho, wait_until="networkidle")
-                    page.get_by_text(texto, exact=False).first.wait_for(timeout=15000)
+                    # Evita o topnav oculto no mobile (ex.: "Comparar anos")
+                    # e o breadcrumb atual (display:none em ≤759px).
+                    page.locator("main").get_by_text(texto, exact=False).locator("visible=true").first.wait_for(timeout=15000)
                     if nome == "home":
                         page.get_by_text("Holofote Público").first.wait_for(timeout=5000)
                         self.assertIn("Holofote Público · Paulínia", page.title())
@@ -135,7 +137,7 @@ class Site(unittest.TestCase):
                         self.assertIn('content="og.png"', page.content())
                         page.get_by_text("Novos desta semana").first.wait_for(timeout=5000)
                         page.get_by_text("Atualizado em").first.wait_for(timeout=5000)
-                        page.locator("#anoSel").select_option("2024")
+                        page.locator('#anosSegs .ano-seg[data-ano="2024"]').click()
                         page.wait_for_url("**ano=2024**", timeout=5000)
                         self.assertIn("2024", page.locator("h1").inner_text())
                         self.assertNotIn("Novos desta semana", page.locator("#novosLinha").inner_text())
@@ -143,20 +145,23 @@ class Site(unittest.TestCase):
                     if nome == "alertas":
                         page.get_by_text("Gastos que merecem explicação").first.wait_for(timeout=5000)
                         page.get_by_text("Como classificamos").first.wait_for(timeout=5000)
+                        page.locator("#anosSegs .ano-seg[aria-current='true']").wait_for(timeout=5000)
                         if largura < 760:
                             page.locator("#abrirFiltro").click()
                             page.locator("#tipoFiltroMovel").select_option(label="Dívida (1)")
                             page.locator("#nivelFiltroMovel").select_option("media")
                             page.locator("#aplicarFiltro").click()
                         else:
-                            page.locator("#tipoFiltro").select_option(label="Dívida (1)")
-                            page.locator("#nivelFiltro").select_option("media")
+                            page.locator("#chipTipo").click()
+                            page.locator("#popTipo button.opt", has_text="Dívida").first.click()
+                            page.locator("#chipNivel").click()
+                            page.locator("#popNivel button.opt[data-v='media']").click()
                         page.get_by_text("Nenhum gasto com esses filtros").wait_for(timeout=5000)
                         page.locator("#limparVazio").click()
                         page.locator(".ficha a.go", has_text="Ver gasto").first.wait_for(timeout=5000)
                         page.get_by_text("Atualizado em").first.wait_for(timeout=5000)
                         self.assertEqual(page.locator("main").get_by_text("Comparar anos").count(), 0)
-                        self.assertEqual(page.locator(".ano-bar").count(), 0)
+                        self.assertEqual(page.locator(".ano-bar, #anoSel, #sumChips").count(), 0)
                         self.assertGreaterEqual(page.locator(".ficha").count(), 1)
                         hrefs = page.locator(".ficha a.go").evaluate_all("els => els.map(e => e.getAttribute('href'))")
                         self.assertEqual(len(hrefs), len(set(hrefs)))
@@ -177,7 +182,7 @@ class Site(unittest.TestCase):
                         page.fill("#q", "merenda")
                         page.wait_for_timeout(300)
                     if nome == "tendencia":
-                        page.locator("#anoSel").wait_for(timeout=5000)
+                        self.assertEqual(page.locator(".ano-bar, #anoSel").count(), 0)
                         page.get_by_text("Eleição municipal").first.wait_for(timeout=5000)
                         page.get_by_text("Fonte:").first.wait_for(timeout=5000)
                         self.assertNotIn("por morador", page.locator("#main").inner_text().lower())

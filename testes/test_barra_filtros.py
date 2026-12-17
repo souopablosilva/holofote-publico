@@ -1,4 +1,4 @@
-"""Barra de filtros compartilhada: alinhamento e anatomia dos selects."""
+"""Segmentos de ano (Direção C) e chips do No holofote."""
 import threading
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -37,106 +37,132 @@ class BarraFiltros(unittest.TestCase):
         cls.httpd.shutdown()
         cls.httpd.server_close()
 
-    def test_ano_bar_alinha_com_conteudo_e_select_44(self):
+    def test_home_segmentos_fit_content_desktop(self):
         page = self.browser.new_page(viewport={"width": 1280, "height": 900})
         try:
             page.goto(f"http://127.0.0.1:{self.port}/index.html", wait_until="networkidle")
-            page.locator("#anoSel").wait_for(timeout=5000)
+            page.locator("#anosSegs .ano-seg[aria-current='true']").wait_for(timeout=5000)
             med = page.evaluate(
                 """() => {
-                  const label = document.querySelector('.filtro-bar .campo-filtro > span, .ano-bar .campo-ano > span');
-                  const sel = document.querySelector('.filtro-bar select, .ano-bar select');
-                  const h1 = document.querySelector('main h1, #main h1');
-                  const wrapBar = document.querySelector('.filtro-bar > .wrap, .ano-bar > .wrap');
-                  const acao = document.querySelector('.filtro-bar-acao a.go');
-                  const cs = getComputedStyle(sel);
+                  const segs = document.getElementById('anosSegs');
+                  const cs = getComputedStyle(segs);
+                  const h1 = document.querySelector('main h1');
+                  const navCmp = [...document.querySelectorAll('.topnav a')].some(a => /Comparar/.test(a.textContent || ''));
                   return {
-                    labelL: label.getBoundingClientRect().left,
-                    h1L: h1.getBoundingClientRect().left,
-                    selH: sel.getBoundingClientRect().height,
-                    radius: cs.borderRadius,
-                    padTop: getComputedStyle(wrapBar).paddingTop,
-                    gap: getComputedStyle(wrapBar).gap || getComputedStyle(wrapBar).columnGap,
-                    sticky: getComputedStyle(document.querySelector('.filtro-bar')).position,
-                    comparar: !!acao,
-                    acaoMid: acao ? (acao.getBoundingClientRect().top + acao.getBoundingClientRect().height / 2) : null,
-                    selMid: sel.getBoundingClientRect().top + sel.getBoundingClientRect().height / 2,
+                    display: cs.display,
+                    width: cs.width,
+                    segsW: segs.getBoundingClientRect().width,
+                    parentW: segs.parentElement.getBoundingClientRect().width,
+                    nAnos: segs.querySelectorAll('.ano-seg').length,
+                    anoBar: !!document.querySelector('.ano-bar, #anoSel'),
+                    compararNoNav: navCmp,
+                    h1: (h1 && h1.textContent || '').includes('prefeitura'),
                   };
                 }"""
             )
-            self.assertAlmostEqual(med["labelL"], med["h1L"], delta=1)
-            self.assertAlmostEqual(med["selH"], 44, delta=1)
-            self.assertEqual(med["radius"], "8px")
-            self.assertEqual(med["padTop"], "12px")
-            self.assertIn(med["gap"], ("16px", "normal"))
-            self.assertEqual(med["sticky"], "static")
-            self.assertTrue(med["comparar"])
-            self.assertAlmostEqual(med["acaoMid"], med["selMid"], delta=2)
+            self.assertIn(med["display"], ("inline-flex", "flex"))
+            self.assertGreaterEqual(med["nAnos"], 2)
+            self.assertLess(med["segsW"] + 40, med["parentW"])
+            self.assertFalse(med["anoBar"])
+            self.assertTrue(med["compararNoNav"])
+            self.assertTrue(med["h1"])
         finally:
             page.close()
 
-    def test_empresa_mesma_barra_sem_comparar(self):
+    def test_empresa_segmentos_sem_barra_antiga(self):
         page = self.browser.new_page(viewport={"width": 1280, "height": 900})
         try:
             page.goto(
                 f"http://127.0.0.1:{self.port}/empresa.html?id=54531556000133",
                 wait_until="networkidle",
             )
-            page.locator("#anoSel").wait_for(timeout=10000)
+            page.locator("#anosSegs .ano-seg[aria-current='true']").wait_for(timeout=10000)
             med = page.evaluate(
                 """() => {
-                  const label = document.querySelector('.filtro-bar .campo-filtro > span');
-                  const sel = document.querySelector('.filtro-bar select');
-                  const h1 = document.querySelector('main h1, #main h1, main .display');
-                  const alvo = h1 || document.querySelector('main .wrap, #main');
+                  const segs = document.getElementById('anosSegs');
+                  const cs = getComputedStyle(segs);
                   return {
-                    labelL: label.getBoundingClientRect().left,
-                    contentL: alvo.getBoundingClientRect().left,
-                    selH: Math.round(sel.getBoundingClientRect().height),
-                    radius: getComputedStyle(sel).borderRadius,
-                    comparar: !!document.querySelector('.filtro-bar-acao'),
+                    nAnos: segs.querySelectorAll('.ano-seg').length,
+                    segsW: segs.getBoundingClientRect().width,
+                    parentW: segs.parentElement.getBoundingClientRect().width,
+                    display: cs.display,
+                    anoBar: !!document.querySelector('.ano-bar, #anoSel'),
                   };
                 }"""
             )
-            self.assertAlmostEqual(med["labelL"], med["contentL"], delta=1)
-            self.assertEqual(med["selH"], 44)
-            self.assertEqual(med["radius"], "8px")
-            self.assertFalse(med["comparar"])
+            self.assertGreaterEqual(med["nAnos"], 2)
+            self.assertLess(med["segsW"] + 40, med["parentW"])
+            self.assertFalse(med["anoBar"])
+            self.assertIn(med["display"], ("inline-flex", "flex"))
         finally:
             page.close()
 
-    def test_holofote_usa_mesma_barra(self):
-        page = self.browser.new_page(viewport={"width": 1280, "height": 900})
+    def test_area_segmentos_mobile_largura_total(self):
+        page = self.browser.new_page(viewport={"width": 360, "height": 800})
         try:
-            page.goto(f"http://127.0.0.1:{self.port}/atencao.html", wait_until="networkidle")
-            page.locator("#periodoFiltro").wait_for(timeout=5000)
+            page.goto(
+                f"http://127.0.0.1:{self.port}/area.html?a=educacao",
+                wait_until="networkidle",
+            )
+            page.locator("#anosSegs .ano-seg[aria-current='true']").wait_for(timeout=10000)
             med = page.evaluate(
                 """() => {
-                  const bar = document.querySelector('.filtro-bar--holofote');
-                  const label = bar.querySelector('.campo-filtro > span');
-                  const sels = [...bar.querySelectorAll('select')];
-                  const h1 = document.querySelector('main h1');
-                  const wrap = bar.querySelector(':scope > .wrap');
-                  const hs = sels.map(s => Math.round(s.getBoundingClientRect().height));
-                  const rs = sels.map(s => getComputedStyle(s).borderRadius);
+                  const segs = document.getElementById('anosSegs');
+                  const cs = getComputedStyle(segs);
+                  const wrap = document.querySelector('main.wrap, #main.wrap, main .wrap');
+                  const parent = segs.closest('.anos-bloco') || segs.parentElement;
                   return {
-                    visible: getComputedStyle(bar).display !== 'none',
-                    labelL: label.getBoundingClientRect().left,
-                    h1L: h1.getBoundingClientRect().left,
-                    hs, rs,
-                    padTop: getComputedStyle(wrap).paddingTop,
-                    gap: getComputedStyle(wrap).gap || getComputedStyle(wrap).columnGap,
-                    sticky: getComputedStyle(bar).position,
+                    width: cs.width,
+                    segsW: Math.round(segs.getBoundingClientRect().width),
+                    parentW: Math.round(parent.getBoundingClientRect().width),
+                    anoBar: !!document.querySelector('.ano-bar, #anoSel'),
+                    temParcial: !!(document.getElementById('notaParcial') && !document.getElementById('notaParcial').hidden),
                   };
                 }"""
             )
-            self.assertTrue(med["visible"])
-            self.assertAlmostEqual(med["labelL"], med["h1L"], delta=1)
-            self.assertTrue(all(h == 44 for h in med["hs"]), med["hs"])
-            self.assertTrue(all(r == "8px" for r in med["rs"]), med["rs"])
-            self.assertEqual(med["padTop"], "12px")
-            self.assertEqual(med["gap"], "16px")
-            self.assertEqual(med["sticky"], "static")
+            self.assertFalse(med["anoBar"])
+            self.assertAlmostEqual(med["segsW"], med["parentW"], delta=4)
+            self.assertTrue(med["temParcial"])
+        finally:
+            page.close()
+
+    def test_holofote_chips_e_anos_desktop(self):
+        page = self.browser.new_page(viewport={"width": 1280, "height": 900})
+        try:
+            page.goto(f"http://127.0.0.1:{self.port}/atencao.html", wait_until="networkidle")
+            page.locator("#anosSegs .ano-seg[aria-current='true']").wait_for(timeout=5000)
+            page.locator("#chipPeriodo").wait_for(timeout=5000)
+            med = page.evaluate(
+                """() => {
+                  const segs = document.getElementById('anosSegs');
+                  const chips = document.getElementById('filtrosChips');
+                  const movel = document.querySelector('.barra-movel');
+                  const h1 = document.querySelector('main h1');
+                  const sum = document.getElementById('sumChips');
+                  return {
+                    segs: !!segs,
+                    nAnos: segs.querySelectorAll('.ano-seg').length,
+                    chipsDisplay: getComputedStyle(chips).display,
+                    movelDisplay: getComputedStyle(movel).display,
+                    chipH: Math.round(document.getElementById('chipPeriodo').getBoundingClientRect().height),
+                    h1: (h1 && h1.textContent || '').trim(),
+                    sumChips: !!sum,
+                    segsW: segs.getBoundingClientRect().width,
+                    parentW: segs.parentElement.getBoundingClientRect().width,
+                  };
+                }"""
+            )
+            self.assertTrue(med["segs"])
+            self.assertGreaterEqual(med["nAnos"], 2)
+            self.assertEqual(med["chipsDisplay"], "flex")
+            self.assertEqual(med["movelDisplay"], "none")
+            self.assertEqual(med["chipH"], 40)
+            self.assertEqual(med["h1"], "No holofote")
+            self.assertFalse(med["sumChips"])
+            self.assertLess(med["segsW"] + 40, med["parentW"])
+            page.locator("#chipTipo").click()
+            page.locator("#popTipo:not([hidden])").wait_for(timeout=3000)
+            page.locator("#popTipo button.opt").first.click()
         finally:
             page.close()
 
@@ -145,8 +171,8 @@ class BarraFiltros(unittest.TestCase):
         try:
             page.goto(f"http://127.0.0.1:{self.port}/atencao.html", wait_until="networkidle")
             page.locator("#abrirFiltro").wait_for(timeout=5000)
-            desk = page.locator("#filtrosLargos")
-            self.assertEqual(desk.evaluate("el => getComputedStyle(el).display"), "none")
+            chips = page.locator("#filtrosChips")
+            self.assertEqual(chips.evaluate("el => getComputedStyle(el).display"), "none")
             page.locator("#abrirFiltro").click()
             page.locator("#folha:not([hidden])").wait_for(timeout=3000)
             self.assertTrue(page.locator("#periodoFiltroMovel").is_visible())
