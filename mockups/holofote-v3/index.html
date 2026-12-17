@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holofote v3 — cabeçalho + filtros</title>
+<link rel="stylesheet" href="_craft.css">
+<style>
+.hero{padding:40px 0 24px}
+.hero h1{margin:0;font-family:var(--display);font-size:36px;letter-spacing:-.02em;line-height:1.15}
+.hero p{margin:10px 0 0;color:var(--ink2);max-width:52ch;font-size:16px}
+.bench{margin:28px 0;padding:20px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.bench h2{margin:0 0 12px;font-size:18px}
+.bench table{width:100%;border-collapse:collapse;font-size:14px}
+.bench th,.bench td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+.bench th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);border-top:0}
+.grid3{display:grid;gap:16px;margin:24px 0}
+@media(min-width:900px){.grid3{grid-template-columns:repeat(3,1fr)}}
+.card-dir{display:flex;flex-direction:column;gap:10px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}
+.card-dir:hover{border-color:var(--brand)}
+.card-dir h3{margin:0;font-size:17px}
+.card-dir p{margin:0;font-size:14px;color:var(--ink2);flex:1}
+.card-dir .go{font-weight:600;font-size:14px;color:var(--brand)}
+.cmp{margin:32px 0;overflow-x:auto}
+.cmp table{width:100%;min-width:640px;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.cmp th,.cmp td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{background:var(--brand-2);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.cmp tr:last-child td{border-bottom:0}
+.shots{display:grid;gap:16px;margin:24px 0}
+@media(min-width:760px){.shots{grid-template-columns:1fr 1fr}}
+.shots figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shots img{display:block;width:100%;height:auto;background:#ddd}
+.shots figcaption{padding:10px 12px;font-size:13px;color:var(--ink2)}
+.tag{display:inline-block;margin:0 0 8px;padding:4px 10px;border-radius:999px;background:var(--brand-2);color:var(--brand);font:600 12px/1 var(--font)}
+</style>
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><span class="mark"></span>Holofote Público <small>mockups</small></a>
+</div></header>
+<main class="wrap">
+<header class="hero">
+  <p class="tag">Só mockups · não implementar</p>
+  <h1>Cabeçalho e filtros do No holofote</h1>
+  <p>Ano incluso na UI. Sem barra de ano extra, sem pill “2026 (até agora)”, sem cabeçalho chapado. Três direções + benchmark.</p>
+</header>
+
+<section class="bench" aria-labelledby="bm">
+  <h2 id="bm">Benchmark — o que copiar</h2>
+  <table>
+    <thead><tr><th>Portal</th><th>Copiar</th><th>Evitar</th></tr></thead>
+    <tbody>
+      <tr><td><b>USAspending</b></td><td>Toolbar uniforme; ano como campo entre iguais</td><td>Widget de ano flutuante</td></tr>
+      <tr><td><b>OpenSecrets</b></td><td>Manchete + contexto tipográfico</td><td>KPI/pill no hero</td></tr>
+      <tr><td><b>Serenata / Rosie</b></td><td>Aviso cidadão + disclosure curto</td><td>Método técnico no 1º viewport</td></tr>
+      <tr><td><b>Portal CGU</b></td><td>Filtros numa faixa branca</td><td>Botões e H1 com o mesmo peso</td></tr>
+      <tr><td><b>Nubank / banco</b></td><td>Ano no fluxo; mobile = sheet</td><td>Barra global solta</td></tr>
+      <tr><td><b>GOV.UK / OWID</b></td><td>“Como classificamos” quieto</td><td>Muro de score/método</td></tr>
+    </tbody>
+  </table>
+  <p style="margin:12px 0 0;font-size:14px"><a href="BENCHMARK.md">BENCHMARK.md completo</a></p>
+</section>
+
+<section aria-labelledby="dirs">
+  <h2 id="dirs" style="font-size:18px;margin:0 0 12px">Três direções</h2>
+  <div class="grid3">
+    <a class="card-dir" href="a-toolbar.html">
+      <h3>A · Toolbar</h3>
+      <p>Select “Ano” na mesma faixa que Período, Tipo e Nível. Mobile: botão Filtros + sheet.</p>
+      <span class="go">Abrir A →</span>
+    </a>
+    <a class="card-dir" href="b-segmentos.html">
+      <h3>B · Segmentos</h3>
+      <p>2024 | 2025 | 2026 acima dos selects. Ano como escolha visual, não campo escondido.</p>
+      <span class="go">Abrir B →</span>
+    </a>
+    <a class="card-dir" href="c-contexto.html">
+      <h3>C · Contexto</h3>
+      <p>“Paulínia · 2026 ▾” sob o H1. Ano no subtítulo editorial; filtros sem duplicar ano.</p>
+      <span class="go">Abrir C →</span>
+    </a>
+  </div>
+</section>
+
+<section class="cmp" aria-labelledby="cmp">
+  <h2 id="cmp" style="font-size:18px;margin:0 0 12px">Tabela comparativa</h2>
+  <table>
+    <thead>
+      <tr><th></th><th>A · Toolbar</th><th>B · Segmentos</th><th>C · Contexto</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><b>Onde fica o ano</b></td><td>Select na toolbar</td><td>Segmentos sob o H1</td><td>Linha de contexto (popover)</td></tr>
+      <tr><td><b>Barra de ano extra</b></td><td>Não</td><td>Não</td><td>Não</td></tr>
+      <tr><td><b>Pill “até agora”</b></td><td>Não</td><td>Não</td><td>Não</td></tr>
+      <tr><td><b>Cabeçalho chapado</b></td><td>Não — H1 + lead + aviso</td><td>Não — H1 + segmentos</td><td>Não — H1 + contexto</td></tr>
+      <tr><td><b>Mobile</b></td><td>Sheet com Ano incluso</td><td>Segmentos + sheet</td><td>Contexto + sheet</td></tr>
+      <tr><td><b>Como classificamos</b></td><td colspan="3">Disclosure curto: Análise da IA · CEIS/CNEP · TSE</td></tr>
+      <tr><td><b>Melhor quando</b></td><td>Quer paridade com outros filtros</td><td>Troca de ano é frequente</td><td>Ano é contexto, não filtro</td></tr>
+      <tr><td><b>Risco</b></td><td>Toolbar pode lotar em 360</td><td>Segmentos competem com H1</td><td>Ano menos óbvio para alguns</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="prints">
+  <h2 id="prints" style="font-size:18px;margin:0 0 8px">Prints (Agent Store)</h2>
+  <p style="margin:0;color:var(--ink2);font-size:14px">360 e 1280 de cada direção em <code>/cursor/stores/self/ux-fila/</code>.</p>
+</section>
+</main>
+</body></html>
