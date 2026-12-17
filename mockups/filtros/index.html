@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exploração · Ano e filtros</title>
+<link rel="stylesheet" href="_base.css">
+<style>
+.cmp{padding:var(--s-6) 0 var(--s-8)}
+.cmp h1{font-size:clamp(28px,5vw,40px);margin:0}
+.cmp .lead{color:var(--ink2);max-width:54ch;margin:var(--s-3) 0 var(--s-5)}
+.dirs{display:grid;gap:var(--s-4)}
+@media(min-width:900px){.dirs{grid-template-columns:repeat(3,1fr)}}
+.dir h2{font-size:20px;margin:0 0 var(--s-2)}
+.dir p{margin:0 0 var(--s-3);color:var(--ink2);font-size:14px}
+.dir ul{margin:0;padding-left:1.1em;color:var(--ink2);font-size:14px}
+.dir a{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--brand-2);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--brand)}
+tr:last-child td{border-bottom:0}
+td.rec{background:#F8EBE7}
+.rec-box{margin-top:var(--s-5);padding:var(--s-4);background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.rec-box h2{margin:0 0 var(--s-2);font-size:22px}
+</style>
+</head>
+<body>
+<main class="wrap cmp">
+  <p class="eyebrow">Mockups estáticos · não alteram o app</p>
+  <h1 class="display">Três direções para ano e filtros</h1>
+  <p class="lead">Exploração visual para substituir a sub-barra de ano. Paleta do produto. Sem implementação no site até confirmação.</p>
+
+  <div class="dirs">
+    <article class="card dir">
+      <h2>A · Ano na frase</h2>
+      <p>O ano vive na manchete. Popover com totais. Comparar anos na navegação.</p>
+      <ul>
+        <li><a href="a-home.html">Início</a> · <a href="a-home.html?open=1">popover</a></li>
+        <li><a href="a-empresa.html">Empresa</a></li>
+        <li><a href="a-holofote.html">Holofote</a> · <a href="a-holofote.html?sheet=1">sheet</a></li>
+      </ul>
+    </article>
+    <article class="card dir">
+      <h2>B · Abas de ano</h2>
+      <p>Segmented control sob o título. Comparar é o último segmento.</p>
+      <ul>
+        <li><a href="b-home.html">Início</a></li>
+        <li><a href="b-empresa.html">Empresa</a></li>
+        <li><a href="b-holofote.html">Holofote</a> · <a href="b-holofote.html?sheet=1">sheet</a></li>
+      </ul>
+    </article>
+    <article class="card dir">
+      <h2>C · Contexto no topo</h2>
+      <p>Paulínia · 2026 no header global. Páginas sem linha de filtro de ano.</p>
+      <ul>
+        <li><a href="c-home.html">Início</a> · <a href="c-home.html?open=1">popover</a></li>
+        <li><a href="c-empresa.html">Empresa</a></li>
+        <li><a href="c-holofote.html">Holofote</a> · <a href="c-holofote.html?sheet=1">sheet</a></li>
+      </ul>
+    </article>
+  </div>
+
+  <h2 class="display" style="margin:var(--s-7) 0 var(--s-4);font-size:28px">Comparação</h2>
+  <div style="overflow:auto">
+  <table>
+    <thead>
+      <tr>
+        <th>Critério</th>
+        <th>A · Ano na frase</th>
+        <th>B · Abas</th>
+        <th>C · Contexto no topo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Clareza</b></td>
+        <td>Alta na home: o ano faz parte da frase. Em detalhe, o token inline exige leitura atenta.</td>
+        <td>Ano sempre óbvio e scannable. Parcial (“até 10/12”) precisa de texto auxiliar fora das abas.</td>
+        <td>Ano sempre visível no chrome. Risco de parecer “global demais” e sumir do foco da página.</td>
+      </tr>
+      <tr>
+        <td><b>Beleza (home)</b></td>
+        <td class="rec"><b>Melhor:</b> hero limpo, sem barra. Ano como tipografia, não como widget.</td>
+        <td>Limpo, mas o segmented compete com o título e ocupa uma faixa inteira.</td>
+        <td>Home mais “vazia” e editorial; o controle some para o header.</td>
+      </tr>
+      <tr>
+        <td><b>Ergonomia mobile</b></td>
+        <td>Token na frase é alvo generoso se bem espaçado. Popover ok. 5 itens no tabbar apertam o rótulo.</td>
+        <td>Abas com 4 segmentos cabem; com mais anos, quebra ou scroll horizontal.</td>
+        <td>Header já lotado no mobile (logo + contexto). Tabbar com 5 itens também aperta.</td>
+      </tr>
+      <tr>
+        <td><b>A11y WCAG 2.2 AA</b></td>
+        <td>Bom se o token for <code>button</code> + listbox, foco visível e nome acessível (“Ano 2026”).</td>
+        <td>Padrão tablist/tabs ou radiogroup é bem suportado; Comparar como segmento misturado com anos pode confundir.</td>
+        <td>Context switcher no header é familiar; precisa de nome claro e não depender só da cor.</td>
+      </tr>
+      <tr>
+        <td><b>Custo de implementação</b></td>
+        <td>Médio: popover + reescrever heroes/cabeçalhos; remover ano-bar; nav +1.</td>
+        <td>Baixo–médio: um componente de abas reutilizado; parcial e totais pedem copy extra.</td>
+        <td>Baixo no layout de página (some a barra); médio no header sticky + sync global + mobile crowding.</td>
+      </tr>
+      <tr>
+        <td><b>Como chega em Comparar anos</b></td>
+        <td>5º item do top-nav e do tabbar.</td>
+        <td>Último segmento do controle de ano (em toda página que o mostra).</td>
+        <td>Item de navegação (top + tabbar), como em A.</td>
+      </tr>
+      <tr>
+        <td><b>Filtros do holofote</b></td>
+        <td colspan="3">Nas três: desktop = toolbar de selects (não chips decorativos); mobile = botão Filtros + badge de ativos + sheet. Ano não mora nessa toolbar.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <aside class="rec-box">
+    <h2 class="display">Recomendação: A, com um traço de C</h2>
+    <p style="margin:0;color:var(--ink2);max-width:62ch">
+      Preferir <b>A · Ano na frase</b> na home e nos cabeçalhos de detalhe: o ano vira conteúdo, não chrome.
+      Levar de C a ideia de sync global do ano (URL <code>?ano=</code> + estado único), sem colocar o seletor no header lotado.
+      Evitar B como padrão visual da home — as abas resolvem descoberta, mas deixam a primeira tela parecida com painel de filtro.
+      Comparar anos: item de navegação (como em A/C), não um segmento misturado com anos.
+    </p>
+  </aside>
+</main>
+</body>
+</html>
