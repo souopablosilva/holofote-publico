@@ -1,0 +1,8 @@
+# Desenvolvimento local: copie para docker-compose.override.yml
+#   cp docker-compose.override.example.yml docker-compose.override.yml
+# Depois `docker compose up -d --build` monta o site do disco.
+# Um git pull + reload do browser basta; o default de produção não muda.
+services:
+  holofote:
+    volumes:
+      - ./:/usr/share/nginx/html:ro

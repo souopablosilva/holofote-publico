@@ -120,11 +120,11 @@ const b = await load('base');
 let novosDoc = {ids: [], rotulo: ''};
 let titulosDoc = {habilitada: true, por_pagamento: {}};
 try {
-  const rn = await fetch('data/novos.json');
+  const rn = await fetch('data/novos.json', { cache: 'no-cache' });
   if (rn.ok) novosDoc = await rn.json();
 } catch (e) { /* a home segue sem o contador */ }
 try {
-  const rt = await fetch('data/titulos_ia.json');
+  const rt = await fetch('data/titulos_ia.json', { cache: 'no-cache' });
   if (rt.ok) titulosDoc = await rt.json();
 } catch (e) { /* fallback limpo */ }
 const iaOn = ((mun.ia && mun.ia.habilitada !== false) && (titulosDoc.habilitada !== false));

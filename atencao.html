@@ -187,15 +187,15 @@ let statusDoc = {legenda:[], itens:{}};
 let novosDoc = {ids: [], rotulo: ''};
 let titulosDoc = {habilitada: true, por_pagamento: {}};
 try {
-  const resp = await fetch('data/status-alertas.json');
+  const resp = await fetch('data/status-alertas.json', { cache: 'no-cache' });
   if (resp.ok) statusDoc = await resp.json();
 } catch (e) { /* lista segue */ }
 try {
-  const rn = await fetch('data/novos.json');
+  const rn = await fetch('data/novos.json', { cache: 'no-cache' });
   if (rn.ok) novosDoc = await rn.json();
 } catch (e) { /* lista segue */ }
 try {
-  const rt = await fetch('data/titulos_ia.json');
+  const rt = await fetch('data/titulos_ia.json', { cache: 'no-cache' });
   if (rt.ok) titulosDoc = await rt.json();
 } catch (e) { /* fallback limpo */ }
 

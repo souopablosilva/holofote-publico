@@ -5,7 +5,7 @@ export let exercicioAtual = '';
 export let anoVista = '';
 export const load = (n) => {
   const chave = (anoVista && anoVista !== exercicioAtual && POR_ANO.has(n)) ? 'anos/' + anoVista + '/' + n : n;
-  return cache[chave] ??= fetch('data/' + chave + '.json').then(r => r.json());
+  return cache[chave] ??= fetch('data/' + chave + '.json', { cache: 'no-cache' }).then(r => r.json());
 };
 export function comAno(href) {
   if (!anoVista || anoVista === exercicioAtual) return href;

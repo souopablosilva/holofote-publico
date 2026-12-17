@@ -48,7 +48,7 @@ let AL = {itens:[], faixas:{alta:70,media:45}};
 try { AL = await load('alertas'); } catch (e) { AL = {itens:[], faixas:{alta:70,media:45}}; }
 let titulosDoc = {habilitada:true, por_pagamento:{}};
 try {
-  const rt = await fetch('data/titulos_ia.json');
+  const rt = await fetch('data/titulos_ia.json', { cache: 'no-cache' });
   if (rt.ok) titulosDoc = await rt.json();
 } catch (e) { /* fallback */ }
 const id=+(qs('id')||170700); const p=P.find(x=>x.id===id);

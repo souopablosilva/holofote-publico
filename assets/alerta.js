@@ -27,7 +27,7 @@ async function lerStatus() {
   if (!pid) return;
   let doc;
   try {
-    const r = await fetch('data/status-alertas.json');
+    const r = await fetch('data/status-alertas.json', { cache: 'no-cache' });
     if (!r.ok) return;
     doc = await r.json();
   } catch (e) {
