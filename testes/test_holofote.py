@@ -217,12 +217,19 @@ class ListaHtml(unittest.TestCase):
         self.assertNotIn("id=\"regras\"", tela)
         self.assertNotIn("Novos desta semana", tela)
         self.assertNotIn("fraude", tela.lower())
-        # texto aberto do disclosure não revela método
+        # texto aberto do disclosure: curto, sem método nem faixas
         mais = tela.split('<div class="mais">', 1)[1].split("</div>", 1)[0].lower()
+        self.assertIn("análise da ia", mais)
+        self.assertIn("ceis", mais)
+        self.assertIn("cnep", mais)
+        self.assertIn("tse", mais)
         self.assertNotIn("objeto_chamativo", mais)
         self.assertNotIn("severidade", mais)
         self.assertNotIn("score", mais)
-        self.assertNotIn("ia do holofote", mais)
+        self.assertNotIn("histórico da prefeitura", mais)
+        self.assertNotIn("atenção alta", mais)
+        self.assertNotIn("atenção média", mais)
+        self.assertNotIn("atenção baixa", mais)
 
     def test_nav_e_comparar(self):
         lib = (RAIZ / "assets" / "lib.js").read_text(encoding="utf-8")
@@ -230,9 +237,12 @@ class ListaHtml(unittest.TestCase):
         explorar = (RAIZ / "home-b-mapa.html").read_text(encoding="utf-8")
         atencao = (RAIZ / "atencao.html").read_text(encoding="utf-8")
         self.assertIn("'No holofote'", lib)
-        # Comparar anos fica na barra de filtros de Início e Explorar.
+        # Comparar anos só no menu (topnav/tabbar), não na barra de ano.
         self.assertIn("tendencia.html", lib)
         self.assertIn("Comparar anos", lib)
+        self.assertIn("['comparar','tendencia.html','Comparar anos','trend']", lib.replace(" ", ""))
+        self.assertNotIn("filtro-bar-acao", lib)
+        self.assertNotIn("acaoComparar", lib)
         self.assertNotIn("(até agora)", lib)
         self.assertNotIn("Comparar anos", home)
         self.assertNotIn("Comparar anos", explorar)
