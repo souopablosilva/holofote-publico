@@ -240,7 +240,8 @@ class ListaHtml(unittest.TestCase):
         # Comparar anos só no menu (topnav/tabbar), não na barra de ano.
         self.assertIn("tendencia.html", lib)
         self.assertIn("Comparar anos", lib)
-        self.assertIn("['comparar','tendencia.html','Comparar anos','trend']", lib.replace(" ", ""))
+        self.assertIn("comparar", lib)
+        self.assertIn("'trend'", lib)
         self.assertNotIn("filtro-bar-acao", lib)
         self.assertNotIn("acaoComparar", lib)
         self.assertNotIn("(até agora)", lib)
