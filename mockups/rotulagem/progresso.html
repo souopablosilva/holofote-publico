@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progresso — Rotulagem</title>
+<link rel="stylesheet" href="_rotulo.css">
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><img class="marca" src="../../assets/marca.svg" alt="" width="28" height="28">Holofote Público <small>Município</small></a>
+  <span class="papel">Admin</span>
+  <nav class="topnav" aria-label="Área">
+    <a href="progresso.html" aria-current="page">Progresso</a>
+    <a href="convidar.html">Equipe</a>
+    <a href="entrar.html">Sair</a>
+  </nav>
+</div></header>
+<main class="wrap page">
+  <p class="kicker">Admin</p>
+  <h1>Progresso</h1>
+  <p class="support">Cobertura da fila deste exercício. Os rótulos ficam por município.</p>
+
+  <div class="kpis">
+    <div class="kpi"><span>Com pelo menos um rótulo</span><b>96 de 200</b></div>
+    <div class="kpi"><span>Dois rotuladores no mesmo gasto</span><b>40 gastos</b></div>
+  </div>
+
+  <p style="margin-top:var(--s5);display:flex;flex-wrap:wrap;gap:var(--s2)">
+    <button type="button" class="btn">Baixar CSV</button>
+    <button type="button" class="btn ghost">Baixar JSON</button>
+  </p>
+
+  <h2 style="margin-top:var(--s6);font-size:20px;font-family:var(--display)">Por pessoa</h2>
+  <table class="tabela">
+    <thead><tr><th>Rotulador</th><th>Feitos</th><th>Merece explicação</th><th>Não sei</th></tr></thead>
+    <tbody>
+      <tr><td>Ana Souza</td><td>48</td><td>11</td><td>3</td></tr>
+      <tr><td>Bruno Lima</td><td>52</td><td>9</td><td>5</td></tr>
+    </tbody>
+  </table>
+</main>
+</body></html>

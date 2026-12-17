@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gasto — Rotulagem</title>
+<link rel="stylesheet" href="_rotulo.css">
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><img class="marca" src="../../assets/marca.svg" alt="" width="28" height="28">Holofote Público <small>Município</small></a>
+  <span class="papel">Rotulador</span>
+  <nav class="topnav" aria-label="Área">
+    <a href="fila.html">Fila</a>
+    <a href="entrar.html">Sair</a>
+  </nav>
+</div></header>
+<main class="wrap page">
+  <p class="meta-linha">49 de 200</p>
+  <article class="ficha-gasto">
+    <p class="kicker">Gasto para rotular</p>
+    <h1>Equipamento urodinâmico, aquisição e instalação</h1>
+    <p class="valor" id="valor">R$ 46.980,00</p>
+    <dl>
+      <dt>Quem recebeu</dt><dd>ALACER Comércio de Equipamentos LTDA · 12.345.678/0001-90</dd>
+      <dt>Quando</dt><dd>12 de março de 2026</dd>
+      <dt>Área</dt><dd>Saúde</dd>
+      <dt>Como foi contratado</dt><dd>Inexigibilidade</dd>
+    </dl>
+    <a class="abrir" href="../../pagamento.html" target="_blank" rel="noopener">Abrir ficha do gasto</a>
+  </article>
+
+  <div class="acoes-primarias" role="group" aria-label="Rótulo">
+    <button type="button" class="btn-rotulo" id="r1" aria-pressed="false" aria-keyshortcuts="Digit1">Normal<span class="atalho">Tecla 1</span></button>
+    <button type="button" class="btn-rotulo merece" id="r2" aria-pressed="true" aria-keyshortcuts="Digit2">Merece explicação<span class="atalho">Tecla 2</span></button>
+    <button type="button" class="btn-rotulo" id="r3" aria-pressed="false" aria-keyshortcuts="Digit3">Não sei<span class="atalho">Tecla 3</span></button>
+  </div>
+
+  <label class="campo" style="margin-top:var(--s5)"><span>Comentário (opcional)</span>
+    <textarea placeholder="Só se precisar lembrar o porquê"></textarea>
+  </label>
+  <button type="button" class="btn block">Salvar e próximo</button>
+  <p class="atalhos-pe">Atalhos: 1 normal · 2 merece explicação · 3 não sei · Enter salva</p>
+  <p class="nota-vies">A nota do modelo não aparece aqui de propósito.</p>
+</main>
+<script>
+const btns = [...document.querySelectorAll('.btn-rotulo')];
+btns.forEach(b => b.addEventListener('click', () => {
+  btns.forEach(x => x.setAttribute('aria-pressed', 'false'));
+  b.setAttribute('aria-pressed', 'true');
+}));
+addEventListener('keydown', e => {
+  if (e.target.matches('textarea, input')) return;
+  if (e.key === '1') document.getElementById('r1').click();
+  if (e.key === '2') document.getElementById('r2').click();
+  if (e.key === '3') document.getElementById('r3').click();
+});
+</script>
+</body></html>

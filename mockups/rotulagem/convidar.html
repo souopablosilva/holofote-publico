@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convidar — Rotulagem</title>
+<link rel="stylesheet" href="_rotulo.css">
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><img class="marca" src="../../assets/marca.svg" alt="" width="28" height="28">Holofote Público <small>Município</small></a>
+  <span class="papel">Admin</span>
+  <nav class="topnav" aria-label="Área">
+    <a href="progresso.html">Progresso</a>
+    <a href="convidar.html" aria-current="page">Equipe</a>
+    <a href="entrar.html">Sair</a>
+  </nav>
+</div></header>
+<main class="wrap page">
+  <p class="kicker">Admin</p>
+  <h1>Convidar rotulador</h1>
+  <p class="support">O link expira. Quem receber define a própria senha na primeira entrada.</p>
+
+  <label class="campo"><span>E-mail</span><input type="email" placeholder="nome@exemplo.org" value="ana@exemplo.org"></label>
+  <label class="campo"><span>O link vale até</span><input type="date" value="2026-12-24"></label>
+  <button type="button" class="btn">Gerar link</button>
+
+  <div class="link-copia" aria-live="polite">
+    <code>https://rotulagem.local/convite/8f3a…c2</code>
+    <button type="button" class="btn ghost">Copiar link</button>
+  </div>
+
+  <h2 style="margin-top:var(--s6);font-size:20px;font-family:var(--display)">Quem já entra</h2>
+  <table class="tabela">
+    <thead><tr><th>Nome</th><th>Papel</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>Ana Souza<br><span style="color:var(--ink3);font-weight:500">ana@exemplo.org</span></td><td>Rotulador</td><td><button type="button" class="btn ghost" style="min-height:40px">Remover</button></td></tr>
+      <tr><td>Bruno Lima<br><span style="color:var(--ink3);font-weight:500">bruno@exemplo.org</span></td><td>Rotulador</td><td><button type="button" class="btn ghost" style="min-height:40px">Remover</button></td></tr>
+      <tr><td>Você<br><span style="color:var(--ink3);font-weight:500">admin@exemplo.org</span></td><td>Admin</td><td></td></tr>
+    </tbody>
+  </table>
+</main>
+</body></html>
