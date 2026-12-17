@@ -140,7 +140,7 @@ def executar(cfg, raiz=None):
     from .alertas import _cfg as juntar_regras
     from .alertas import regra_crescimento, regra_pico_eleitoral
     from .historico import (
-        gravar_resumo, ler_resumos, partir, publicar_serie, resumo_de, so_exercicio,
+        gravar_emp_anos, gravar_resumo, ler_resumos, partir, publicar_serie, resumo_de, so_exercicio,
     )
 
     print(f"Município {cfg['nome']} · fonte {tipo}", flush=True)
@@ -221,6 +221,8 @@ def executar(cfg, raiz=None):
         resumos = [resumo_de(por_ano[ano], cfg, ano) for ano in sorted(por_ano)]
     publicar_serie(raiz, resumos, cfg)
     print(f"  serie.json {(raiz / 'data' / 'serie.json').stat().st_size}", flush=True)
+    caminho_emp_anos = gravar_emp_anos(raiz, resumos)
+    print(f"  emp_anos.json {caminho_emp_anos.stat().st_size}", flush=True)
     validar(pagamentos, cfg, totais)
     try:
         from .marca import gerar as gerar_marca

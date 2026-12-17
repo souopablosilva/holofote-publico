@@ -274,13 +274,18 @@ export function chrome(active, m){
   const anos = m.anos || [];
   // Lista No holofote tem filtro de período próprio; páginas de gasto mantêm só o ano.
   const semAnoBar = active === 'atencao' && !document.querySelector('main.gasto');
+  const metaAno = anos.find(a => String(a.ano) === String(m.exercicio)) || {};
+  const fim = metaAno.periodo && metaAno.periodo.fim ? String(metaAno.periodo.fim) : '';
+  const ajudaParcial = (metaAno.parcial && fim.length >= 8)
+    ? `<p class="ano-ajuda">Até ${+fim.slice(6, 8)}/${fim.slice(4, 6)}</p>`
+    : '';
   // Comparar anos fica só em Início e Explorar (conteúdo da página), nunca na sub-barra.
   const barra = (!semAnoBar && anos.length > 1)
     ? `<div class="ano-bar"><div class="wrap"><label class="campo-ano"><span>Ano</span><select id="anoSel" aria-label="Ano dos gastos">${anos.map(a => {
         const ano = String(a.ano);
         const marca = ano === String(m.exercicio) ? ' selected' : '';
         return `<option value="${ano}"${marca}>${ano}</option>`;
-      }).join('')}</select></label></div></div>`
+      }).join('')}</select>${ajudaParcial}</label></div></div>`
     : '';
   if (active) document.body.dataset.pagina = active;
   document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ir para o conteúdo</a>

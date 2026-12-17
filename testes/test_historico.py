@@ -8,9 +8,11 @@ from pipeline.funcoes import classificar_funcao, texto_da_funcao
 from pipeline.historico import (
     anos_para_buscar,
     comparar_eleicao,
+    emp_anos_de,
     erros_do_ano,
     fonte_do_ano,
     fornecedores_que_cresceram,
+    gravar_emp_anos,
     partir,
 )
 from pipeline.run import executar
@@ -105,6 +107,48 @@ class Particao(unittest.TestCase):
             self.assertEqual(fontes[2025], "Planilha de teste, exercício 2025")
             self.assertEqual(fontes[2026], "Planilha de teste, exercício 2026")
             self.assertEqual([a["ano"] for a in mun["anos"]], [2025, 2026])
+            emp_anos = json.loads((pasta / "data" / "emp_anos.json").read_text(encoding="utf-8"))
+            self.assertEqual(
+                emp_anos["11222333000181"],
+                [{"ano": 2026, "bruto": 150000}, {"ano": 2025, "bruto": 100000}],
+            )
+
+
+class EmpAnos(unittest.TestCase):
+    def test_agrega_fornecedor_por_ano(self):
+        resumos = [
+            {"ano": 2024, "fornecedores": [{"doc": "11222333000181", "nome": "A", "bruto": 500}]},
+            {"ano": 2026, "fornecedores": [{"doc": "11222333000181", "nome": "A", "bruto": 900}]},
+            {"ano": 2025, "fornecedores": [{"doc": "11222333000181", "nome": "A", "bruto": 700}, {"doc": "99888777000166", "nome": "B", "bruto": 10}]},
+        ]
+        doc = emp_anos_de(resumos)
+        self.assertEqual(
+            doc["11222333000181"],
+            [{"ano": 2026, "bruto": 900}, {"ano": 2025, "bruto": 700}, {"ano": 2024, "bruto": 500}],
+        )
+        self.assertEqual(doc["99888777000166"], [{"ano": 2025, "bruto": 10}])
+
+    def test_ignora_bruto_zero_e_grava(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp)
+            resumos = [
+                {"ano": 2026, "fornecedores": [{"doc": "1", "bruto": 0}, {"doc": "2", "bruto": 50}]},
+            ]
+            caminho = gravar_emp_anos(pasta, resumos)
+            doc = json.loads(caminho.read_text(encoding="utf-8"))
+            self.assertNotIn("1", doc)
+            self.assertEqual(doc["2"], [{"ano": 2026, "bruto": 50}])
+
+    def test_paulinia_giz_tem_2025_e_2026(self):
+        doc = json.loads((RAIZ / "data" / "emp_anos.json").read_text(encoding="utf-8"))
+        giz = doc["54531556000133"]
+        anos = [x["ano"] for x in giz]
+        self.assertEqual(anos, sorted(anos, reverse=True))
+        self.assertIn(2025, anos)
+        self.assertIn(2026, anos)
+        self.assertNotIn(2024, anos)
 
 
 class EleicaoECrescimento(unittest.TestCase):
