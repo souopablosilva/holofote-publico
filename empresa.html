@@ -4,9 +4,12 @@
 .hero{padding:var(--s-4) 0 var(--s-2)}
 .hero .big{font-size:clamp(var(--fs-lg),10vw,var(--fs-2xl));margin:var(--s-3) 0 var(--s-1)}
 #meses{height:170px}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin-top:var(--s-4)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin-top:var(--s-4);align-items:stretch}
 @media(min-width:760px){.facts{grid-template-columns:repeat(4,1fr)}}
-.facts .card{padding:var(--s-3)}
+.facts .card{display:flex;flex-direction:column;gap:var(--s-1);padding:var(--s-4);height:100%;min-height:0}
+.facts .fact-k{margin:0;font-size:12px;font-weight:500;color:var(--brand);line-height:1.3;white-space:nowrap}
+.facts .fact-s{margin:0;font-size:12px;font-weight:500;color:var(--ink3);line-height:1.3;min-height:1.3em;white-space:nowrap}
+.facts .fact-v{margin:auto 0 0;padding-top:var(--s-2);font-family:var(--display);font-size:var(--fs-md);font-weight:700;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
 .pay{display:grid;grid-template-columns:1fr auto;gap:var(--s-1) var(--s-3);padding:var(--s-3) var(--s-1);border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
 .pay:hover{background:#fff}.pay span.l{grid-column:1/-1}
 .modo{display:flex;justify-content:space-between;gap:var(--s-2);padding:var(--s-2) 0;border-bottom:1px solid var(--line)}
@@ -51,8 +54,11 @@ document.getElementById('resumo').innerHTML='<span class="small muted">'+brl(c.b
 const semDisp=c.mods.filter(m=>['dispensa','inexigibilidade'].includes(m.cod)).reduce((s,m)=>s+m.bruto,0);
 const med=c.bruto/c.n;
 document.getElementById('facts').innerHTML=[
- ['De cada R$ 100 pagos a empresas', c.blocos.fornecedor? 'R$ '+(c.blocos.fornecedor/b.concentracao.brutoFornecedores*100).toFixed(2).replace('.',','):'—'],['Pagamento médio',brlShort(med)],['Sem disputa',pct(semDisp/c.bruto,0)],['Maior pagamento',brlShort(R[0]?.bruto||0)]
-].map(f=>'<div class="card"><div class="small muted">'+f[0]+'</div><b class="num" style="font-size:var(--fs-sm)">'+f[1]+'</b></div>').join('');
+  ['De cada R$ 100', 'pagos a empresas', c.blocos.fornecedor? 'R$ '+(c.blocos.fornecedor/b.concentracao.brutoFornecedores*100).toFixed(2).replace('.',','):'—'],
+  ['Pagamento médio', 'neste fornecedor', brlShort(med)],
+  ['Sem disputa', 'do valor recebido', pct(semDisp/c.bruto,0)],
+  ['Maior pagamento', 'neste fornecedor', brlShort(R[0]?.bruto||0)],
+].map(f=>'<div class="card"><p class="fact-k">'+esc(f[0])+'</p><p class="fact-s">'+esc(f[1])+'</p><b class="fact-v num">'+f[2]+'</b></div>').join('');
 document.getElementById('modos').innerHTML=c.mods.sort((a,b)=>b.bruto-a.bruto).map(m=>{const f=FAM[m.cod]||{nome:m.cod,txt:''}; const pillc=f.disputa===true?'ok':f.disputa===false?'alerta':''; const pt=f.disputa===true?'com disputa':f.disputa===false?'sem disputa':'—';
   return '<div class="modo"><div><b>'+esc(f.nome)+'</b> <span class="pill '+pillc+'">'+pt+'</span><div class="small muted">'+esc(f.txt)+'</div></div><div class="num" style="text-align:right;white-space:nowrap"><b>'+brlShort(m.bruto)+'</b><div class="small muted">'+pct(m.bruto/c.bruto,0)+'</div></div></div>';}).join('');
 const ch=echarts.init(document.getElementById('meses')); addEventListener('resize',()=>ch.resize());

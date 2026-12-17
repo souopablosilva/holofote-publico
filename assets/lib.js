@@ -272,14 +272,15 @@ export function chrome(active, m){
   const t = m.textos;
   const nav = [['inicio','index.html','Início','home'],['explorar','home-b-mapa.html','Explorar','map'],['buscar','busca.html','Buscar','search'],['atencao','atencao.html','No holofote','alert']];
   const anos = m.anos || [];
-  const semAnoBar = active === 'atencao';
+  // Lista No holofote tem filtro de período próprio; páginas de gasto mantêm só o ano.
+  const semAnoBar = active === 'atencao' && !document.querySelector('main.gasto');
+  // Comparar anos fica só em Início e Explorar (conteúdo da página), nunca na sub-barra.
   const barra = (!semAnoBar && anos.length > 1)
-    ? `<div class="ano-bar"><div class="wrap"><label>Ano <select id="anoSel" aria-label="Ano dos gastos">${anos.map(a => {
+    ? `<div class="ano-bar"><div class="wrap"><label class="campo-ano"><span>Ano</span><select id="anoSel" aria-label="Ano dos gastos">${anos.map(a => {
         const ano = String(a.ano);
         const marca = ano === String(m.exercicio) ? ' selected' : '';
-        const ate = a.parcial ? ' (até agora)' : '';
-        return `<option value="${ano}"${marca}>${ano}${ate}</option>`;
-      }).join('')}</select></label><a href="tendencia.html">Comparar anos</a></div></div>`
+        return `<option value="${ano}"${marca}>${ano}</option>`;
+      }).join('')}</select></label></div></div>`
     : '';
   if (active) document.body.dataset.pagina = active;
   document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ir para o conteúdo</a>

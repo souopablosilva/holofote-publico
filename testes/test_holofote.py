@@ -183,7 +183,15 @@ class ListaHtml(unittest.TestCase):
 
     def test_nav_e_comparar(self):
         lib = (RAIZ / "assets" / "lib.js").read_text(encoding="utf-8")
+        home = (RAIZ / "index.html").read_text(encoding="utf-8")
+        explorar = (RAIZ / "home-b-mapa.html").read_text(encoding="utf-8")
+        atencao = (RAIZ / "atencao.html").read_text(encoding="utf-8")
         self.assertIn("'No holofote'", lib)
-        self.assertIn("Comparar anos", lib)
+        # Comparar anos não vai na sub-barra; só Início e Explorar.
+        self.assertNotIn("tendencia.html", lib)
+        self.assertNotIn("(até agora)", lib)
+        self.assertIn("Comparar anos →", home)
+        self.assertIn("Comparar anos →", explorar)
+        self.assertNotIn("tendencia.html", atencao)
         self.assertNotIn(">Tendência<", lib)
         self.assertNotIn("'Atenção'", lib)
