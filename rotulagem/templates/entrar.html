@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Entrar{% endblock %}
+{% block head %}
+<style>
+.box-entrar{max-width:28rem;margin:var(--s6) auto;padding:var(--s5);background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.box-entrar h1{margin:0;font-family:var(--display);font-size:28px}
+.box-entrar .apoio{margin:var(--s2) 0 var(--s5);color:var(--ink2);font-size:15px}
+.erro{margin:0 0 var(--s4);color:var(--warn);font-weight:600;font-size:14px}
+</style>
+{% endblock %}
+{% block body %}
+<main class="wrap">
+  <div class="box-entrar">
+    <h1>Entrar na rotulagem</h1>
+    <p class="apoio">Só quem administra a instância ou quem foi convidado.</p>
+    {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+    <form method="post" action="/entrar">
+      <label class="campo"><span>E-mail</span><input type="email" name="email" autocomplete="username" required></label>
+      <label class="campo"><span>Senha</span><input type="password" name="senha" autocomplete="current-password" required></label>
+      <button type="submit" class="btn block">Entrar</button>
+    </form>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Fila concluída{% endblock %}
+{% block body %}
+<main class="wrap page">
+  <div class="col-rotulo">
+    <div class="estado-box">
+      <h1>Fila concluída</h1>
+      <p>Você rotulou todos os gastos desta leva. Obrigado.</p>
+      <p style="margin-top:var(--s4)">
+        {% if usuario and usuario.papel == 'admin' %}
+        <a class="btn" href="/admin/progresso">Ver meu progresso</a>
+        {% else %}
+        <a class="btn" href="/fila">Voltar à fila</a>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+</main>
+{% endblock %}

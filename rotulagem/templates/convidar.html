@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Convidar{% endblock %}
+{% block body %}
+<main class="wrap page">
+  <div class="col-rotulo">
+    <p class="kicker">Administração</p>
+    <h1>Convidar rotulador</h1>
+    <p class="support">O link expira. Quem receber define a própria senha na primeira entrada.</p>
+
+    <form class="formulario" method="post" action="/admin/convidar">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="campo"><span>E-mail</span><input type="email" name="email" required placeholder="nome@exemplo.org"></label>
+      <label class="campo"><span>O link vale por</span>
+        <select name="prazo_dias">
+          <option value="7">7 dias</option>
+          <option value="30" selected>30 dias</option>
+        </select>
+      </label>
+      <button type="submit" class="btn">Gerar link</button>
+    </form>
+
+    {% if link_gerado %}
+    <div class="link-copia" aria-live="polite">
+      <code>{{ link_gerado }}</code>
+      <button type="button" class="btn ghost" onclick="navigator.clipboard.writeText({{ link_gerado|tojson }})">Copiar link</button>
+    </div>
+    {% endif %}
+
+    <h2 class="sec-titulo">Quem tem acesso</h2>
+    <ul class="lista-acesso">
+      {% for p in usuarios %}
+      <li>
+        <p class="nome">{% if p.id == usuario.id %}Você{% else %}{{ p.nome }}{% endif %}</p>
+        <p class="email">{{ p.email }}</p>
+        <p class="acesso-papel">{% if p.papel == 'admin' %}Admin{% else %}Rotulador{% endif %}</p>
+        {% if p.id != usuario.id %}
+        <form method="post" action="/admin/remover/{{ p.id }}" onsubmit="return confirm('Remover acesso de {{ p.nome }}?')">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button type="submit" class="remover">Remover</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</main>
+{% endblock %}

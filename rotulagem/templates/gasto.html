@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Gasto{% endblock %}
+{% block body %}
+<main class="wrap page">
+  <div class="col-rotulo">
+    <p class="meta-linha">{{ posicao }} de {{ progresso.total }}</p>
+    <article class="ficha-gasto">
+      <p class="kicker">Gasto para rotular</p>
+      <h1>{{ pagamento.titulo }}</h1>
+      <p class="valor">{{ pagamento.valor_fmt }}</p>
+      <dl>
+        <div class="par"><dt>Quem recebeu</dt><dd>{{ pagamento.nome }}</dd></div>
+        <div class="par"><dt>CNPJ</dt><dd class="nowrap">{{ pagamento.cnpj_fmt }}</dd></div>
+        <div class="par"><dt>Quando</dt><dd class="nowrap">{{ pagamento.data_fmt }}</dd></div>
+        <div class="par"><dt>Área</dt><dd>{{ pagamento.area }}</dd></div>
+        <div class="par"><dt>Como foi contratado</dt><dd>{{ pagamento.como_contratado }}</dd></div>
+      </dl>
+      <a class="abrir" href="/pagamento.html?id={{ pagamento.id }}" target="_blank" rel="noopener">Abrir ficha do gasto</a>
+    </article>
+
+    <form id="form-rotulo" method="post" action="/gasto/rotular">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="pagamento_id" value="{{ pagamento_id_form or pagamento.id }}">
+      <input type="hidden" name="valor" id="campo-valor" value="">
+
+      <label class="campo" style="margin-top:var(--s5)"><span>Comentário (opcional)</span>
+        <textarea name="comentario" id="comentario" placeholder="Só se precisar lembrar o porquê"></textarea>
+      </label>
+
+      <div class="acoes-primarias" role="group" aria-label="Rótulo">
+        <button type="button" class="btn-rotulo" data-valor="normal" aria-pressed="{% if selecionado=='normal' %}true{% else %}false{% endif %}" aria-keyshortcuts="Digit1">Normal<span class="atalho">Tecla 1</span></button>
+        <button type="button" class="btn-rotulo merece" data-valor="merece_explicacao" aria-pressed="{% if selecionado=='merece_explicacao' %}true{% else %}false{% endif %}" aria-keyshortcuts="Digit2">Merece explicação<span class="atalho">Tecla 2</span></button>
+        <button type="button" class="btn-rotulo" data-valor="nao_sei" aria-pressed="{% if selecionado=='nao_sei' %}true{% else %}false{% endif %}" aria-keyshortcuts="Digit3">Não sei<span class="atalho">Tecla 3</span></button>
+      </div>
+    </form>
+
+    {% if toast and desfazer_id %}
+    <form method="post" action="/gasto/desfazer" class="toast-desfazer" role="status" aria-live="polite">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="pagamento_id" value="{{ desfazer_id }}">
+      <span>Rótulo salvo</span>
+      <button type="submit">Desfazer</button>
+    </form>
+    {% endif %}
+
+    <p class="atalhos-pe">Toque no rótulo (ou teclas 1, 2 ou 3) para salvar e ir ao próximo.</p>
+    <p class="nota-vies">A nota do modelo não aparece aqui de propósito.</p>
+  </div>
+</main>
+<script>
+const form = document.getElementById('form-rotulo');
+const campo = document.getElementById('campo-valor');
+const btns = [...document.querySelectorAll('.btn-rotulo')];
+function salvar(v){
+  if ({{ 'true' if toast else 'false' }}) return;
+  campo.value = v;
+  btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.valor === v ? 'true' : 'false'));
+  form.submit();
+}
+btns.forEach(b => b.addEventListener('click', () => salvar(b.dataset.valor)));
+addEventListener('keydown', e => {
+  if (e.target.matches('textarea, input')) return;
+  if ({{ 'true' if toast else 'false' }}) return;
+  if (e.key === '1') salvar('normal');
+  if (e.key === '2') salvar('merece_explicacao');
+  if (e.key === '3') salvar('nao_sei');
+});
+</script>
+{% endblock %}

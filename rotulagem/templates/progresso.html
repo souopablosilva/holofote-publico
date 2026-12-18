@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Progresso{% endblock %}
+{% block body %}
+<main class="wrap page">
+  <div class="col-rotulo">
+    <p class="kicker">Administração</p>
+    <h1>Progresso</h1>
+    <p class="support">Cobertura da fila deste exercício. Os rótulos ficam por município.</p>
+
+    <div class="kpis">
+      <div class="kpi"><span>Com pelo menos um rótulo</span><b>{{ cobertura }} de {{ total_fila }}</b></div>
+      <div class="kpi"><span>Dois rotuladores no mesmo gasto</span><b>{{ acordo }} gastos</b></div>
+      <div class="kpi">
+        <span>Dos 30 primeiros do modelo, marcados como merece explicação</span>
+        {% if metrica.pronta %}
+        <b>{{ metrica.marcados }} de {{ metrica.total }}</b>
+        {% else %}
+        <p class="vazio-met">Aparece depois de {{ metrica.min_rotulos or 20 }} rótulos. Faltam {{ metrica.faltam or (metrica.min_rotulos or 20) }}.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <p class="acoes-export">
+      <a class="btn" href="/admin/export.csv">Baixar CSV</a>
+      <a class="btn ghost" href="/admin/export.json">Baixar JSON</a>
+    </p>
+
+    <h2 class="sec-titulo">Por pessoa</h2>
+    <ul class="lista-acesso">
+      {% for p in por_pessoa %}
+      <li>
+        <p class="nome">{{ p.nome }}</p>
+        <p class="acesso-papel">{{ p.feitos }} {% if p.feitos == 1 %}feito{% else %}feitos{% endif %} · {{ p.merece }} Merece explicação · {{ p.nao_sei }} Não sei</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</main>
+{% endblock %}

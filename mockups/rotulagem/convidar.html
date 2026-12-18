@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convidar — Rotulagem</title>
+<link rel="stylesheet" href="_rotulo.css">
+</head><body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><img class="marca" src="../../assets/marca.svg" alt="" width="28" height="28">Holofote Público <small>Paulínia</small></a>
+  <nav class="topnav" aria-label="Área">
+    <a href="progresso.html">Progresso</a>
+    <a href="convidar.html" aria-current="page">Equipe</a>
+    <span class="voce">Você é admin</span>
+    <a href="entrar.html">Sair</a>
+  </nav>
+</div></header>
+<main class="wrap page">
+  <div class="col-rotulo">
+    <p class="kicker">Administração</p>
+    <h1>Convidar rotulador</h1>
+    <p class="support">O link expira. Quem receber define a própria senha na primeira entrada.</p>
+
+    <div class="formulario">
+      <label class="campo"><span>E-mail</span><input type="email" placeholder="nome@exemplo.org" value="ana@exemplo.org"></label>
+      <label class="campo"><span>O link vale por</span>
+        <select>
+          <option value="7">7 dias</option>
+          <option value="30" selected>30 dias</option>
+        </select>
+      </label>
+      <button type="button" class="btn">Gerar link</button>
+
+      <div class="link-copia" aria-live="polite">
+        <code>https://rotulagem.local/convite/8f3a…c2</code>
+        <button type="button" class="btn ghost">Copiar link</button>
+      </div>
+    </div>
+
+    <h2 class="sec-titulo">Quem tem acesso</h2>
+    <p class="aviso-exemplo">Dados de exemplo</p>
+    <ul class="lista-acesso">
+      <li>
+        <p class="nome">Ana Souza</p>
+        <p class="email">ana@exemplo.org</p>
+        <p class="acesso-papel">Rotulador</p>
+        <button type="button" class="remover" onclick="return confirm('Remover acesso de Ana Souza?')">Remover</button>
+      </li>
+      <li>
+        <p class="nome">Bruno Lima</p>
+        <p class="email">bruno@exemplo.org</p>
+        <p class="acesso-papel">Rotulador</p>
+        <button type="button" class="remover" onclick="return confirm('Remover acesso de Bruno Lima?')">Remover</button>
+      </li>
+      <li>
+        <p class="nome">Você</p>
+        <p class="email">admin@exemplo.org</p>
+        <p class="acesso-papel">Admin</p>
+      </li>
+    </ul>
+  </div>
+</main>
+</body></html>
