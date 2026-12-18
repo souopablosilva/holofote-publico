@@ -9,7 +9,7 @@ export const load = (n) => {
 };
 export function comAno(href) {
   if (!anoVista || anoVista === exercicioAtual) return href;
-  const url = new URL(href, location.href);
+  const url = new URL(href, document.baseURI);
   url.searchParams.set('ano', anoVista);
   const caminho = url.pathname.replace(/^\//, '');
   return caminho + url.search + url.hash;
@@ -430,36 +430,12 @@ function ligarAno() {
   if (sel) sel.addEventListener('change', () => {
     irParaAno(sel.value);
   });
-  document.addEventListener('click', (ev) => {
-    if (!anoVista || anoVista === exercicioAtual) return;
-    const a = ev.target.closest('a[href]');
-    if (!a || a.matches('a.ano-seg') || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || a.target === '_blank') return;
-    const href = a.getAttribute('href');
-    if (!href || href.startsWith('#') || /^(mailto:|https?:|tel:)/.test(href)) return;
-    let url;
-    try { url = new URL(href, location.href); } catch (e) { return; }
-    if (url.origin !== location.origin || url.searchParams.has('ano')) return;
-    ev.preventDefault();
-    url.searchParams.set('ano', anoVista);
-    location.href = url.pathname + url.search + url.hash;
-  });
-  document.addEventListener('submit', (ev) => {
-    const form = ev.target;
-    if (!(form instanceof HTMLFormElement) || !anoVista || anoVista === exercicioAtual) return;
-    if ((form.method || 'get').toLowerCase() !== 'get') return;
-    if (form.querySelector('input[name="ano"]')) return;
-    const campo = document.createElement('input');
-    campo.type = 'hidden';
-    campo.name = 'ano';
-    campo.value = anoVista;
-    form.appendChild(campo);
-  });
 }
-export async function boot(active){
+export async function boot(active, opts){
   const m = await load('municipio');
   municipio = m;
   exercicioAtual = String(m.exercicio);
-  const pedido = qs('ano');
+  const pedido = qs('ano') || (opts && opts.anoPadrao ? String(opts.anoPadrao) : null);
   const meta = (m.anos || []).find(a => String(a.ano) === pedido);
   if (meta) {
     anoVista = String(meta.ano);
@@ -490,9 +466,9 @@ export function chrome(active, m){
   // Ano: segmentos Direção C nas páginas (montarAnosSegs). Sem barra select/ano-bar.
   if (active) document.body.dataset.pagina = active;
   document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ir para o conteúdo</a>
-  <header class="top"><div class="wrap"><a class="logo" href="index.html"><img class="marca" src="assets/marca.svg" alt="" width="28" height="28">${esc(MARCA)} <small>${esc(m.nome || '')}</small></a>
-  <nav class="topnav" aria-label="Principal">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${n[2]}</a>`).join('')}</nav></div></header>
+  <header class="top"><div class="wrap"><a class="logo" href="${comAno('index.html')}"><img class="marca" src="assets/marca.svg" alt="" width="28" height="28">${esc(MARCA)} <small>${esc(m.nome || '')}</small></a>
+  <nav class="topnav" aria-label="Principal">${nav.map(n=>`<a href="${comAno(n[1])}" ${n[0]===active?'aria-current="page"':''}>${n[2]}</a>`).join('')}</nav></div></header>
   <div class="disclaimer">${esc(t.disclaimer)} · <a href="${esc(m.portal.url)}" rel="noopener">${esc(m.portal.nome)}</a></div>`);
-  document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Atalhos">${nav.map(n=>`<a href="${n[1]}" ${n[0]===active?'aria-current="page"':''}>${ICON[n[3]]}<span>${n[2]==='Comparar anos'?'Comparar':n[2]}</span></a>`).join('')}</nav>
+  document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Atalhos">${nav.map(n=>`<a href="${comAno(n[1])}" ${n[0]===active?'aria-current="page"':''}>${ICON[n[3]]}<span>${n[2]==='Comparar anos'?'Comparar':n[2]}</span></a>`).join('')}</nav>
   <footer><div class="wrap">${esc(t.rodape)}</div></footer>`);
 }

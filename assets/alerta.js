@@ -1,6 +1,24 @@
-import { boot, esc } from './lib.js';
+import { boot, esc, comAno } from './lib.js';
 
-await boot('atencao');
+function anoDaPagina() {
+  const main = document.querySelector('main');
+  if (main?.dataset.ano) return main.dataset.ano;
+  const a = document.querySelector('#quem a[href*="ano="]');
+  if (a) {
+    try {
+      const ano = new URL(a.getAttribute('href'), document.baseURI).searchParams.get('ano');
+      if (ano) return ano;
+    } catch (e) {}
+  }
+  const txt = document.getElementById('quando')?.textContent || '';
+  const m = txt.match(/exerc[íi]cio de (\d{4})/i);
+  return m ? m[1] : null;
+}
+
+await boot('atencao', { anoPadrao: anoDaPagina() });
+document.querySelectorAll('.crumbs a[href]').forEach(a => {
+  a.href = comAno(a.getAttribute('href'));
+});
 const og = document.querySelector('meta[property="og:title"]');
 if (og && og.content) document.title = og.content;
 
