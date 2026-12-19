@@ -352,14 +352,39 @@ function tokensDe(texto) {
   return String(texto || '').split(/[^a-z0-9]+/).filter(Boolean);
 }
 
+function frasesDoDicionario() {
+  const frases = new Set();
+  const junta = (termo) => {
+    const t = norm(termo);
+    if (t.includes(' ') || PREFIXOS.has(t) || /^\d+$/.test(t)) frases.add(t);
+  };
+  FRASES.forEach(([frase, grupo]) => {
+    junta(frase);
+    grupo.forEach(junta);
+  });
+  Object.values(SINONIMOS).forEach((grupo) => grupo.forEach(junta));
+  GRUPO_FOLHA.forEach(junta);
+  return [...frases];
+}
+
+const FRASES_INDICE = frasesDoDicionario();
+
 function montarIndice(lista) {
   const freq = new Map();
   const porTam = new Map();
   const postings = new Map();
+  const fraseIds = new Map();
+  const folhaIdx = [];
+  FRASES_INDICE.forEach((frase) => fraseIds.set(frase, []));
   lista.forEach((p, i) => {
     p._t = textoBusca(p);
     p._toks = tokensDe(p._t);
     p._tokset = new Set(p._toks);
+    if (p.bucket === 'folha' || p.bucket === 'iprev') folhaIdx.push(i);
+    for (let f = 0; f < FRASES_INDICE.length; f++) {
+      const frase = FRASES_INDICE[f];
+      if (p._t.includes(frase)) fraseIds.get(frase).push(i);
+    }
     const vistos = p._tokset;
     vistos.forEach((tok) => {
       freq.set(tok, (freq.get(tok) || 0) + 1);
@@ -380,6 +405,10 @@ function montarIndice(lista) {
     freq,
     porTam,
     postings,
+    fraseIds,
+    folhaIdx,
+    cacheTermo: new Map(),
+    cachePrefixo: new Map(),
     tem(tok) { return freq.has(tok); },
     ehPrefixo(tok) {
       if (!tok || tok.length < 4) return false;
@@ -701,47 +730,71 @@ function juntarPostings(indice, tok, dest) {
 }
 
 function idsDoTermo(indice, lista, termo) {
+  if (!termo) return new Set();
+  if (indice.cacheTermo.has(termo)) return indice.cacheTermo.get(termo);
   const ids = new Set();
-  if (!termo) return ids;
   if (termo.includes(' ') || PREFIXOS.has(termo) || /^\d+$/.test(termo)) {
-    for (let i = 0; i < lista.length; i++) {
-      if ((lista[i]._t || '').includes(termo)) ids.add(i);
+    const pre = indice.fraseIds && indice.fraseIds.get(termo);
+    if (pre) {
+      for (let i = 0; i < pre.length; i++) ids.add(pre[i]);
+    } else {
+      for (let i = 0; i < lista.length; i++) {
+        if ((lista[i]._t || '').includes(termo)) ids.add(i);
+      }
     }
+    indice.cacheTermo.set(termo, ids);
     return ids;
   }
   if (termo.length <= 3 || SEM_PREFIXO.has(termo)) {
     const formas = new Set([termo, termo + 's', termo + 'es', singular(termo)]);
     formas.forEach((f) => juntarPostings(indice, f, ids));
+    indice.cacheTermo.set(termo, ids);
     return ids;
   }
   const prefs = [termo];
   const sing = singular(termo);
   if (sing !== termo && sing.length >= 4) prefs.push(sing);
-  for (let i = 0; i < indice.tokens.length; i++) {
-    const tok = indice.tokens[i];
-    for (let j = 0; j < prefs.length; j++) {
-      if (tok.startsWith(prefs[j])) {
-        juntarPostings(indice, tok, ids);
-        break;
+  for (let p = 0; p < prefs.length; p++) {
+    const pref = prefs[p];
+    let expansao = indice.cachePrefixo.get(pref);
+    if (!expansao) {
+      expansao = [];
+      for (let i = 0; i < indice.tokens.length; i++) {
+        if (indice.tokens[i].startsWith(pref)) expansao.push(indice.tokens[i]);
       }
+      indice.cachePrefixo.set(pref, expansao);
     }
+    for (let i = 0; i < expansao.length; i++) juntarPostings(indice, expansao[i], ids);
   }
+  indice.cacheTermo.set(termo, ids);
   return ids;
 }
 
 function idsDoGrupo(indice, lista, grupo) {
+  const chaveGrupo = '__g__' + grupo.join('\0');
+  if (indice.cacheTermo.has(chaveGrupo)) return indice.cacheTermo.get(chaveGrupo);
   if (grupo.length === 1 && (grupo[0] === 'folha' || grupo[0] === 'folhas')) {
+    if (indice.cacheTermo.has('__folha_solta__')) return indice.cacheTermo.get('__folha_solta__');
     const ids = new Set();
     for (let i = 0; i < lista.length; i++) {
       if (casaFolhaSolta(lista[i]._t, lista[i])) ids.add(i);
     }
+    indice.cacheTermo.set('__folha_solta__', ids);
+    indice.cacheTermo.set(chaveGrupo, ids);
     return ids;
   }
   const ids = new Set();
+  const frases = [];
   for (let g = 0; g < grupo.length; g++) {
-    const parte = idsDoTermo(indice, lista, grupo[g]);
-    parte.forEach((i) => ids.add(i));
+    const termo = grupo[g];
+    if (!termo) continue;
+    if (termo.includes(' ') || PREFIXOS.has(termo) || /^\d+$/.test(termo)) frases.push(termo);
+    else idsDoTermo(indice, lista, termo).forEach((i) => ids.add(i));
   }
+  for (let f = 0; f < frases.length; f++) {
+    idsDoTermo(indice, lista, frases[f]).forEach((i) => ids.add(i));
+  }
+  indice.cacheTermo.set(chaveGrupo, ids);
   return ids;
 }
 
@@ -755,13 +808,14 @@ function idsDaConsulta(indice, lista, grupos) {
       outrosIds = idsDaConsulta(indice, lista, outros);
     }
     const ids = new Set();
-    for (let i = 0; i < lista.length; i++) {
-      const p = lista[i];
-      const folhaBucket = p.bucket === 'folha' || p.bucket === 'iprev';
-      if (folhaBucket || folhaTxt.has(i)) {
-        if (!outrosIds || outrosIds.has(i)) ids.add(i);
-      }
+    const folhaIdx = indice.folhaIdx || [];
+    for (let i = 0; i < folhaIdx.length; i++) {
+      const id = folhaIdx[i];
+      if (!outrosIds || outrosIds.has(id)) ids.add(id);
     }
+    folhaTxt.forEach((id) => {
+      if (!outrosIds || outrosIds.has(id)) ids.add(id);
+    });
     return ids;
   }
   let acc = null;
