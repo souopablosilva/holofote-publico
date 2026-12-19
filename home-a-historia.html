@@ -1,21 +1,20 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="assets/icone.svg" type="image/svg+xml"><link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/icone-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1D2025"><meta property="og:image" content="og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>De cada R$ 100</title><link rel="stylesheet" href="assets/app.css">
 <style>
-.hero{padding:var(--s-6) 0 var(--s-2)}
+/* padding-block preserva o padding lateral de .wrap (o atalho padding zerava os 16 px). */
+.hero{padding-block:var(--s-6) var(--s-2)}
 .hero .big{margin:var(--s-3) 0 var(--s-1)}
 .story{display:grid;gap:0}
-.sticky{position:sticky;top:57px;z-index:5;background:var(--bg);padding:var(--s-3) 0 var(--s-2);border-bottom:1px solid var(--line)}
-.waffle{width:100%;display:grid;grid-template-columns:repeat(20,1fr);gap:var(--s-1);max-width:520px;margin:0 auto}
+.sticky{position:sticky;top:57px;z-index:5;background:var(--bg);padding:var(--s-2) 0;border-bottom:1px solid var(--line)}
+.waffle{width:100%;display:grid;grid-template-columns:repeat(20,1fr);gap:var(--s-1);max-width:min(100%, 26vh);margin:0 auto}
 .waffle i{aspect-ratio:1;border-radius:var(--r-xs);background:#DAD6CE;transition:background .5s, transform .3s, opacity .4s}
 .waffle i.off{opacity:.18}
-.wctx{max-width:520px;margin:0 auto var(--s-2);font-size:var(--fs-xs);color:var(--ink2);text-align:center}
+.wctx{max-width:520px;margin:0 auto var(--s-1);font-size:var(--fs-xs);color:var(--ink2);text-align:center}
 .wlabel{max-width:520px;margin:var(--s-2) auto 0;min-height:44px}
+.step{min-height:100vh;display:flex;align-items:flex-start;padding:calc(var(--stick,var(--s-8)) + var(--s-3)) 0 var(--s-8)}
 .step .anc{font-size:var(--fs-sm);color:var(--ink);line-height:1.45}
 .step .n{margin:var(--s-2) 0 var(--s-1)}
 .step .nl{font-size:var(--fs-xs);color:var(--ink3);margin-top:0}
-@media(max-width:899px){.waffle{max-width:min(100%, 26vh);gap:var(--s-1)}.sticky{padding:var(--s-2) 0 var(--s-2)}.wctx{margin-bottom:var(--s-1);font-size:var(--fs-xs)}.step{min-height:70vh}}
-.step{min-height:100vh;display:flex;align-items:center;padding:var(--s-5) 0}
-@media(max-width:899px){.step{align-items:flex-start;padding-top:calc(var(--stick,var(--s-8)) + var(--s-3));padding-bottom:var(--s-8)}}
 .step .card{max-width:460px;opacity:.35;transition:opacity .3s}
 .step.ativo .card{opacity:1}
 .step h2{margin-bottom:var(--s-2)}
@@ -24,8 +23,10 @@
 @media(min-width:900px){
   .waffle{grid-template-columns:repeat(10,1fr);gap:var(--s-1);max-width:440px}
   .story{grid-template-columns:1fr 1fr;gap:var(--s-7)}
-  .sticky{order:2;top:90px;height:calc(100vh - 120px);display:flex;flex-direction:column;justify-content:center;border:0}
+  .sticky{order:2;top:90px;height:calc(100vh - 120px);display:flex;flex-direction:column;justify-content:center;border:0;padding:var(--s-3) 0 var(--s-2)}
+  .wctx{margin-bottom:var(--s-2)}
   .steps{order:1}
+  .step{min-height:100vh;align-items:center;padding:var(--s-5) 0}
 }
 .arealist .row .t{display:flex;gap:var(--s-2);align-items:center}
 </style></head><body>
