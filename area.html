@@ -76,7 +76,7 @@ const rows0=P.filter(p=>p.areaSlug===slug&&p.bucket!=='extra');
 document.getElementById('cNome').textContent=A.nome; document.getElementById('nome').textContent=A.nome; document.getElementById('desc').textContent=DESC[slug]||'';
 document.getElementById('ey').innerHTML='<span class="dot" style="background:'+cor+'"></span> '+'R$ '+(A.bruto/orc*100).toFixed(0)+' de cada R$ 100 da prefeitura';
 let sub=null, mes=null, limite=8;
-const who=p=>p.bucket==='folha'?['folha','Salários dos servidores']:p.bucket==='iprev'?['iprev','Previdência dos servidores']:[p.docId,titulo(p.fav)];
+const who=p=>p.bucket==='folha'?['folha',(municipio.rotulos&&municipio.rotulos.folha)||'Salários dos servidores']:p.bucket==='iprev'?['iprev',(municipio.rotulos&&municipio.rotulos.previdenciaArvore)||'Previdência dos servidores']:[p.docId,titulo(p.fav)];
 const subs=[...new Set(rows0.map(p=>p.sub||'Não informada'))].map(s=>({s,v:rows0.filter(p=>(p.sub||'Não informada')===s).reduce((x,p)=>x+p.bruto,0)})).sort((a,b)=>b.v-a.v);
 const chart=echarts.init(document.getElementById('meses')); addEventListener('resize',()=>chart.resize());
 function filtrados(ignoraMes){ return rows0.filter(p=>(!sub||(p.sub||'Não informada')===sub)&&(ignoraMes||mes===null||p.mes===mes)); }

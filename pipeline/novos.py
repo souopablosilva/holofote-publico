@@ -26,13 +26,15 @@ def iso_de_rotulo(rotulo):
     return f"{int(ano):04d}-{int(mes):02d}-{int(dia):02d}"
 
 
-def gravar(raiz, ids, rotulo):
+def gravar(raiz, ids, rotulo, cfg=None):
     doc = {
         "atualizado_em": iso_de_rotulo(rotulo),
         "rotulo": rotulo,
         "ids": list(ids),
     }
-    destino = Path(raiz) / "data" / "novos.json"
+    from .saida import pasta_dados
+
+    destino = pasta_dados(raiz, cfg) / "novos.json"
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return doc
