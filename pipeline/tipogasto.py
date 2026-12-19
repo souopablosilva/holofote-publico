@@ -1,35 +1,15 @@
 """Tipo de gasto a partir do elemento da despesa e da descrição.
 
 Mesma ordem do `tipoGasto` em assets/lib.js. Nada de cidade ou fornecedor.
+As listas vêm de pipeline/regras.json.
 """
 import re
 import unicodedata
 
-_ELEMENTO = {
-    "18": "Bolsas",
-    "30": "Materiais",
-    "32": "Distribuição",
-    "35": "Consultoria",
-    "40": "Tecnologia",
-    "51": "Obras",
-    "52": "Equipamentos",
-    "71": "Dívida",
-}
+from .regras import TIPO_GASTO
 
-_TEXTO = (
-    ("Eventos", (
-        "show", "apresenta", "artist", "decora", "natal", "palco", "tenda",
-        "espetac", "festival", "atrac", "sonoriz", "ecad", "infla", "brinquedo",
-        "campeonato", "e-sport", "e sport",
-    )),
-    ("Alimentação", ("buffet", "coffee", "coffe")),
-    ("Locação de imóvel", (
-        "locacao de imovel", "locacao do imovel", "locacao de imoveis",
-    )),
-    ("Limpeza", ("limpeza", "lavanderia")),
-    ("Obras", ("demoli", "construc", "reforma", "manutenc", "conserva", "revitaliz")),
-    ("Transporte", ("transporte coletivo", "transporte escolar")),
-)
+_ELEMENTO = dict(TIPO_GASTO["elemento"])
+_TEXTO = tuple((nome, tuple(chaves)) for nome, chaves in TIPO_GASTO["texto"])
 
 
 def _sem_acento(texto):

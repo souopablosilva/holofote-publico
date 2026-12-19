@@ -1,0 +1,43 @@
+{
+  "schemaVersionPag": 1,
+  "buckets": ["fornecedor", "folha", "iprev", "extra"],
+  "familias": [
+    "pregao_eletronico",
+    "pregao_presencial",
+    "concorrencia",
+    "dispensa",
+    "inexigibilidade",
+    "nao_se_aplica",
+    "nao_informada"
+  ],
+  "ia": { "habilitada": false },
+  "rotulagem": { "habilitada": false },
+  "titulosIa": { "habilitada": true },
+  "rotulosPadrao": {
+    "previdencia": "Previdência municipal",
+    "previdenciaArvore": "Previdência dos servidores",
+    "folha": "Salários dos servidores",
+    "fornecedor": "Empresas e serviços",
+    "extra": "Fora do orçamento"
+  },
+  "tipoGasto": {
+    "elemento": {
+      "18": "Bolsas",
+      "30": "Materiais",
+      "32": "Distribuição",
+      "35": "Consultoria",
+      "40": "Tecnologia",
+      "51": "Obras",
+      "52": "Equipamentos",
+      "71": "Dívida"
+    },
+    "texto": [
+      ["Eventos", ["show", "apresenta", "artist", "decora", "natal", "palco", "tenda", "espetac", "festival", "atrac", "sonoriz", "ecad", "infla", "brinquedo", "campeonato", "e-sport", "e sport"]],
+      ["Alimentação", ["buffet", "coffee", "coffe"]],
+      ["Locação de imóvel", ["locacao de imovel", "locacao do imovel", "locacao de imoveis"]],
+      ["Limpeza", ["limpeza", "lavanderia"]],
+      ["Obras", ["demoli", "construc", "reforma", "manutenc", "conserva", "revitaliz"]],
+      ["Transporte", ["transporte coletivo", "transporte escolar"]]
+    ]
+  }
+}

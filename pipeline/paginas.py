@@ -704,7 +704,7 @@ def render_alerta(alerta, ctx):
 <title>{_e(titulo_pagina(titulo, cfg))}</title>
 {chr(10).join(metas)}
 <link rel="stylesheet" href="assets/app.css"></head><body>
-<main id="main" class="wrap gasto" data-pagamento="{_e(pid)}">
+<main id="main" class="wrap gasto" data-pagamento="{_e(pid)}" data-ano="{_e(ano_alerta) if ano_alerta else ""}">
 <nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="atencao.html">No holofote</a><span class="sep">›</span><b>Este gasto</b></nav>
 
 <section class="bloco" id="o-que">
@@ -777,12 +777,14 @@ def _carregar_json(caminho):
 
 def _pares_alertas(raiz, cfg):
     """O ano corrente sai de data/alertas.json. Os outros anos ficam em data/anos/."""
-    raiz = Path(raiz)
+    from .saida import pasta_dados
+
+    dados = pasta_dados(raiz, cfg)
     atual = str(cfg.get("exercicio") or "")
     pares = []
-    if (raiz / "data" / "alertas.json").is_file():
-        pares.append((raiz / "data" / "alertas.json", raiz / "data" / "pag.json"))
-    anos = raiz / "data" / "anos"
+    if (dados / "alertas.json").is_file():
+        pares.append((dados / "alertas.json", dados / "pag.json"))
+    anos = dados / "anos"
     if anos.is_dir():
         for pasta in sorted(p for p in anos.iterdir() if p.is_dir()):
             if pasta.name == atual:
@@ -800,17 +802,23 @@ def gerar(raiz, cfg):
     """
     from .titulos import carregar as carregar_titulos
 
+    from .saida import pasta_dados, raiz_publicacao
+
     raiz = Path(raiz)
+    pub = raiz_publicacao(raiz, cfg)
     overrides = ler(caminho_municipio(raiz, cfg))
-    pasta_alertas = raiz / "alertas"
-    pasta_gastos = raiz / "gastos"
+    pasta_alertas = pub / "alertas"
+    pasta_gastos = pub / "gastos"
     pasta_alertas.mkdir(parents=True, exist_ok=True)
     pasta_gastos.mkdir(parents=True, exist_ok=True)
     esperados_alertas = set()
     esperados_gastos = set()
-    titulos_doc = carregar_titulos(
-        raiz / ((cfg.get("ia") or {}).get("titulos") or "data/titulos_ia.json")
-    )
+    titulos_rel = (cfg.get("ia") or {}).get("titulos") or "data/titulos_ia.json"
+    titulos_path = Path(titulos_rel)
+    if not titulos_path.is_absolute():
+        candidato = pasta_dados(raiz, cfg) / Path(titulos_rel).name if str(titulos_rel).startswith("data/") else raiz / titulos_rel
+        titulos_path = candidato if candidato.is_file() else (raiz / titulos_rel)
+    titulos_doc = carregar_titulos(titulos_path)
     pncp = _indice_pncp(raiz, cfg)
     for caminho_alerta, caminho_pag in _pares_alertas(raiz, cfg):
         doc = _carregar_json(caminho_alerta)
@@ -864,8 +872,8 @@ def gerar(raiz, cfg):
             (pasta_gastos / gasto_nome).write_text(
                 render_alerta(principal, ctx), encoding="utf-8"
             )
-    doc_atual = _carregar_json(raiz / "data" / "alertas.json")
-    gravar_site(raiz, [a["id"] for a in (doc_atual.get("itens") or [])], overrides)
+    doc_atual = _carregar_json(pasta_dados(raiz, cfg) / "alertas.json")
+    gravar_site(raiz, [a["id"] for a in (doc_atual.get("itens") or [])], overrides, cfg)
     for antigo in pasta_alertas.glob("*.html"):
         if antigo.name not in esperados_alertas:
             antigo.unlink()

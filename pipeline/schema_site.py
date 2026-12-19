@@ -1,0 +1,158 @@
+"""Contrato dos JSON que o site estático lê."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from .regras import BUCKETS, FAMILIAS, SCHEMA_PAG
+
+CAMPOS_PAG = [
+    "id", "data", "desc", "areaSlug", "sub", "fav", "docId", "org",
+    "bruto", "descontos", "liquido", "mod", "fam", "proc", "bucket",
+    "prog", "acao", "nat", "fonte", "empenho",
+]
+
+
+class ContratoJsonErro(ValueError):
+    pass
+
+
+def _erro(arquivo, msg):
+    raise ContratoJsonErro(f"{arquivo}: {msg}")
+
+
+def _ler(caminho):
+    path = Path(caminho)
+    if not path.is_file():
+        raise ContratoJsonErro(f"{path}: arquivo ausente")
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ContratoJsonErro(f"{path}: JSON inválido ({exc})") from exc
+
+
+def validar_pag(doc, arquivo="pag.json"):
+    if not isinstance(doc, dict):
+        _erro(arquivo, "precisa ser um objeto")
+    if "schemaVersion" not in doc:
+        _erro(arquivo, 'falta o campo obrigatório "schemaVersion"')
+    if doc["schemaVersion"] != SCHEMA_PAG:
+        _erro(arquivo, f"schemaVersion {doc['schemaVersion']!r} não é {SCHEMA_PAG}")
+    for chave in ("fields", "dicts", "rows"):
+        if chave not in doc:
+            _erro(arquivo, f'falta o campo obrigatório "{chave}"')
+    if list(doc["fields"]) != CAMPOS_PAG:
+        _erro(arquivo, "fields não bate com o contrato de pag.json")
+    dicts = doc["dicts"]
+    if not isinstance(dicts, dict):
+        _erro(arquivo, "dicts precisa ser um objeto")
+    for nome in ("desc", "areaSlug", "area", "fav", "docId"):
+        if nome not in dicts or not isinstance(dicts[nome], list):
+            _erro(arquivo, f'dicts.{nome} precisa ser uma lista')
+    if not isinstance(doc["rows"], list):
+        _erro(arquivo, "rows precisa ser uma lista")
+    n = len(CAMPOS_PAG)
+    fam_i = CAMPOS_PAG.index("fam")
+    bucket_i = CAMPOS_PAG.index("bucket")
+    for i, row in enumerate(doc["rows"]):
+        if not isinstance(row, list) or len(row) != n:
+            _erro(arquivo, f"rows[{i}] precisa ter {n} colunas")
+        fam = row[fam_i]
+        bucket = row[bucket_i]
+        if not isinstance(fam, int) or not (0 <= fam < len(FAMILIAS)):
+            _erro(arquivo, f"rows[{i}].fam fora da lista de famílias")
+        if not isinstance(bucket, int) or not (0 <= bucket < len(BUCKETS)):
+            _erro(arquivo, f"rows[{i}].bucket fora da lista de buckets")
+    return True
+
+
+def validar_municipio(doc, arquivo="municipio.json"):
+    if not isinstance(doc, dict):
+        _erro(arquivo, "precisa ser um objeto")
+    for chave in ("id", "nome", "exercicio", "periodo", "portal", "textos", "anos"):
+        if chave not in doc:
+            _erro(arquivo, f'falta o campo obrigatório "{chave}"')
+    if not isinstance(doc["anos"], list) or not doc["anos"]:
+        _erro(arquivo, "anos precisa ser uma lista não vazia")
+    return True
+
+
+def validar_base(doc, arquivo="base.json"):
+    if not isinstance(doc, dict):
+        _erro(arquivo, "precisa ser um objeto")
+    for chave in ("cidade", "periodo", "orc", "totais", "blocos", "meses", "areas"):
+        if chave not in doc:
+            _erro(arquivo, f'falta o campo obrigatório "{chave}"')
+    for bucket in BUCKETS:
+        if bucket not in (doc.get("blocos") or {}):
+            _erro(arquivo, f'blocos.{bucket} ausente')
+    return True
+
+
+def validar_serie(doc, arquivo="serie.json"):
+    if not isinstance(doc, dict):
+        _erro(arquivo, "precisa ser um objeto")
+    for chave in ("exercicio", "anos", "totais"):
+        if chave not in doc:
+            _erro(arquivo, f'falta o campo obrigatório "{chave}"')
+    if not isinstance(doc["totais"], list) or not doc["totais"]:
+        _erro(arquivo, "totais precisa ser uma lista não vazia")
+    return True
+
+
+def validar_emp(doc, arquivo="emp.json"):
+    if not isinstance(doc, list):
+        _erro(arquivo, "precisa ser uma lista")
+    if doc:
+        item = doc[0]
+        for chave in ("id", "nome", "doc", "bruto", "n", "blocos"):
+            if chave not in item:
+                _erro(arquivo, f'item sem o campo "{chave}"')
+    return True
+
+
+def validar_alertas(doc, arquivo="alertas.json"):
+    if not isinstance(doc, dict):
+        _erro(arquivo, "precisa ser um objeto")
+    for chave in ("faixas", "regras", "itens"):
+        if chave not in doc:
+            _erro(arquivo, f'falta o campo obrigatório "{chave}"')
+    if not isinstance(doc["itens"], list):
+        _erro(arquivo, "itens precisa ser uma lista")
+    return True
+
+
+VALIDADORES = {
+    "pag.json": validar_pag,
+    "municipio.json": validar_municipio,
+    "base.json": validar_base,
+    "serie.json": validar_serie,
+    "emp.json": validar_emp,
+    "alertas.json": validar_alertas,
+}
+
+
+def validar_pasta(pasta):
+    pasta = Path(pasta)
+    erros = []
+    for nome, fn in VALIDADORES.items():
+        caminho = pasta / nome
+        try:
+            fn(_ler(caminho), str(caminho))
+        except ContratoJsonErro as exc:
+            erros.append(str(exc))
+    anos = pasta / "anos"
+    if anos.is_dir():
+        for pag in sorted(anos.glob("*/pag.json")):
+            try:
+                validar_pag(_ler(pag), str(pag))
+            except ContratoJsonErro as exc:
+                erros.append(str(exc))
+    return erros
+
+
+def validar_ou_sair(pasta):
+    erros = validar_pasta(pasta)
+    if erros:
+        raise SystemExit("Contrato JSON falhou:\n- " + "\n- ".join(erros))
+    return True

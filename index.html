@@ -10,9 +10,9 @@
 .hero h1{font-size:clamp(var(--fs-md),7.2vw,var(--fs-lg));line-height:1.1}
 .hero .tot{font-family:var(--display);font-weight:700;letter-spacing:-.03em;color:var(--brand)}
 .hero p{margin:var(--s-1) 0 0;color:var(--ink2)}
-.hero .acts{display:flex;gap:var(--s-2);flex-wrap:wrap;margin-top:var(--s-3)}
-.hero .acts .btn{min-height:44px;padding:0 var(--s-4);font-size:var(--fs-sm);white-space:nowrap}
-@media(max-width:480px){.hero .acts{flex-wrap:nowrap;gap:var(--s-2)}.hero .acts .btn{padding:0 var(--s-3)}}
+.hero .acts{display:flex;gap:var(--s-2);flex-wrap:nowrap;margin-top:var(--s-3)}
+.hero .acts .btn{min-height:44px;padding:0 var(--s-3);font-size:var(--fs-sm);white-space:nowrap}
+@media(min-width:481px){.hero .acts{flex-wrap:wrap}.hero .acts .btn{padding:0 var(--s-4)}}
 .dest{padding:var(--s-3)}
 .dest h2{font-size:var(--fs-sm);font-weight:700;letter-spacing:0;margin-bottom:var(--s-2)}
 .wl{display:grid;grid-template-columns:132px 1fr;gap:var(--s-3);align-items:center}

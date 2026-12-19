@@ -4,6 +4,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from .saida import pasta_dados, raiz_publicacao
+from .schema_site import validar_ou_sair
 from .adaptadores.registro import descobrir
 from .adaptadores.smarapd import sondar
 from .agregar import _pncp, montar
@@ -83,12 +85,12 @@ def _mapa_fornecedores(rows):
     return mapa
 
 
-def _anterior(por_ano, ano, raiz):
+def _anterior(por_ano, ano, raiz, cfg=None):
     from .historico import ler_resumos
 
     if (ano - 1) in por_ano:
         return _mapa_fornecedores(por_ano[ano - 1])
-    for res in ler_resumos(raiz):
+    for res in ler_resumos(raiz, cfg=cfg):
         if int(res.get("ano") or 0) == ano - 1:
             return {f["doc"]: f["bruto"] for f in res.get("fornecedores") or []}
     return {}
@@ -108,21 +110,21 @@ def _gravar_outros_anos(por_ano, cfg, raiz, rc):
         cfg_ano["_ano_partida"] = ano
         hist = regra_crescimento(
             rows, rc["crescimento_repentino"], cfg,
-            anterior=_anterior(por_ano, ano, raiz), ano_alvo=ano,
+            anterior=_anterior(por_ano, ano, raiz, cfg), ano_alvo=ano,
         )
         hist += regra_pico_eleitoral(rows, rc["pico_pre_eleitoral"], cfg)
         publicados, resumo = publicar(hist, cfg)
-        pasta = raiz / "data" / "anos" / str(ano)
+        pasta = pasta_dados(raiz, cfg) / "anos" / str(ano)
         montar(rows, cfg_ano, publicados, resumo, raiz, pasta=pasta, completo=False)
-        gravar_resumo(raiz, resumo_de(rows, cfg, ano))
+        gravar_resumo(raiz, resumo_de(rows, cfg, ano), cfg)
         print(f"  ano {ano}: {len(publicados)} alertas de histórico", flush=True)
 
 
-def _espelhar_ano(raiz, ano):
-    dest = raiz / "data" / "anos" / str(ano)
+def _espelhar_ano(raiz, ano, cfg=None):
+    dest = pasta_dados(raiz, cfg) / "anos" / str(ano)
     dest.mkdir(parents=True, exist_ok=True)
     for nome in ("base.json", "pag.json", "emp.json", "alertas.json"):
-        origem = raiz / "data" / nome
+        origem = pasta_dados(raiz, cfg) / nome
         if origem.is_file():
             shutil.copyfile(origem, dest / nome)
 
@@ -190,7 +192,7 @@ def executar(cfg, raiz=None):
         base_alertas = base_alertas + alertas_cruz
     base_alertas = base_alertas + regra_crescimento(
         atual, rc["crescimento_repentino"], cfg,
-        anterior=_anterior(por_ano, exercicio, raiz), ano_alvo=exercicio,
+        anterior=_anterior(por_ano, exercicio, raiz, cfg), ano_alvo=exercicio,
     )
     base_alertas = base_alertas + regra_pico_eleitoral(atual, rc["pico_pre_eleitoral"], cfg)
     publicados, resumo = publicar(base_alertas, cfg)
@@ -199,31 +201,34 @@ def executar(cfg, raiz=None):
         print(f"    {r['n']:4}  {r['id']}")
     print("Gerando JSON do site…", flush=True)
     totais = montar(atual, cfg, publicados, resumo, raiz)
-    regiao_path = raiz / "data" / "regiao.json"
+    dados = pasta_dados(raiz, cfg)
+    dados.mkdir(parents=True, exist_ok=True)
+    regiao_path = dados / "regiao.json"
     regiao_path.write_text(
         json.dumps(regiao_doc or {"habilitada": False}, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
     print(f"  regiao.json {regiao_path.stat().st_size}", flush=True)
-    diario_path = raiz / "data" / "diario.json"
+    diario_path = dados / "diario.json"
     diario_path.write_text(
         json.dumps(diario_doc or {"habilitada": False, "porPagamento": {}}, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
     print(f"  diario.json {diario_path.stat().st_size}", flush=True)
     resumo_atual = resumo_de(atual, cfg, exercicio)
-    gravar_resumo(raiz, resumo_atual)
-    _espelhar_ano(raiz, exercicio)
+    gravar_resumo(raiz, resumo_atual, cfg)
+    _espelhar_ano(raiz, exercicio, cfg)
     if so_exercicio():
-        resumos = [r for r in ler_resumos(raiz) if int(r.get("ano") or 0) != exercicio]
+        resumos = [r for r in ler_resumos(raiz, cfg=cfg) if int(r.get("ano") or 0) != exercicio]
         resumos.append(resumo_atual)
     else:
         resumos = [resumo_de(por_ano[ano], cfg, ano) for ano in sorted(por_ano)]
     publicar_serie(raiz, resumos, cfg)
-    print(f"  serie.json {(raiz / 'data' / 'serie.json').stat().st_size}", flush=True)
-    caminho_emp_anos = gravar_emp_anos(raiz, resumos)
+    print(f"  serie.json {(dados / 'serie.json').stat().st_size}", flush=True)
+    caminho_emp_anos = gravar_emp_anos(raiz, resumos, cfg)
     print(f"  emp_anos.json {caminho_emp_anos.stat().st_size}", flush=True)
     validar(pagamentos, cfg, totais)
+    validar_ou_sair(dados)
     try:
         from .marca import gerar as gerar_marca
         if gerar_marca(raiz, cfg.get("nome")):

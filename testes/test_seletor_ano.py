@@ -27,8 +27,10 @@ class SeletorAnoFonte(unittest.TestCase):
         self.assertNotIn("document.addEventListener('click'", js)
 
     def test_segmento_do_exercicio_atual_nao_leva_ano(self):
-        js = (RAIZ / "assets" / "lib.js").read_text(encoding="utf-8")
-        self.assertIn("if (ano === String(exercicioAtual)) url.searchParams.delete('ano');", js)
+        js = (RAIZ / "assets" / "estado-url.js").read_text(encoding="utf-8")
+        lib = (RAIZ / "assets" / "lib.js").read_text(encoding="utf-8")
+        self.assertIn("if (!alvo || alvo === atual) url.searchParams.delete('ano');", js)
+        self.assertIn("hrefDoAno(ano, exercicioAtual, location.href, { clearMes: true })", lib)
 
 
 @unittest.skipUnless(sync_playwright, "playwright não instalado")
