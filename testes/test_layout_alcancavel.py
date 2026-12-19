@@ -4,7 +4,9 @@ Parte de index.html, segue links internos (incluindo home-a-historia.html,
 home-c-sua-parte.html e páginas geradas em gastos/) e confere em 360, 768 e 1280 px:
 - nenhum .card visível mais estreito que o mínimo legível (200 px);
 - sem rolagem horizontal;
-- sem erro de JavaScript (pageerror).
+- sem erro de JavaScript (pageerror);
+- em 360 px, títulos e blocos de texto principais dentro de <main> ficam
+  a pelo menos 12 px das bordas esquerda e direita da viewport.
 
 Justificativa do mínimo de 200 px:
 Cada .card tem padding lateral (16 px + 16 px = 32 px) e conteúdo de leitura
@@ -12,6 +14,11 @@ Cada .card tem padding lateral (16 px + 16 px = 32 px) e conteúdo de leitura
 ou em grades multi-coluna (minmax(min(100%, 300px), 1fr)), um card legível ocupa
 ao menos 200 px; valores muito abaixo disso (como 34 px quando container-type:
 inline-size colapsa um flex item) indicam quebra de layout.
+
+Justificativa da margem lateral de 12 px em 360 px:
+.wrap usa padding horizontal de 16 px (--s-4). Títulos e parágrafos principais
+dentro de <main> devem respeitar essa faixa; 12 px é o piso da invariante
+(entre 12 e 16 px) para não colar o texto em x=0 ou x=360.
 """
 from collections import deque
 import threading
@@ -28,6 +35,12 @@ except ImportError:
 
 LARGURAS = (360, 768, 1280)
 MIN_CARD_PX = 200
+MIN_MARGEM_PX = 12
+LARGURA_MARGEM_PX = 360
+SELETOR_TEXTO_PRINCIPAL = (
+    "main h1, main h2, main h3, main p, main .eyebrow, main .lead, "
+    "main .olho, main .display, main .anc"
+)
 MAX_AMOSTRAS_POR_ROTA = {
     "/area.html": 1,
     "/empresa.html": 1,
@@ -179,6 +192,61 @@ class LayoutPaginasAlcancaveis(unittest.TestCase):
             page.close()
 
         self.assertFalse(falhas, "Falhas de layout nas páginas alcançáveis:\n" + "\n".join(falhas))
+
+    def test_margem_lateral_textos_principais_360(self):
+        falhas = []
+        page = self.browser.new_page(
+            viewport={"width": LARGURA_MARGEM_PX, "height": 900}
+        )
+        try:
+            for alvo in self.paginas:
+                resp = page.goto(self.base + alvo, wait_until="networkidle")
+                page.wait_for_timeout(150)
+                if not resp or resp.status != 200:
+                    falhas.append(
+                        f"[{LARGURA_MARGEM_PX}px] {alvo}: HTTP {resp.status if resp else 'sem resposta'}"
+                    )
+                    continue
+                apertados = page.evaluate(
+                    """({minMargem, seletor}) => {
+                      const vw = window.innerWidth;
+                      const saida = [];
+                      document.querySelectorAll(seletor).forEach(el => {
+                        if (el.closest('[hidden]')) return;
+                        const cs = getComputedStyle(el);
+                        if (cs.display === 'none' || cs.visibility === 'hidden') return;
+                        const txt = (el.textContent || '').trim();
+                        if (!txt) return;
+                        const r = el.getBoundingClientRect();
+                        if (r.width < 1 || r.height < 1) return;
+                        const esquerda = r.left;
+                        const direita = vw - r.right;
+                        if (esquerda < minMargem || direita < minMargem || r.left <= 0 || r.right >= vw) {
+                          saida.push({
+                            tag: el.tagName.toLowerCase(),
+                            cls: el.className || '',
+                            id: el.id || '',
+                            left: Math.round(r.left * 10) / 10,
+                            right: Math.round(r.right * 10) / 10,
+                            txt: txt.slice(0, 60),
+                          });
+                        }
+                      });
+                      return saida;
+                    }""",
+                    {"minMargem": MIN_MARGEM_PX, "seletor": SELETOR_TEXTO_PRINCIPAL},
+                )
+                if apertados:
+                    falhas.append(
+                        f"[{LARGURA_MARGEM_PX}px] {alvo}: texto principal a menos de {MIN_MARGEM_PX}px da borda: {apertados}"
+                    )
+        finally:
+            page.close()
+
+        self.assertFalse(
+            falhas,
+            "Margem lateral insuficiente nas páginas alcançáveis:\n" + "\n".join(falhas),
+        )
 
 
 if __name__ == "__main__":
