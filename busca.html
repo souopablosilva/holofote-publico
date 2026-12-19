@@ -2,52 +2,196 @@
 <title>Buscar</title><link rel="stylesheet" href="assets/app.css">
 <style>
 .hero{padding:var(--s-5) 0 var(--s-2)}
-.sbox{position:relative}.sbox input{padding-left:var(--s-7);min-height:56px;font-size:var(--fs-sm);border-radius:var(--r)}
+.sbox{position:relative}
+.sbox input{padding-left:var(--s-7);min-height:56px;font-size:var(--fs-sm);border-radius:var(--r)}
 .sbox svg{position:absolute;left:14px;top:17px;width:22px;height:22px;color:var(--ink3)}
 .res .big{font-size:clamp(var(--fs-lg),9vw,var(--fs-2xl))}
 #meses{height:150px}
-.pay{display:grid;grid-template-columns:1fr auto;gap:var(--s-1) var(--s-3);padding:var(--s-3) var(--s-1);border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
-.pay:hover{background:#fff}.pay .l{grid-column:1/-1}
+.filtro-tipo{margin:var(--s-4) 0 0}
+.filtro-tipo .rot{display:block;font-size:var(--fs-xs);font-weight:600;color:var(--brand);margin:0 0 var(--s-2)}
+.vazio-busca{margin:0}
+.vazio-busca p{margin:var(--s-2) 0 0}
+@media(min-width:760px){
+  .hero{padding-top:var(--s-6)}
+}
 </style></head><body>
 <main id="main" class="wrap">
 <div class="hero"><div class="eyebrow">Buscar</div><h1 class="display" style="font-size:clamp(var(--fs-md),6vw,var(--fs-xl))">Quanto a prefeitura gastou com…</h1>
 <div id="anosHost"></div></div>
-<div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" placeholder="merenda, asfalto, nome ou CNPJ" aria-label="Buscar nos pagamentos"></div>
+<div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" placeholder="salário, merenda, asfalto, nome ou CNPJ" aria-label="Buscar nos pagamentos"></div>
+<div class="filtro-tipo">
+  <span class="rot" id="tipoRot">Tipo de gasto</span>
+  <div class="chips" id="tipos" role="group" aria-labelledby="tipoRot">
+    <button type="button" class="chip" data-tipo="todos" aria-pressed="true">Todos</button>
+    <button type="button" class="chip" data-tipo="empresas" aria-pressed="false">Empresas</button>
+    <button type="button" class="chip" data-tipo="folha" aria-pressed="false">Folha e pessoal</button>
+  </div>
+</div>
 <p class="small muted" style="margin:var(--s-3) 0 var(--s-2)">Perguntas prontas</p>
 <div class="chips" id="prontas"></div>
 <div id="res" class="res" style="margin-top:var(--s-4)"></div>
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, brl, brlShort, brlInt, int, pct, corArea, MESES, MESES_LONGO, esc, titulo, tituloIa, carregarTitulosIa, cartao, metaCard, duasLinhas, tipoGasto, dataNum, montarAnosSegs, comAno } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, brl, brlShort, int, pct, MESES, MESES_LONGO, esc, titulo, tituloIa, carregarTitulosIa, cartao, metaCard, duasLinhas, tipoGasto, dataNum, montarAnosSegs, comAno } from './assets/lib.js';
+import { TIPOS, indexar, orcamentarios, buscarLista, quemRecebeu } from './assets/busca.js';
+
 const mun = await boot('buscar');
 tituloPagina('Buscar');
 montarAnosSegs('#anosHost', mun);
-const [b,P,titulos]=await Promise.all([load('base'),pagamentos(),carregarTitulosIa()]);
-const {iaOn, mapa: mapaTitulos}=titulos;
-const R0=P.filter(p=>p.bucket==='fornecedor');
-const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-R0.forEach(p=>p._t=norm(p.desc+' '+p.fav+' '+p.docId+' '+(p.acao||'')+' '+(p.prog||'')));
-const PR=mun.buscas;
-document.getElementById('prontas').innerHTML=PR.map((p,i)=>'<button class="chip" data-i="'+i+'" aria-pressed="false">'+p[0]+'</button>').join('');
-let ch; const q=document.getElementById('q');
-function buscar(rx,rot){
-  const re=new RegExp(rx); const L=R0.filter(p=>re.test(p._t)).sort((a,b)=>b.bruto-a.bruto);
-  const tot=L.reduce((s,p)=>s+p.bruto,0);
-  const el=document.getElementById('res');
-  if(!L.length){el.innerHTML='<div class="card"><b>Nada encontrado para “'+esc(rot)+'”.</b><p class="muted">Tente uma palavra mais curta, como “aliment” ou “obra”.</p></div>';return;}
-  const g=new Map(); L.forEach(p=>{const o=g.get(p.docId)||{id:p.docId,n:titulo(p.fav),v:0,c:0}; o.v+=p.bruto;o.c++;g.set(p.docId,o);}); const Q=[...g.values()].sort((a,b)=>b.v-a.v); const mx=Q[0].v;
-  const pm=new Array(12).fill(0); L.forEach(p=>pm[p.mes]+=p.bruto);
-  el.innerHTML='<div class="card"><div class="small muted">'+esc(rot)+'</div><div class="big num display">'+brlShort(tot)+'</div><p class="lead" style="margin:var(--s-1) 0 0">em <b>'+int(L.length)+' pagamentos</b> a '+int(Q.length)+(Q.length===1?' fornecedor.':' fornecedores.')+' Isso é <b>R$ '+(tot/b.orc.bruto*100).toFixed(2).replace('.',',')+'</b> de cada R$ 100 gastos pela prefeitura.</p><div id="meses"></div></div>'+
-  '<h2 class="display" style="margin-top:var(--s-5)">Quem recebeu</h2><div class="lista-cards">'+Q.slice(0,6).map(x=>cartao({href:comAno('empresa.html?id='+x.id), olho:'Empresa', titulo:esc(duasLinhas(x.n)), valor:brl(x.v), meta:pct(x.v/tot,0)+' · '+int(x.c)+' pagamentos', ir:'Ver empresa'})).join('')+'</div>'+
-  '<h2 class="display" style="margin-top:var(--s-5)">Maiores pagamentos</h2><div class="lista-cards">'+L.slice(0,6).map(p=>cartao({href:comAno('pagamento.html?id='+p.id), olho:esc(tipoGasto(p.nat, p.desc, p.area)), titulo:esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor:brl(p.bruto), meta:metaCard(titulo(p.fav), dataNum(p.data)), ir:'Ver pagamento'})).join('')+'</div>'+
-  '<p class="small muted">A busca olha a descrição do pagamento, a ação do orçamento, o nome e o CNPJ, só em pagamentos a empresas. Palavras parecidas podem trazer itens a mais.</p>';
-  ch?.dispose(); ch=echarts.init(document.getElementById('meses'));
-  ch.setOption({color:['#34445A','#A8703A','#7D6BA8'],grid:{left:4,right:4,top:14,bottom:22},xAxis:{type:'category',data:MESES,axisTick:{show:false},axisLine:{show:false}},yAxis:{show:false},tooltip:{trigger:'axis',formatter:a=>MESES_LONGO[a[0].dataIndex]+'<br><b>'+brlShort(a[0].value)+'</b>'},series:[{type:'bar',data:pm,barWidth:'60%',itemStyle:{color:'#34445A',borderRadius:[4,4,0,0]}}]});
+const [b, P, titulos] = await Promise.all([load('base'), pagamentos(), carregarTitulosIa()]);
+const {iaOn, mapa: mapaTitulos} = titulos;
+const R0 = indexar(orcamentarios(P));
+const PR = mun.buscas || [];
+document.getElementById('prontas').innerHTML = PR.map((p,i) => '<button type="button" class="chip" data-i="'+i+'" aria-pressed="false">'+esc(p[0])+'</button>').join('');
+
+const q = document.getElementById('q');
+let ch;
+let tipo = 'todos';
+let modo = null; // {consulta} ou {padrao, rotulo, p}
+let sincronizaUrl = false;
+
+function lerTipo(v) {
+  return TIPOS.includes(v) ? v : 'todos';
 }
-document.getElementById('prontas').onclick=e=>{const c=e.target.closest('[data-i]'); if(!c) return; document.querySelectorAll('#prontas .chip').forEach(x=>x.setAttribute('aria-pressed',x===c)); const p=PR[+c.dataset.i]; q.value=''; buscar(p[1],p[0]);};
-let t; q.oninput=()=>{clearTimeout(t); t=setTimeout(()=>{const v=norm(q.value.trim()); if(v.length<3) return; document.querySelectorAll('#prontas .chip').forEach(x=>x.setAttribute('aria-pressed','false')); buscar(v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'“'+q.value.trim()+'”');},250);};
-addEventListener('resize',()=>ch?.resize());
-const ini=new URLSearchParams(location.search).get('p'); document.querySelector('#prontas [data-i="'+(ini||0)+'"]').click();
-const qq=new URLSearchParams(location.search).get('q'); if(qq){ q.value=qq; q.dispatchEvent(new Event('input')); }
+
+function pintarTipos() {
+  document.querySelectorAll('#tipos .chip').forEach((c) => {
+    c.setAttribute('aria-pressed', c.dataset.tipo === tipo ? 'true' : 'false');
+  });
+}
+
+function syncUrl() {
+  if (!sincronizaUrl) return;
+  const url = new URL(location.href);
+  if (modo && modo.consulta) {
+    url.searchParams.set('q', modo.consulta);
+    url.searchParams.delete('p');
+  } else if (modo && modo.p != null) {
+    url.searchParams.set('p', String(modo.p));
+    url.searchParams.delete('q');
+  }
+  if (tipo && tipo !== 'todos') url.searchParams.set('tipo', tipo);
+  else url.searchParams.delete('tipo');
+  history.replaceState(null, '', url.pathname + url.search + url.hash);
+}
+
+function fraseQuem(Q, L) {
+  const nEmp = Q.filter((x) => x.empresa).length;
+  const nFolha = Q.filter((x) => x.id === 'folha').length;
+  const nPrev = Q.filter((x) => x.id === 'iprev').length;
+  const partes = [];
+  if (nEmp) partes.push(nEmp === 1 ? '1 empresa' : int(nEmp) + ' empresas');
+  if (nFolha) partes.push('folha e pessoal');
+  if (nPrev) partes.push('previdência');
+  if (!partes.length) return int(L.length) + ' pagamentos';
+  if (partes.length === 1) return partes[0];
+  if (partes.length === 2) return partes[0] + ' e ' + partes[1];
+  return partes.slice(0, -1).join(', ') + ' e ' + partes[partes.length - 1];
+}
+
+function agrupar(L) {
+  const g = new Map();
+  L.forEach((p) => {
+    const w = quemRecebeu(p);
+    const o = g.get(w.id) || { id: w.id, n: w.empresa ? titulo(w.nome) : w.nome, v: 0, c: 0, olho: w.olho, empresa: w.empresa, pagId: p.id };
+    o.v += p.bruto;
+    o.c++;
+    if (p.bruto >= (o.maior || 0)) { o.maior = p.bruto; o.pagId = p.id; }
+    g.set(w.id, o);
+  });
+  return [...g.values()].sort((a, b) => b.v - a.v);
+}
+
+function mostrarVazio(rot) {
+  const el = document.getElementById('res');
+  const dica = tipo === 'todos'
+    ? 'Tente salário, merenda, asfalto ou o nome de uma empresa.'
+    : 'Nada neste tipo de gasto. Toque em Todos para ver o restante.';
+  el.innerHTML = '<div class="card vazio-busca"><b>Nada encontrado para “'+esc(rot)+'”.</b><p class="muted">'+dica+'</p></div>';
+  ch?.dispose();
+  ch = null;
+}
+
+function buscar() {
+  if (!modo) return;
+  const rotulo = modo.rotulo;
+  const L = buscarLista(R0, { consulta: modo.consulta, padrao: modo.padrao, tipo });
+  const el = document.getElementById('res');
+  if (!L.length) { mostrarVazio(rotulo.replace(/^“|”$/g, '')); return; }
+  const tot = L.reduce((s, p) => s + p.bruto, 0);
+  const Q = agrupar(L);
+  const pm = new Array(12).fill(0);
+  L.forEach((p) => { pm[p.mes] += p.bruto; });
+  const deCada100 = (tot / b.orc.bruto * 100).toFixed(2).replace('.', ',');
+  el.innerHTML = '<div class="card"><div class="small muted">'+esc(rotulo)+'</div><div class="big num display">'+brlShort(tot)+'</div><p class="lead" style="margin:var(--s-1) 0 0">em <b>'+int(L.length)+' pagamentos</b> · '+esc(fraseQuem(Q, L))+'. Isso é <b>R$ '+deCada100+'</b> de cada R$ 100 gastos pela prefeitura.</p><div id="meses"></div></div>'+
+    '<h2 class="display" style="margin-top:var(--s-5)">Quem recebeu</h2><div class="lista-cards">'+Q.slice(0,6).map((x) => {
+      const href = x.empresa ? comAno('empresa.html?id='+x.id) : comAno('pagamento.html?id='+x.pagId);
+      const ir = x.empresa ? 'Ver empresa' : 'Ver pagamento';
+      return cartao({ href, olho: esc(x.olho), titulo: esc(duasLinhas(x.n)), valor: brl(x.v), meta: pct(x.v/tot,0)+' · '+int(x.c)+' pagamentos', ir });
+    }).join('')+'</div>'+
+    '<h2 class="display" style="margin-top:var(--s-5)">Maiores pagamentos</h2><div class="lista-cards">'+L.slice(0,6).map((p) => cartao({ href: comAno('pagamento.html?id='+p.id), olho: esc(tipoGasto(p.nat, p.desc, p.area)), titulo: esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor: brl(p.bruto), meta: metaCard(titulo(p.fav), dataNum(p.data)), ir: 'Ver pagamento' })).join('')+'</div>'+
+    '<p class="small muted">A busca olha a descrição, a natureza da despesa, a área, o nome e o CNPJ. Entram pagamentos a empresas, folha e pessoal e previdência. O que fica fora do orçamento não entra neste total. Palavras do dia a dia, como salário, são ligadas aos termos do orçamento.</p>';
+  ch?.dispose();
+  ch = echarts.init(document.getElementById('meses'));
+  ch.setOption({ color: ['#34445A','#A8703A','#7D6BA8'], grid: { left: 4, right: 4, top: 14, bottom: 22 }, xAxis: { type: 'category', data: MESES, axisTick: { show: false }, axisLine: { show: false } }, yAxis: { show: false }, tooltip: { trigger: 'axis', formatter: (a) => MESES_LONGO[a[0].dataIndex]+'<br><b>'+brlShort(a[0].value)+'</b>' }, series: [{ type: 'bar', data: pm, barWidth: '60%', itemStyle: { color: '#34445A', borderRadius: [4,4,0,0] } }] });
+}
+
+function aplicarConsulta(texto) {
+  const bruto = String(texto || '').trim();
+  if (bruto.length < 3) return;
+  modo = { consulta: bruto, rotulo: '“'+bruto+'”' };
+  document.querySelectorAll('#prontas .chip').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+  syncUrl();
+  buscar();
+}
+
+function aplicarPronta(i) {
+  const p = PR[i];
+  if (!p) return;
+  modo = { padrao: p[1], rotulo: p[0], p: i };
+  q.value = '';
+  document.querySelectorAll('#prontas .chip').forEach((x) => x.setAttribute('aria-pressed', +x.dataset.i === i ? 'true' : 'false'));
+  syncUrl();
+  buscar();
+}
+
+document.getElementById('tipos').onclick = (e) => {
+  const c = e.target.closest('[data-tipo]');
+  if (!c) return;
+  tipo = lerTipo(c.dataset.tipo);
+  pintarTipos();
+  syncUrl();
+  buscar();
+};
+
+document.getElementById('prontas').onclick = (e) => {
+  const c = e.target.closest('[data-i]');
+  if (!c) return;
+  aplicarPronta(+c.dataset.i);
+};
+
+let t;
+q.oninput = () => {
+  clearTimeout(t);
+  t = setTimeout(() => aplicarConsulta(q.value), 250);
+};
+
+addEventListener('resize', () => ch?.resize());
+
+const params = new URLSearchParams(location.search);
+tipo = lerTipo(params.get('tipo'));
+pintarTipos();
+const qq = params.get('q');
+const pp = params.get('p');
+if (qq) {
+  q.value = qq;
+  aplicarConsulta(qq);
+} else if (pp != null && PR[+pp]) {
+  aplicarPronta(+pp);
+} else if (PR.length) {
+  aplicarPronta(0);
+}
+sincronizaUrl = true;
+if (qq || (pp != null && PR[+pp]) || tipo !== 'todos') syncUrl();
 </script></body></html>

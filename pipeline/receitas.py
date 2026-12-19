@@ -154,8 +154,10 @@ def _modulo_fonte(cfg):
     return None
 
 
-def _ler_serie_anterior(raiz):
-    caminho = Path(raiz) / "data" / "serie.json"
+def _ler_serie_anterior(raiz, cfg=None):
+    from .saida import pasta_dados
+
+    caminho = pasta_dados(raiz, cfg) / "serie.json"
     if not caminho.is_file():
         return []
     try:
@@ -179,7 +181,7 @@ def coletar(cfg, raiz, totais):
     """Busca no adaptador, reaproveita anos anteriores na semana e monta o bloco."""
     from .historico import anos_configurados, so_exercicio
 
-    anteriores = {int(r["ano"]): r for r in _ler_serie_anterior(raiz) if r.get("ano")}
+    anteriores = {int(r["ano"]): r for r in _ler_serie_anterior(raiz, cfg) if r.get("ano")}
     buscados = []
     mod = _modulo_fonte(cfg)
     fn = getattr(mod, "receitas", None) if mod else None

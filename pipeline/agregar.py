@@ -6,6 +6,8 @@ from datetime import datetime
 from pathlib import Path
 
 from .numeros import data_obj, digitos
+from .regras import BUCKETS, FAMILIAS, SCHEMA_PAG, rotulos_municipio
+from .saida import pasta_dados
 
 CORES = {
     "educacao": "#2B4C7E", "saude": "#B86E2A", "administracao": "#565A63", "urbanismo": "#C9A35C",
@@ -41,8 +43,7 @@ DESCRICOES = {
     "ciencia-e-tecnologia": "Ciência e tecnologia.",
     "comunicacoes": "Comunicações.",
 }
-FAMILIAS = ["pregao_eletronico", "pregao_presencial", "concorrencia", "dispensa", "inexigibilidade", "nao_se_aplica", "nao_informada"]
-BUCKETS = ["fornecedor", "folha", "iprev", "extra"]
+# BUCKETS e FAMILIAS vêm de pipeline/regras.json
 BUSCAS_PADRAO = [
     ["Merenda e alimentação", "merenda|alimentacao escolar|generos alimenticios|hortifruti"],
     ["Remédios", "medicament|farmac"],
@@ -150,7 +151,12 @@ def _empacotar(pagamentos):
     dicionarios = {k: c.valores for k, c in cols.items()}
     dicionarios["areaSlug"] = areas.valores
     dicionarios["area"] = nomes
-    return {"fields": campos, "dicts": dicionarios, "rows": linhas}
+    return {
+        "schemaVersion": SCHEMA_PAG,
+        "fields": campos,
+        "dicts": dicionarios,
+        "rows": linhas,
+    }
 
 
 def _empresas(pagamentos, cfg):
@@ -270,7 +276,7 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz, pasta=None, comple
         if p["bucket"] == "folha":
             quem = ("folha", "Salários dos servidores")
         elif p["bucket"] == "iprev":
-            quem = ("iprev", "Previdência dos servidores (IPREV)")
+            quem = ("iprev", rotulos_municipio(cfg)["previdenciaArvore"])
         else:
             quem = (p["doc"], p["nome"])
         tree[p["area_slug"]][p["sub"]][quem] += p["bruto"]
@@ -438,10 +444,12 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz, pasta=None, comple
         "buscas": cfg.get("buscas") or BUSCAS_PADRAO,
         "excluirRanking": excluir,
         "receita": receita,
+        "rotulos": rotulos_municipio(cfg),
     }
     ia_cfg = cfg.get("ia") or {}
+    from .regras import PADRAO_TITULOS_IA
     municipio["ia"] = {
-        "habilitada": bool(ia_cfg.get("habilitada", True)),
+        "habilitada": bool(ia_cfg.get("habilitada", PADRAO_TITULOS_IA.get("habilitada"))),
         "titulos": ia_cfg.get("titulos") or "data/titulos_ia.json",
     }
     pncp = _pncp((cfg.get("fonte") or {}).get("pncp") if eh_atual else None)
@@ -488,7 +496,7 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz, pasta=None, comple
         },
         "qualidade": {"empenhosAmbiguos": sum(1 for p in pagamentos if p.get("ambiguo"))},
     }
-    saida = Path(pasta) if pasta else Path(raiz) / "data"
+    saida = Path(pasta) if pasta else pasta_dados(raiz, cfg)
     saida.mkdir(parents=True, exist_ok=True)
 
     def gravar(nome_arq, obj):
@@ -513,11 +521,11 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz, pasta=None, comple
         gravar("proc.json", pncp["proc"])
     from .novos import diferenca, gravar as gravar_novos, ids_de
     from .paginas import gerar as gerar_paginas
-    anteriores = ids_de(Path(raiz) / "data" / "alertas.json") if completo else None
+    anteriores = ids_de(pasta_dados(raiz, cfg) / "alertas.json") if completo else None
     gravar("alertas.json", doc_alertas)
     if completo:
         novos_ids = diferenca(anteriores, [a["id"] for a in alertas_pub])
-        gravar_novos(raiz, novos_ids, sinc)
+        gravar_novos(raiz, novos_ids, sinc, cfg)
         print(f"  novos desta semana {len(novos_ids)}", flush=True)
         n_paginas = gerar_paginas(raiz, cfg)
         print(f"  páginas de alerta {n_paginas}", flush=True)

@@ -336,6 +336,7 @@ class GeracaoNoDisco(unittest.TestCase):
             n = gerar(raiz, _cfg())
             self.assertEqual(n, 1)
             html = (raiz / "gastos" / "9.html").read_text(encoding="utf-8")
+            self.assertIn('data-ano="2026"', html)
             self.assertIn("Explicação insuficiente", html)
             self.assertIn("33267/2025", html)
             self.assertIn("No holofote", html)

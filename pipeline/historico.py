@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .agregar import CORES, _cor, _dias, _rotulo_periodo
 from .numeros import data_obj
+from .saida import pasta_dados
 
 MESES_PRE_PADRAO = (7, 8, 9)
 
@@ -184,8 +185,8 @@ def resumo_de(pagamentos, cfg, ano):
     }
 
 
-def ler_resumos(raiz, pular=None):
-    pasta = Path(raiz) / "data" / "anos"
+def ler_resumos(raiz, pular=None, cfg=None):
+    pasta = pasta_dados(raiz, cfg) / "anos"
     if not pasta.is_dir():
         return []
     saida = []
@@ -197,8 +198,8 @@ def ler_resumos(raiz, pular=None):
     return saida
 
 
-def gravar_resumo(raiz, resumo):
-    pasta = Path(raiz) / "data" / "anos" / str(resumo["ano"])
+def gravar_resumo(raiz, resumo, cfg=None):
+    pasta = pasta_dados(raiz, cfg) / "anos" / str(resumo["ano"])
     pasta.mkdir(parents=True, exist_ok=True)
     caminho = pasta / "resumo.json"
     caminho.write_text(json.dumps(resumo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -227,13 +228,13 @@ def emp_anos_de(resumos):
     return saida
 
 
-def gravar_emp_anos(raiz, resumos=None):
+def gravar_emp_anos(raiz, resumos=None, cfg=None):
     """Índice leve para o filtro de ano na página do fornecedor."""
     raiz = Path(raiz)
     if resumos is None:
-        resumos = ler_resumos(raiz)
+        resumos = ler_resumos(raiz, cfg=cfg)
     doc = emp_anos_de(resumos)
-    caminho = raiz / "data" / "emp_anos.json"
+    caminho = pasta_dados(raiz, cfg) / "emp_anos.json"
     caminho.parent.mkdir(parents=True, exist_ok=True)
     caminho.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return caminho
@@ -371,15 +372,15 @@ def montar_serie(resumos, cfg):
     }
 
 
-def gravar_serie(raiz, serie):
-    caminho = Path(raiz) / "data" / "serie.json"
+def gravar_serie(raiz, serie, cfg=None):
+    caminho = pasta_dados(raiz, cfg) / "serie.json"
     caminho.parent.mkdir(parents=True, exist_ok=True)
     caminho.write_text(json.dumps(serie, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return caminho
 
 
-def anotar_municipio(raiz, serie):
-    path = Path(raiz) / "data" / "municipio.json"
+def anotar_municipio(raiz, serie, cfg=None):
+    path = pasta_dados(raiz, cfg) / "municipio.json"
     if not path.is_file():
         return
     mun = json.loads(path.read_text(encoding="utf-8"))
@@ -405,6 +406,6 @@ def publicar_serie(raiz, resumos, cfg):
 
     serie = montar_serie(resumos, cfg)
     anexar(serie, cfg, raiz)
-    gravar_serie(raiz, serie)
-    anotar_municipio(raiz, serie)
+    gravar_serie(raiz, serie, cfg)
+    anotar_municipio(raiz, serie, cfg)
     return serie

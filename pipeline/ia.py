@@ -16,13 +16,14 @@ import urllib.request
 from pathlib import Path
 
 from .funcoes import dobrar
+from .regras import PADRAO_IA as _PADRAO_IA_REGRAS
 
 PROMPT_VERSAO = "classificacao-objeto-v1"
 PROMPT_ARQUIVO = Path(__file__).resolve().parent / "prompts" / "classificacao-objeto-v1.txt"
 VERSAO_ESQUEMA = 1
 
 PADRAO_IA = {
-    "habilitada": False,
+    "habilitada": bool(_PADRAO_IA_REGRAS.get("habilitada")),
     "modo": "arquivo",
     "lote": 40,
     "min_centavos": 500000,

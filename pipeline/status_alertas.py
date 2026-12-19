@@ -88,8 +88,10 @@ def documento_site(ids, overrides):
     return {"versao": 1, "legenda": legenda(), "itens": itens}
 
 
-def gravar_site(raiz, ids, overrides):
-    destino = Path(raiz) / "data" / "status-alertas.json"
+def gravar_site(raiz, ids, overrides, cfg=None):
+    from .saida import pasta_dados
+
+    destino = pasta_dados(raiz, cfg) / "status-alertas.json"
     destino.parent.mkdir(parents=True, exist_ok=True)
     doc = documento_site(ids, overrides)
     destino.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

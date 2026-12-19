@@ -180,7 +180,9 @@ def agrupar_gastos(itens, faixas=None):
 def titulo_do_gasto(cfg, pagamento_id, desc, doc=None, raiz=None):
     """Respeita ia.habilitada. Sem título no arquivo, usa a descrição limpa."""
     ia = (cfg or {}).get("ia") or {}
-    if not ia.get("habilitada", True):
+    from .regras import PADRAO_TITULOS_IA
+
+    if not ia.get("habilitada", PADRAO_TITULOS_IA.get("habilitada")):
         return titulo_limpo(desc)
     if doc is None:
         caminho = ia.get("titulos") or "data/titulos_ia.json"
@@ -188,7 +190,9 @@ def titulo_do_gasto(cfg, pagamento_id, desc, doc=None, raiz=None):
         if raiz is not None and not path.is_absolute():
             path = Path(raiz) / path
         doc = carregar(path)
-    if not doc.get("habilitada", True):
+    from .regras import PADRAO_TITULOS_IA
+
+    if not doc.get("habilitada", PADRAO_TITULOS_IA.get("habilitada")):
         return titulo_limpo(desc)
     mapa = doc.get("por_pagamento") or {}
     achado = mapa.get(str(pagamento_id))
