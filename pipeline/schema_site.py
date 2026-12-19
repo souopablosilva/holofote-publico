@@ -89,6 +89,47 @@ def validar_base(doc, arquivo="base.json"):
     return True
 
 
+def _validar_receitas(doc, arquivo):
+    receitas = doc.get("receitas")
+    if receitas is None:
+        return
+    if not isinstance(receitas, list):
+        _erro(arquivo, "receitas precisa ser uma lista")
+    for i, rec in enumerate(receitas):
+        if not isinstance(rec, dict):
+            _erro(arquivo, f"receitas[{i}] precisa ser um objeto")
+        if "ano" not in rec:
+            _erro(arquivo, f'receitas[{i}] sem o campo "ano"')
+        if rec.get("disponivel") is False:
+            continue
+        for chave in ("arrecadado", "previsto", "inicio", "fim", "fonte"):
+            if chave not in rec:
+                _erro(arquivo, f'receitas[{i}] sem o campo "{chave}"')
+        if not isinstance(rec["arrecadado"], int) or not isinstance(rec["previsto"], int):
+            _erro(arquivo, f"receitas[{i}] arrecadado e previsto precisam ser inteiros em centavos")
+
+
+def _validar_comparativo(doc, arquivo):
+    comparativo = doc.get("comparativo")
+    if comparativo is None:
+        return
+    if not isinstance(comparativo, list):
+        _erro(arquivo, "comparativo precisa ser uma lista")
+    for i, linha in enumerate(comparativo):
+        if not isinstance(linha, dict):
+            _erro(arquivo, f"comparativo[{i}] precisa ser um objeto")
+        for chave in ("ano", "gasto"):
+            if chave not in linha:
+                _erro(arquivo, f'comparativo[{i}] sem o campo "{chave}"')
+        if linha.get("disponivel") is False:
+            continue
+        for chave in ("arrecadado", "arrecadado_no_corte", "saldo"):
+            if chave not in linha:
+                _erro(arquivo, f'comparativo[{i}] sem o campo "{chave}"')
+        if linha["saldo"] != linha["arrecadado_no_corte"] - linha["gasto"]:
+            _erro(arquivo, f"comparativo[{i}] saldo não bate com arrecadado_no_corte − gasto")
+
+
 def validar_serie(doc, arquivo="serie.json"):
     if not isinstance(doc, dict):
         _erro(arquivo, "precisa ser um objeto")
@@ -97,6 +138,8 @@ def validar_serie(doc, arquivo="serie.json"):
             _erro(arquivo, f'falta o campo obrigatório "{chave}"')
     if not isinstance(doc["totais"], list) or not doc["totais"]:
         _erro(arquivo, "totais precisa ser uma lista não vazia")
+    _validar_receitas(doc, arquivo)
+    _validar_comparativo(doc, arquivo)
     return True
 
 

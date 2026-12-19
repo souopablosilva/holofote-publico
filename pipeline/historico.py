@@ -402,7 +402,10 @@ def anotar_municipio(raiz, serie, cfg=None):
 
 
 def publicar_serie(raiz, resumos, cfg):
+    from .receitas import anexar
+
     serie = montar_serie(resumos, cfg)
+    anexar(serie, cfg, raiz)
     gravar_serie(raiz, serie, cfg)
     anotar_municipio(raiz, serie, cfg)
     return serie

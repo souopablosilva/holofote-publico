@@ -123,3 +123,14 @@ class PipelinePaulinia(unittest.TestCase):
             [t["ano"] for t in serie["totais"]],
             cfg["exercicios"],
         )
+        self.assertEqual([r["ano"] for r in serie["receitas"]], cfg["exercicios"])
+        self.assertTrue(all(r.get("disponivel") and r.get("fonte") for r in serie["receitas"]))
+        esperado_rec = cfg["esperado"]["receitas"]
+        for rec in serie["receitas"]:
+            bloco = esperado_rec[str(rec["ano"])]
+            self.assertEqual(rec["arrecadado"], bloco["arrecadado_centavos"])
+            self.assertEqual(rec["previsto"], bloco["previsto_centavos"])
+        por_gasto = {t["ano"]: t["orc"] for t in serie["totais"]}
+        for linha in serie["comparativo"]:
+            self.assertEqual(linha["gasto"], por_gasto[linha["ano"]])
+            self.assertEqual(linha["saldo"], linha["arrecadado_no_corte"] - linha["gasto"])

@@ -261,6 +261,50 @@
         "seguranca_centavos": 11787186836,
         "fonte": "Portal da Transparência de Paulínia, visão Despesas de Pagamentos, exercício 2025"
       }
+    },
+    "receitas": {
+      "2021": {
+        "arrecadado_centavos": 162372701505,
+        "previsto_centavos": 164904715000,
+        "inicio": 20210104,
+        "fim": 20211231,
+        "fonte": "Portal da Transparência de Paulínia, visão Receita Analítica, exercício 2021"
+      },
+      "2022": {
+        "arrecadado_centavos": 186829315489,
+        "previsto_centavos": 189928312000,
+        "inicio": 20220103,
+        "fim": 20221230,
+        "fonte": "Portal da Transparência de Paulínia, visão Receita Analítica, exercício 2022"
+      },
+      "2023": {
+        "arrecadado_centavos": 202586210749,
+        "previsto_centavos": 242740300000,
+        "inicio": 20230102,
+        "fim": 20231229,
+        "fonte": "Portal da Transparência de Paulínia, visão Receita Analítica, exercício 2023"
+      },
+      "2024": {
+        "arrecadado_centavos": 252409145939,
+        "previsto_centavos": 258493873650,
+        "inicio": 20240102,
+        "fim": 20241231,
+        "fonte": "Portal da Transparência de Paulínia, visão Receita Analítica, exercício 2024"
+      },
+      "2025": {
+        "arrecadado_centavos": 264858244018,
+        "previsto_centavos": 288271630615,
+        "inicio": 20250101,
+        "fim": 20251231,
+        "fonte": "Portal da Transparência de Paulínia, visão Receita Analítica, exercício 2025"
+      },
+      "2026": {
+        "arrecadado_centavos": 255324559012,
+        "previsto_centavos": 311946150000,
+        "inicio": 20260102,
+        "fim": 20261217,
+        "fonte": "Portal da Transparência de Paulínia, visão Receita Analítica, exercício 2026"
+      }
     }
   }
 }
