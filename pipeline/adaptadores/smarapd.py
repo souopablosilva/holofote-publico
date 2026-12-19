@@ -22,6 +22,9 @@ ALVOS = (
     ("empenho", ("empenho analitico",)),
 )
 
+# Receita não entra em ALVOS: município sem essa visão continua publicando o gasto.
+PISTAS_RECEITA = ("receita analitica", "receitas analiticas")
+
 
 def _dobrar(s):
     import unicodedata
@@ -80,6 +83,17 @@ def _andar(no, saida):
             _andar(item, saida)
 
 
+def _visao_receita(itens, fonte=None):
+    forcar = ((fonte or {}).get("visoes") or {}).get("receitas")
+    if forcar:
+        return {"chave": forcar["chave"], "visao": forcar["visao"], "titulo": "receitas"}
+    for item in itens:
+        titulo = _dobrar(item["titulo"])
+        if any(p in titulo for p in PISTAS_RECEITA):
+            return item
+    return None
+
+
 def descobrir(url):
     origem = _origem(url)
     menu = _abrir(origem + "/paiportalserver/MenuPortal", origem, timeout=60)
@@ -92,6 +106,9 @@ def descobrir(url):
             if any(p in titulo for p in pistas):
                 achados[chave] = item
                 break
+    receita = _visao_receita(itens)
+    if receita:
+        achados["receitas"] = receita
     return origem, achados, itens
 
 
@@ -250,3 +267,48 @@ def pagamentos(cfg, raiz):
     if not (cfg.get("fonte") or {}).get("url"):
         raise SystemExit("fonte.url é obrigatória para o adaptador smarapd.")
     return de_smarapd(buscar(cfg, raiz), cfg)
+
+
+def receitas(cfg, raiz):
+    """Arrecadação orçamentária por exercício. Cache em cache/<id>/receitas-<ano>.json.
+
+    Sem a visão no menu, devolve lista vazia: o gasto segue publicado e a
+    tela de comparar anos mostra o estado indisponível.
+    """
+    from pipeline.historico import anos_para_buscar
+    from pipeline.receitas import agregar_visao
+
+    fonte = cfg.get("fonte") or {}
+    if not fonte.get("url"):
+        raise SystemExit("fonte.url é obrigatória para o adaptador smarapd.")
+    cache = Path(raiz) / "cache" / cfg["id"]
+    cache.mkdir(parents=True, exist_ok=True)
+    anos = anos_para_buscar(cfg)
+    destinos = {y: cache / f"receitas-{y}.json" for y in anos}
+    faltam = [y for y, dest in destinos.items() if not _cache_pronto(dest)]
+    visao = None
+    origem = fonte["url"].rstrip("/")
+    if faltam:
+        origem, achados, itens = descobrir(fonte["url"])
+        visao = _visao_receita(itens, fonte) or achados.get("receitas")
+        if not visao:
+            print("  receitas: o menu do portal não tem Receita Analítica", flush=True)
+            return []
+        baixou = False
+        for ano in anos:
+            dest = destinos[ano]
+            if _cache_pronto(dest):
+                print(f"  cache {dest.name}", flush=True)
+                continue
+            if baixou:
+                time.sleep(2)
+            _baixar_um(origem, visao, ano, dest)
+            baixou = True
+    saida = []
+    for ano in anos:
+        dest = destinos[ano]
+        if not _cache_pronto(dest):
+            continue
+        valores = json.loads(dest.read_text(encoding="utf-8")).get("Valores") or []
+        saida.append(agregar_visao(valores, ano, cfg))
+    return saida

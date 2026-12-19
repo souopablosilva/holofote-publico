@@ -93,6 +93,8 @@ O site lê `data/municipio.json` (identidade e textos), `data/base.json` (agrega
 
 `esperado` na config é opcional. Se existir, o pipeline para quando os totais não batem. `exercicios` é a lista de anos. Sem ela, vale só `exercicio`. Cada ano em `esperado.anos` traz os totais e `fonte`, o texto de onde o número foi tirado. O ano de `exercicio` continua no bloco de cima, também com `fonte`. O site grava um JSON por ano em `data/anos/<ano>/` e a série leve em `data/serie.json`. A home abre no ano de `exercicio`. `eleicoes` marca os anos e os meses anteriores à eleição; sem essa lista, a tendência não marca eleição. A atualização semanal define `ONDEFOI_SO_EXERCICIO=1` e só rebusca o ano corrente. Os outros anos ficam no cache e em `data/anos/`.
 
+No SMARAPD, a mesma série ganha a arrecadação orçamentária da visão Receita Analítica (`data/serie.json`, campos `receitas` e `comparativo`). Extraorçamentário fica de fora, como no gasto comparado. Sem essa visão, a página Comparar anos mostra o estado indisponível e não inventa número. `esperado.receitas` confere o arrecadado de cada ano quando a config declara esses totais.
+
 ## Alertas
 
 A tela `atencao.html` lista pagamentos que merecem explicação. A linguagem é de pergunta, nunca de fraude. Cada alerta tem uma página estável em `alertas/<id>.html` (o id é `regra-pagamento`), com título e descrição Open Graph para o preview no WhatsApp e no X. A página mostra o porquê, as camadas que dispararam, o pagamento, a empresa e o link da origem. O botão "Pedir explicação" copia um pedido da Lei 12.527/2011 e abre o e-SIC configurado em `lai.url`. O site não coleta nome, e-mail nem CPF. O prazo legal, na própria página: 20 dias, prorrogáveis por mais 10.

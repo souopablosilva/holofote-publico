@@ -183,6 +183,7 @@ class Site(unittest.TestCase):
                         page.wait_for_timeout(300)
                     if nome == "tendencia":
                         self.assertEqual(page.locator(".ano-bar, #anoSel").count(), 0)
+                        page.get_by_text("Arrecadação e gastos").first.wait_for(timeout=5000)
                         page.get_by_text("Eleição municipal").first.wait_for(timeout=5000)
                         page.get_by_text("Fonte:").first.wait_for(timeout=5000)
                         self.assertNotIn("por morador", page.locator("#main").inner_text().lower())

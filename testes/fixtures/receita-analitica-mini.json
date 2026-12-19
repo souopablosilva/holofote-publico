@@ -1,0 +1,71 @@
+{
+  "QuantidadeRegistros": 6,
+  "Valores": [
+    {
+      "UG": "PREFEITURA",
+      "Exercicio": 2026,
+      "DataMovimento": "02/01/2026 00:00",
+      "NaturezaReceita": "1.1.1.1.00.0.0.000",
+      "DescricaoReceita": "IPTU",
+      "Valor": "1.000,00",
+      "Operacao": "ARRECADACAO",
+      "TipoReceita": "Orçamentária",
+      "ValorPrevisto": "5.000,00"
+    },
+    {
+      "UG": "PREFEITURA",
+      "Exercicio": 2026,
+      "DataMovimento": "10/12/2026 00:00",
+      "NaturezaReceita": "1.1.1.1.00.0.0.000",
+      "DescricaoReceita": "IPTU",
+      "Valor": "200,00",
+      "Operacao": "ARRECADACAO",
+      "TipoReceita": "Orçamentária",
+      "ValorPrevisto": "5.000,00"
+    },
+    {
+      "UG": "PREFEITURA",
+      "Exercicio": 2026,
+      "DataMovimento": "11/12/2026 00:00",
+      "NaturezaReceita": "1.7.1.1.00.0.0.000",
+      "DescricaoReceita": "FPM",
+      "Valor": "50,00",
+      "Operacao": "ARRECADACAO",
+      "TipoReceita": "Orçamentária",
+      "ValorPrevisto": "800,00"
+    },
+    {
+      "UG": "PREFEITURA",
+      "Exercicio": 2026,
+      "DataMovimento": "15/03/2026 00:00",
+      "NaturezaReceita": "9.1.1.1.00.0.0.000",
+      "DescricaoReceita": "Dedução",
+      "Valor": "-30,00",
+      "Operacao": "ESTORNO DE ARRECADAC",
+      "TipoReceita": "Orçamentária",
+      "ValorPrevisto": "0,00"
+    },
+    {
+      "UG": "PREFEITURA",
+      "Exercicio": 2026,
+      "DataMovimento": "20/03/2026 00:00",
+      "NaturezaReceita": " ",
+      "DescricaoReceita": "PENSÃO ALIMENTÍCIA",
+      "Valor": "999,00",
+      "Operacao": "ARRECADACAO",
+      "TipoReceita": "Extra",
+      "ValorPrevisto": "0,00"
+    },
+    {
+      "UG": "PREFEITURA",
+      "Exercicio": 2026,
+      "DataMovimento": "17/12/2026 00:00",
+      "NaturezaReceita": "1.1.1.1.00.0.0.000",
+      "DescricaoReceita": "IPTU",
+      "Valor": "10,00",
+      "Operacao": "ARRECADACAO",
+      "TipoReceita": "Orçamentária",
+      "ValorPrevisto": "5.000,00"
+    }
+  ]
+}
