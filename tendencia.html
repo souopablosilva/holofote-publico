@@ -10,7 +10,7 @@
 .tot-ano{margin:0 0 var(--s-3)}
 .tot-ano p{margin:var(--s-1) 0}
 #chart{height:300px}
-.cmp{margin:var(--s-5) 0 0}
+.cmp{margin:var(--s-5) 0 0;scroll-margin-top:calc(var(--s-8) + var(--s-6))}
 .cmp h2{margin:0}
 .cmp .explica{margin:var(--s-2) 0 0;color:var(--ink2)}
 .cmp .nota{margin:var(--s-2) 0 0}
@@ -18,9 +18,9 @@
 .cmp-cards{display:grid;grid-template-columns:1fr;gap:var(--s-3);margin-top:var(--s-4)}
 .cmp-ano{margin:0}
 .cmp-ano .kpis{display:grid;grid-template-columns:1fr;gap:var(--s-3);margin-top:var(--s-3)}
-.cmp-k{margin:0}
+.cmp-k{margin:0;min-width:0}
 .cmp-k span{display:block;font-size:var(--fs-xs);font-weight:600;color:var(--ink3)}
-.cmp-k b{display:block;margin-top:var(--s-1);font-family:var(--display);font-size:var(--fs-md);letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cmp-k b,.dinheiro{display:block;margin-top:var(--s-1);font-family:var(--display);font-size:var(--fs-md);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal;word-break:normal}
 .cmp-k.rec b{color:#34445A}
 .cmp-k.gas b{color:#1D2025}
 .cmp-k.saldo.neg b{color:#A13A2E}
@@ -29,13 +29,13 @@
 .cmp-tabela th,.cmp-tabela td{text-align:right;padding:var(--s-2) var(--s-2);border-bottom:1px solid var(--line);font-size:var(--fs-sm)}
 .cmp-tabela th:first-child,.cmp-tabela td:first-child{text-align:left;padding-left:0}
 .cmp-tabela th{font-size:var(--fs-xs);color:var(--ink3);font-weight:600}
+.cmp-tabela td.dinheiro{display:table-cell;margin:0;font-family:var(--font);font-size:var(--fs-sm);letter-spacing:0;white-space:nowrap}
 .cmp-tabela td.neg{color:#A13A2E;font-weight:700}
 .cmp .fonte{margin:var(--s-3) 0 0}
 @media(min-width:760px){
   #chart{height:380px}
   #chartCmp{height:340px}
   .cmp-cards{grid-template-columns:1fr 1fr}
-  .cmp-ano .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(min-width:1100px){
   .cmp-cards{display:none}
@@ -126,7 +126,7 @@ if (!temReceita) {
   }
   const cards = linhas.map(l => {
     if (!l.disponivel) {
-      return '<article class="card cmp-ano"><div class="eyebrow">' + l.ano + '</div><p>Arrecadação indisponível neste ano.</p><p class="small">Gasto orçamentário: <b>' + brl(l.gasto) + '</b></p></article>';
+      return '<article class="card cmp-ano"><div class="eyebrow">' + l.ano + '</div><p>Arrecadação indisponível neste ano.</p><p class="small">Gasto orçamentário: <b class="dinheiro">' + brl(l.gasto) + '</b></p></article>';
     }
     const saldoCls = l.saldo < 0 ? 'neg' : 'pos';
     const saldoTxt = l.saldo < 0
@@ -134,11 +134,11 @@ if (!temReceita) {
       : l.saldo > 0
         ? 'Arrecadou ' + brl(l.saldo) + ' a mais do que pagou'
         : 'Arrecadação e gasto fecharam iguais';
-    return '<article class="card cmp-ano"><div class="eyebrow">' + l.ano + (l.parcial ? ' · até agora' : '') + '</div><div class="kpis"><p class="cmp-k rec"><span>Arrecadação</span><b>' + brlShort(l.arrecadado) + '</b></p><p class="cmp-k gas"><span>Gastos</span><b>' + brlShort(l.gasto) + '</b></p><p class="cmp-k saldo ' + saldoCls + '"><span>Diferença</span><b>' + brlShort(l.saldo) + '</b></p></div><p class="small">' + saldoTxt + '.</p>' + (l.previsto ? '<p class="small muted">Previsto no orçamento: ' + brlShort(l.previsto) + '.</p>' : '') + '</article>';
+    return '<article class="card cmp-ano"><div class="eyebrow">' + l.ano + (l.parcial ? ' · até agora' : '') + '</div><div class="kpis"><p class="cmp-k rec"><span>Arrecadação</span><b class="dinheiro">' + brlShort(l.arrecadado) + '</b></p><p class="cmp-k gas"><span>Gastos</span><b class="dinheiro">' + brlShort(l.gasto) + '</b></p><p class="cmp-k saldo ' + saldoCls + '"><span>Diferença</span><b class="dinheiro">' + brlShort(l.saldo) + '</b></p></div><p class="small">' + saldoTxt + '.</p>' + (l.previsto ? '<p class="small muted">Previsto no orçamento: ' + brlShort(l.previsto) + '.</p>' : '') + '</article>';
   }).join('');
   const tabela = '<table class="cmp-tabela"><caption class="small muted" style="text-align:left;caption-side:bottom;padding-top:var(--s-2)">Valores em reais. Diferença = arrecadação no mesmo corte do gasto menos o gasto orçamentário.</caption><thead><tr><th>Ano</th><th>Arrecadação</th><th>Gastos</th><th>Diferença</th></tr></thead><tbody>' + linhas.map(l => {
     if (!l.disponivel) return '<tr><td>' + l.ano + '</td><td colspan="3">Arrecadação indisponível</td></tr>';
-    return '<tr><td>' + l.ano + (l.parcial ? ' · até agora' : '') + '</td><td>' + brl(l.arrecadado) + '</td><td>' + brl(l.gasto) + '</td><td class="' + (l.saldo < 0 ? 'neg' : '') + '">' + brl(l.saldo) + '</td></tr>';
+    return '<tr><td>' + l.ano + (l.parcial ? ' · até agora' : '') + '</td><td class="dinheiro">' + brl(l.arrecadado) + '</td><td class="dinheiro">' + brl(l.gasto) + '</td><td class="dinheiro' + (l.saldo < 0 ? ' neg' : '') + '">' + brl(l.saldo) + '</td></tr>';
   }).join('') + '</tbody></table>';
   const fontes = [...new Set(linhas.filter(l => l.fonte_receita).map(l => l.fonte_receita))];
   corpoCmp.innerHTML = '<div id="chartCmp" class="chart" role="img" aria-label="Arrecadação e gastos orçamentários em cada ano"></div>'

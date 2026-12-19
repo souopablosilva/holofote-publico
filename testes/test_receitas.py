@@ -187,6 +187,38 @@ class TelaComparativo(unittest.TestCase):
                 caixa = page.locator("#chartCmp").bounding_box()
                 if not caixa or caixa["width"] < 200:
                     falhas.append(f"{largura}px: gráfico estreito {caixa}")
+                quebrados = page.evaluate(
+                    """() => {
+                      const ruins = [];
+                      document.querySelectorAll('.dinheiro').forEach(el => {
+                        const cs = getComputedStyle(el);
+                        if (cs.display === 'none' || cs.visibility === 'hidden') return;
+                        if (!el.getClientRects().length) return;
+                        if (cs.whiteSpace !== 'nowrap') ruins.push(el.textContent + ' sem nowrap');
+                        const faixa = document.createRange();
+                        faixa.selectNodeContents(el);
+                        const topos = new Set([...faixa.getClientRects()].map(r => Math.round(r.top)));
+                        if (topos.size > 1) ruins.push(el.textContent + ' em ' + topos.size + ' linhas');
+                        if (el.scrollWidth > el.clientWidth + 1) {
+                          ruins.push(el.textContent + ' estourou a largura');
+                        }
+                      });
+                      return ruins;
+                    }"""
+                )
+                if quebrados:
+                    falhas.append(f"{largura}px: valor monetário quebrado: {quebrados}")
+                titulo = page.locator("#cmpTitulo")
+                titulo.scroll_into_view_if_needed()
+                corte = page.evaluate(
+                    """() => {
+                      const t = document.getElementById('cmpTitulo').getBoundingClientRect();
+                      const topo = document.querySelector('.top').getBoundingClientRect();
+                      return { tituloTop: t.top, headerBottom: topo.bottom, tituloBottom: t.bottom };
+                    }"""
+                )
+                if corte["tituloTop"] < corte["headerBottom"] - 1:
+                    falhas.append(f"{largura}px: título cortado pelo cabeçalho {corte}")
             finally:
                 page.close()
         self.assertFalse(falhas, "\n".join(falhas))
