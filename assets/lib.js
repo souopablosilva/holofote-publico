@@ -1,6 +1,15 @@
 
+import {
+  anoDaPagina,
+  comAno as comAnoUrl,
+  hrefDoAno,
+  lerAnoDaBusca,
+  resolverAnoVista,
+} from './estado-url.js';
+
 const cache = {};
 const POR_ANO = new Set(['pag', 'base', 'emp', 'alertas']);
+export const SCHEMA_PAG = 1;
 export let exercicioAtual = '';
 export let anoVista = '';
 export const load = (n) => {
@@ -8,14 +17,12 @@ export const load = (n) => {
   return cache[chave] ??= fetch('data/' + chave + '.json', { cache: 'no-cache' }).then(r => r.json());
 };
 export function comAno(href) {
-  if (!anoVista || anoVista === exercicioAtual) return href;
-  const url = new URL(href, document.baseURI);
-  url.searchParams.set('ano', anoVista);
-  const caminho = url.pathname.replace(/^\//, '');
-  return caminho + url.search + url.hash;
+  return comAnoUrl(href, anoVista, exercicioAtual, document.baseURI);
 }
+export { anoDaPagina, lerAnoDaBusca };
 export let anoFiscal = '';
 export let municipio = null;
+export function definirMunicipio(m) { municipio = m; }
 const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -57,7 +64,7 @@ export const DESC = {
   habitacao:'Programas de moradia.', 'comercio-e-servicos':'Comércio, turismo e desenvolvimento.', saneamento:'Saneamento básico.', 'direitos-da-cidadania':'Direitos e cidadania.',
   trabalho:'Trabalho e emprego.', 'ciencia-e-tecnologia':'Ciência e tecnologia.', comunicacoes:'Comunicações.'
 };
-export const TIPO = { fornecedor:['Empresas e serviços','var(--empresas)','#A8703A'], folha:['Salários dos servidores','var(--folha)','#34445A'], iprev:['Previdência (IPREV)','var(--iprev)','#7D6BA8'], extra:['Fora do orçamento','var(--extra)','#B5AFA4'] };
+export const TIPO = { fornecedor:['Empresas e serviços','var(--empresas)','#A8703A'], folha:['Salários dos servidores','var(--folha)','#34445A'], iprev:['Previdência municipal','var(--iprev)','#7D6BA8'], extra:['Fora do orçamento','var(--extra)','#B5AFA4'] };
 export const BUCKETS = ['fornecedor','folha','iprev','extra'];
 export const FAMILIAS = ['pregao_eletronico','pregao_presencial','concorrencia','dispensa','inexigibilidade','nao_se_aplica','nao_informada'];
 export const FAM = {
@@ -223,7 +230,7 @@ export async function carregarTitulosIa(){
     if (rt.ok) {
       const doc = await rt.json();
       return {
-        iaOn: doc.habilitada !== false,
+        iaOn: doc.habilitada !== false, // padrão de titulosIa.habilitada em pipeline/regras.json
         mapa: doc.por_pagamento || doc,
       };
     }
@@ -303,9 +310,19 @@ let tipEl;
 export function tip(e, html){ tipEl ??= Object.assign(document.body.appendChild(document.createElement('div')), {className:'tip'}); if(!html){tipEl.style.opacity=0;return;} tipEl.innerHTML=html; tipEl.style.opacity=1; const x=Math.min(e.clientX+12, innerWidth-250); tipEl.style.left=x+'px'; tipEl.style.top=(e.clientY+14)+'px'; }
 // pagamentos como objetos
 let pagCache;
+export function conferirPag(p){
+  if (!p || typeof p !== 'object') throw new Error('pag.json inválido');
+  if (p.schemaVersion !== SCHEMA_PAG) {
+    throw new Error('pag.json: schemaVersion ' + p.schemaVersion + ' não é ' + SCHEMA_PAG);
+  }
+  if (!Array.isArray(p.fields) || !p.dicts || !Array.isArray(p.rows)) {
+    throw new Error('pag.json: faltam fields, dicts ou rows');
+  }
+  return p;
+}
 export async function pagamentos(){
   if (pagCache) return pagCache;
-  const p = await load('pag'); const f = p.fields, d = p.dicts;
+  const p = conferirPag(await load('pag')); const f = p.fields, d = p.dicts;
   pagCache = p.rows.map(r => { const o = {}; f.forEach((k,i)=>{ o[k] = (d[k] && k!=='id' && k!=='data') ? d[k][r[i]] : r[i]; }); o.bucket = BUCKETS[r[f.indexOf('bucket')]]; o.fam = FAMILIAS[r[f.indexOf('fam')]]; o.area = d.area[r[f.indexOf('areaSlug')]]; o.mes = +String(o.data).slice(4,6)-1; return o; });
   return pagCache;
 }
@@ -345,10 +362,7 @@ export function notaAnoParcial(m) {
 }
 
 export function irParaAno(ano, extras) {
-  const url = new URL(location.href);
-  if (String(ano) === String(exercicioAtual)) url.searchParams.delete('ano');
-  else url.searchParams.set('ano', String(ano));
-  if (extras && extras.clearMes) url.searchParams.delete('mes');
+  const url = hrefDoAno(ano, exercicioAtual, location.href, extras);
   location.href = url.pathname + url.search + url.hash;
 }
 
@@ -361,10 +375,7 @@ export function htmlAnosSegs(m) {
   const opts = lista.map(a => {
     const ano = String(a.ano);
     const cur = ano === atual;
-    const url = new URL(location.href);
-    if (ano === String(exercicioAtual)) url.searchParams.delete('ano');
-    else url.searchParams.set('ano', ano);
-    url.searchParams.delete('mes');
+    const url = hrefDoAno(ano, exercicioAtual, location.href, { clearMes: true });
     const href = url.pathname.replace(/^\//, '') + url.search + url.hash;
     return '<a class="ano-seg" role="radio" href="'+esc(href)+'" data-ano="'+esc(ano)+'"'
       + ' aria-checked="'+(cur?'true':'false')+'"'
@@ -435,18 +446,21 @@ export async function boot(active, opts){
   const m = await load('municipio');
   municipio = m;
   exercicioAtual = String(m.exercicio);
-  const pedido = qs('ano') || (opts && opts.anoPadrao ? String(opts.anoPadrao) : null);
-  const meta = (m.anos || []).find(a => String(a.ano) === pedido);
-  if (meta) {
-    anoVista = String(meta.ano);
+  const pedido = lerAnoDaBusca(location.search) || (opts && opts.anoPadrao ? String(opts.anoPadrao) : '');
+  anoVista = resolverAnoVista(pedido, m, exercicioAtual);
+  const meta = (m.anos || []).find(a => String(a.ano) === anoVista);
+  if (meta && anoVista !== exercicioAtual) {
     m.exercicio = Number(meta.ano);
     if (meta.periodo) m.periodo = meta.periodo;
-  } else {
-    anoVista = exercicioAtual;
   }
   anoFiscal = String(m.exercicio);
   if (m.cores) Object.assign(COR, m.cores);
   if (m.descricoes) Object.assign(DESC, m.descricoes);
+  const rotulos = m.rotulos || {};
+  if (rotulos.previdencia) TIPO.iprev[0] = rotulos.previdencia;
+  if (rotulos.folha) TIPO.folha[0] = rotulos.folha;
+  if (rotulos.fornecedor) TIPO.fornecedor[0] = rotulos.fornecedor;
+  if (rotulos.extra) TIPO.extra[0] = rotulos.extra;
   chrome(active, m);
   ligarAno();
   tituloPagina();

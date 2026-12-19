@@ -72,6 +72,7 @@ def _cfg_tmp(tmpdir: Path, *, habilitada: bool = True) -> Path:
             0, 0, 0, 0, 0, 0, 0, 0, 1,
         ])
     pack = {
+        "schemaVersion": 1,
         "fields": [
             "id", "data", "desc", "areaSlug", "sub", "fav", "docId", "org",
             "bruto", "descontos", "liquido", "mod", "fam", "proc", "bucket",

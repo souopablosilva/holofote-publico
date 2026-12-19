@@ -39,7 +39,7 @@
 <div class="sheet-bg" id="sbg"></div><aside class="sheet" id="sheet" aria-label="Pagamentos"><div class="grab"></div><div id="sheetBody"></div></aside>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { textoSobre, boot, tituloPagina, load, pagamentos, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, tituloIa, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, montarAnosSegs, comAno } from './assets/lib.js';
+import { textoSobre, boot, tituloPagina, load, pagamentos, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, tituloIa, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, montarAnosSegs, comAno, municipio } from './assets/lib.js';
 const mun = await boot('explorar');
 tituloPagina('Explorar');
 montarAnosSegs('#anosHost', mun);
@@ -50,7 +50,7 @@ const areaNome = Object.fromEntries(b.areas.map(a=>[a.slug,a.nome]));
 let path=[]; let mes=null;
 const tree=echarts.init(document.getElementById('tree')), barras=echarts.init(document.getElementById('meses'));
 addEventListener('resize',()=>{tree.resize();barras.resize();sk&&sk.resize();});
-function who(p){ return p.bucket==='folha'?['folha','Salários dos servidores']:p.bucket==='iprev'?['iprev','Previdência dos servidores']:[p.docId,titulo(p.fav)]; }
+function who(p){ const r=(municipio&&municipio.rotulos)||{}; return p.bucket==='folha'?['folha',r.folha||'Salários dos servidores']:p.bucket==='iprev'?['iprev',r.previdenciaArvore||'Previdência dos servidores']:[p.docId,titulo(p.fav)]; }
 function nivel(){
   let rows=orcRows; if(mes!==null) rows=rows.filter(p=>p.mes===mes);
   if(path[0]) rows=rows.filter(p=>p.areaSlug===path[0]);

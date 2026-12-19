@@ -32,9 +32,11 @@ def carregar_municipio(mid: str | None = None) -> dict:
 
 
 def rotulagem_cfg(cfg: dict | None = None) -> dict:
+    from pipeline.regras import PADRAO_ROTULAGEM
+
     cfg = cfg or carregar_municipio()
     bloco = dict(cfg.get("rotulagem") or {})
-    bloco.setdefault("habilitada", False)
+    bloco.setdefault("habilitada", bool(PADRAO_ROTULAGEM.get("habilitada")))
     bloco.setdefault("fila_tamanho", 200)
     bloco.setdefault("fracao_amostra", 0.35)
     bloco.setdefault("exercicio", cfg.get("exercicio"))

@@ -3,6 +3,7 @@ import importlib.util
 from pathlib import Path
 
 from .adaptadores.registro import descobrir
+from .regras import BUCKETS as _BUCKETS, FAMILIAS as _FAMILIAS
 
 CAMPOS = {
     "id": int,
@@ -18,12 +19,9 @@ CAMPOS = {
     "bucket": str,
     "tipo": str,
 }
-BUCKETS = {"fornecedor", "folha", "iprev", "extra"}
+BUCKETS = set(_BUCKETS)
 TIPOS = {"orcamentaria", "extraorcamentaria"}
-FAMILIAS = {
-    "pregao_eletronico", "pregao_presencial", "concorrencia", "dispensa",
-    "inexigibilidade", "nao_se_aplica", "nao_informada",
-}
+FAMILIAS = set(_FAMILIAS)
 LIMITE_ERROS = 40
 
 

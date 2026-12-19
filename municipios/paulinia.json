@@ -17,6 +17,18 @@
     "folha": ["45751435000106"],
     "previdencia": ["04882772000155"]
   },
+  "previdencia": {
+    "sigla": "IPREV",
+    "rotulo": "Previdência (IPREV)",
+    "rotulo_arvore": "Previdência dos servidores (IPREV)"
+  },
+  "rotulos": {
+    "previdencia": "Previdência (IPREV)",
+    "previdenciaArvore": "Previdência dos servidores (IPREV)",
+    "folha": "Salários dos servidores",
+    "fornecedor": "Empresas e serviços",
+    "extra": "Fora do orçamento"
+  },
   "portal": {
     "nome": "Portal da Transparência de Paulínia",
     "url": "https://transparencia-paulinia.smarapd.com.br"

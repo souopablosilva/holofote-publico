@@ -5,18 +5,9 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+from pipeline.regras import BUCKETS, FAMILIAS, SCHEMA_PAG
+from pipeline.schema_site import validar_pag
 from rotulagem.config import raiz_repo
-
-BUCKETS = ["fornecedor", "folha", "iprev", "extra"]
-FAMILIAS = [
-    "pregao_eletronico",
-    "pregao_presencial",
-    "concorrencia",
-    "dispensa",
-    "inexigibilidade",
-    "nao_se_aplica",
-    "nao_informada",
-]
 MESES = [
     "", "janeiro", "fevereiro", "março", "abril", "maio", "junho",
     "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
@@ -63,7 +54,12 @@ def _pack(caminho: str) -> dict:
 
 
 def carregar_pack(exercicio: int, raiz: Path | None = None) -> dict:
-    return _pack(str(caminho_pag(exercicio, raiz)))
+    caminho = caminho_pag(exercicio, raiz)
+    doc = _pack(str(caminho))
+    validar_pag(doc, str(caminho))
+    if doc.get("schemaVersion") != SCHEMA_PAG:
+        raise ValueError(f"{caminho}: schemaVersion inválido")
+    return doc
 
 
 def decodificar_todos(exercicio: int, raiz: Path | None = None) -> list[dict]:
@@ -73,7 +69,9 @@ def decodificar_todos(exercicio: int, raiz: Path | None = None) -> list[dict]:
     saida = []
     for row in pag["rows"]:
         fam_i = row[pos["fam"]]
-        familia = FAMILIAS[fam_i] if 0 <= fam_i < len(FAMILIAS) else "nao_informada"
+        if not isinstance(fam_i, int) or not (0 <= fam_i < len(FAMILIAS)):
+            raise ValueError(f"família inválida no pagamento {row[pos['id']]}")
+        familia = FAMILIAS[fam_i]
         area_i = row[pos["areaSlug"]]
         bruto = int(row[pos["bruto"]])
         item = {
