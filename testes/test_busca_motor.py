@@ -134,3 +134,155 @@ class BuscaMotor(unittest.TestCase):
         self.assertTrue(r["lixo"])
         self.assertTrue(r["ordem"])
         self.assertFalse(r["extra"])
+
+    def test_damerau_troca_letras_vizinhas(self):
+        r = _rodar(
+            """
+            import { damerau } from './assets/busca.js';
+            console.log(JSON.stringify({
+              salraio: damerau('salraio', 'salario'),
+              asfato: damerau('asfato', 'asfalto'),
+              remedo: damerau('remedo', 'remedio'),
+              hospitl: damerau('hospitl', 'hospital'),
+              mernda: damerau('mernda', 'merenda'),
+              igual: damerau('saude', 'saude'),
+            }));
+            """
+        )
+        self.assertEqual(r["salraio"], 1)
+        self.assertEqual(r["asfato"], 1)
+        self.assertEqual(r["remedo"], 1)
+        self.assertEqual(r["hospitl"], 1)
+        self.assertEqual(r["mernda"], 1)
+        self.assertEqual(r["igual"], 0)
+
+    def test_erros_prefixos_genericos_e_falsos_positivos(self):
+        pags = _pagamentos_reais()
+        entrada = RAIZ / "testes" / "_busca_pags.json"
+        try:
+            entrada.write_text(json.dumps(pags), encoding="utf-8")
+            r = _rodar(
+                """
+                import { indexar, orcamentarios, buscarLista, avisoDaBusca } from './assets/busca.js';
+                import { readFileSync } from 'fs';
+                const pags = JSON.parse(readFileSync('testes/_busca_pags.json', 'utf8'));
+                const R0 = indexar(orcamentarios(pags));
+                const n = (q) => buscarLista(R0, { consulta: q, tipo: 'todos' }).length;
+                const amostra = (q, k=8) => buscarLista(R0, { consulta: q, tipo: 'todos' }).slice(0, k).map(p => (p._t || ''));
+                const papelSalario = buscarLista(R0, { consulta: 'salario', tipo: 'todos' })
+                  .filter(p => /papel higien|folha dupla|toalha de papel|folha de papel/i.test((p.desc||'')+' '+(p._t||'')));
+                const folhaPapel = buscarLista(R0, { consulta: 'folha de papel', tipo: 'todos' });
+                const luz = buscarLista(R0, { consulta: 'luz', tipo: 'todos' });
+                const luzRuim = luz.filter(p => /escola luz|helio luz|som e luz|brinquedo.*luz/.test(p._t||''));
+                const guarda = buscarLista(R0, { consulta: 'guarda', tipo: 'todos' });
+                const guardaRuim = guarda.filter(p => /guarda vida|guarda de documentos|guarda corpo/.test(p._t||''));
+                const computador = buscarLista(R0, { consulta: 'computador', tipo: 'todos' });
+                const tomografo = computador.filter(p => /tomografo computadorizado|tomografia computadorizada/.test(p._t||''));
+                const natal = buscarLista(R0, { consulta: 'natal', tipo: 'todos' });
+                const natalia = natal.filter(p => /natalia|nataly/.test(p._t||''));
+                console.log(JSON.stringify({
+                  asfato: n('asfato'),
+                  remedo: n('remedo'),
+                  salrio: n('salrio'),
+                  hospitl: n('hospitl'),
+                  mernda: n('mernda'),
+                  salraio: n('salraio'),
+                  educa: n('educa'),
+                  paviment: n('paviment'),
+                  medica: n('medica'),
+                  posto: n('posto de saude'),
+                  show: n('show'),
+                  onibus: n('onibus'),
+                  guarda: n('guarda'),
+                  uniforme: n('uniforme'),
+                  internet: n('internet'),
+                  asfalto: n('asfalto'),
+                  remedio: n('remedio'),
+                  salario: n('salario'),
+                  avisoAsfato: avisoDaBusca(R0, 'asfato'),
+                  avisoRemedio: avisoDaBusca(R0, 'remedio'),
+                  avisoEduca: avisoDaBusca(R0, 'educa'),
+                  nPapelSalario: papelSalario.length,
+                  nFolhaPapel: folhaPapel.length,
+                  folhaPapelSalario: folhaPapel.filter(p => p.bucket === 'folha' || p.bucket === 'iprev').length,
+                  nLuz: luz.length,
+                  nLuzRuim: luzRuim.length,
+                  nGuardaRuim: guardaRuim.length,
+                  nTomografo: tomografo.length,
+                  nNatalia: natalia.length,
+                  nInexistente: n('xyzzyqqqnaoexiste'),
+                  nCurtoFuzzy: n('ubsx'),
+                  amostraEduca: amostra('educa', 3),
+                  amostraPaviment: amostra('paviment', 3),
+                }));
+                """
+            )
+        finally:
+            if entrada.exists():
+                entrada.unlink()
+        self.assertGreater(r["asfato"], 0, r)
+        self.assertEqual(r["asfato"], r["asfalto"], r)
+        self.assertGreater(r["remedo"], 0, r)
+        self.assertEqual(r["remedo"], r["remedio"], r)
+        self.assertGreater(r["salrio"], 100, r)
+        self.assertEqual(r["salrio"], r["salario"], r)
+        self.assertGreater(r["hospitl"], 0, r)
+        self.assertGreater(r["mernda"], 0, r)
+        self.assertEqual(r["salraio"], r["salario"], r)
+        self.assertGreater(r["educa"], 100, r)
+        self.assertGreater(r["paviment"], 0, r)
+        self.assertGreater(r["medica"], 0, r)
+        self.assertGreater(r["posto"], 0, r)
+        self.assertGreater(r["show"], 0, r)
+        self.assertGreater(r["onibus"], 0, r)
+        self.assertGreater(r["guarda"], 0, r)
+        self.assertGreater(r["uniforme"], 0, r)
+        self.assertGreater(r["internet"], 0, r)
+        self.assertIn("aproximação", r["avisoAsfato"])
+        self.assertIn("asfalto", r["avisoAsfato"])
+        self.assertIn("remedio", r["avisoRemedio"])
+        self.assertEqual(r["avisoEduca"], "")
+        self.assertEqual(r["nPapelSalario"], 0, r)
+        self.assertEqual(r["folhaPapelSalario"], 0, r)
+        self.assertGreater(r["nLuz"], 0, r)
+        self.assertEqual(r["nLuzRuim"], 0, r)
+        self.assertEqual(r["nGuardaRuim"], 0, r)
+        self.assertEqual(r["nTomografo"], 0, r)
+        self.assertEqual(r["nNatalia"], 0, r)
+        self.assertEqual(r["nInexistente"], 0, r)
+        self.assertEqual(r["nCurtoFuzzy"], 0, r)
+        self.assertTrue(any("educacao" in t or "educacao" in t.replace("ç", "c") for t in r["amostraEduca"]) or r["educa"] > 0)
+
+    def test_benchmark_busca_base_real(self):
+        pags = _pagamentos_reais()
+        entrada = RAIZ / "testes" / "_busca_pags.json"
+        try:
+            entrada.write_text(json.dumps(pags), encoding="utf-8")
+            r = _rodar(
+                """
+                import { indexar, orcamentarios, buscarLista } from './assets/busca.js';
+                import { readFileSync } from 'fs';
+                const pags = JSON.parse(readFileSync('testes/_busca_pags.json', 'utf8'));
+                const R0 = indexar(orcamentarios(pags));
+                buscarLista(R0, { consulta: 'merenda', tipo: 'todos' });
+                const consultas = ['salario', 'asfato', 'posto de saude', 'educa', 'onibus', 'remedo', 'hospitl', 'luz'];
+                const tempos = {};
+                for (const q of consultas) {
+                  const amostras = [];
+                  for (let i = 0; i < 5; i++) {
+                    const t0 = performance.now();
+                    buscarLista(R0, { consulta: q, tipo: 'todos' });
+                    amostras.push(performance.now() - t0);
+                  }
+                  amostras.sort((a, b) => a - b);
+                  tempos[q] = amostras[2];
+                }
+                console.log(JSON.stringify({ n: pags.length, orc: R0.length, tempos }));
+                """
+            )
+        finally:
+            if entrada.exists():
+                entrada.unlink()
+        self.assertGreaterEqual(r["n"], 28000, r)
+        for q, ms in r["tempos"].items():
+            self.assertLess(ms, 50, f"{q} levou {ms:.1f} ms (limite 50 ms): {r}")

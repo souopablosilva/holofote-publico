@@ -5,12 +5,14 @@
 .sbox{position:relative}
 .sbox input{padding-left:var(--s-7);min-height:56px;font-size:var(--fs-sm);border-radius:var(--r)}
 .sbox svg{position:absolute;left:14px;top:17px;width:22px;height:22px;color:var(--ink3)}
-.res .big{font-size:clamp(var(--fs-lg),9vw,var(--fs-2xl))}
+.res .big{font-size:clamp(var(--fs-lg),9vw,var(--fs-2xl));white-space:nowrap}
 #meses{height:150px}
 .filtro-tipo{margin:var(--s-4) 0 0}
 .filtro-tipo .rot{display:block;font-size:var(--fs-xs);font-weight:600;color:var(--brand);margin:0 0 var(--s-2)}
 .vazio-busca{margin:0}
 .vazio-busca p{margin:var(--s-2) 0 0}
+.aviso-busca{margin:0 0 var(--s-2);color:var(--ink2);font-size:var(--fs-xs);line-height:1.4}
+.aviso-busca + .small{margin-top:0}
 @media(min-width:760px){
   .hero{padding-top:var(--s-6)}
 }
@@ -34,7 +36,7 @@
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
 import { boot, tituloPagina, load, pagamentos, brl, brlShort, int, pct, MESES, MESES_LONGO, esc, titulo, tituloIa, carregarTitulosIa, cartao, metaCard, duasLinhas, tipoGasto, dataNum, montarAnosSegs, comAno } from './assets/lib.js';
-import { TIPOS, indexar, orcamentarios, buscarLista, quemRecebeu } from './assets/busca.js';
+import { TIPOS, indexar, orcamentarios, buscarLista, quemRecebeu, avisoDaBusca } from './assets/busca.js';
 
 const mun = await boot('buscar');
 tituloPagina('Buscar');
@@ -103,12 +105,18 @@ function agrupar(L) {
   return [...g.values()].sort((a, b) => b.v - a.v);
 }
 
+function htmlAviso() {
+  if (!modo || !modo.consulta) return '';
+  const aviso = avisoDaBusca(R0, modo.consulta);
+  return aviso ? '<p class="aviso-busca" id="avisoBusca">'+esc(aviso)+'</p>' : '';
+}
+
 function mostrarVazio(rot) {
   const el = document.getElementById('res');
   const dica = tipo === 'todos'
     ? 'Tente salário, merenda, asfalto ou o nome de uma empresa.'
     : 'Nada neste tipo de gasto. Toque em Todos para ver o restante.';
-  el.innerHTML = '<div class="card vazio-busca"><b>Nada encontrado para “'+esc(rot)+'”.</b><p class="muted">'+dica+'</p></div>';
+  el.innerHTML = '<div class="card vazio-busca">'+htmlAviso()+'<b>Nada encontrado para “'+esc(rot)+'”.</b><p class="muted">'+dica+'</p></div>';
   ch?.dispose();
   ch = null;
 }
@@ -124,7 +132,7 @@ function buscar() {
   const pm = new Array(12).fill(0);
   L.forEach((p) => { pm[p.mes] += p.bruto; });
   const deCada100 = (tot / b.orc.bruto * 100).toFixed(2).replace('.', ',');
-  el.innerHTML = '<div class="card"><div class="small muted">'+esc(rotulo)+'</div><div class="big num display">'+brlShort(tot)+'</div><p class="lead" style="margin:var(--s-1) 0 0">em <b>'+int(L.length)+' pagamentos</b> · '+esc(fraseQuem(Q, L))+'. Isso é <b>R$ '+deCada100+'</b> de cada R$ 100 gastos pela prefeitura.</p><div id="meses"></div></div>'+
+  el.innerHTML = '<div class="card">'+htmlAviso()+'<div class="small muted">'+esc(rotulo)+'</div><div class="big num display">'+brlShort(tot)+'</div><p class="lead" style="margin:var(--s-1) 0 0">em <b>'+int(L.length)+' pagamentos</b> · '+esc(fraseQuem(Q, L))+'. Isso é <b>R$ '+deCada100+'</b> de cada R$ 100 gastos pela prefeitura.</p><div id="meses"></div></div>'+
     '<h2 class="display" style="margin-top:var(--s-5)">Quem recebeu</h2><div class="lista-cards">'+Q.slice(0,6).map((x) => {
       const href = x.empresa ? comAno('empresa.html?id='+x.id) : comAno('pagamento.html?id='+x.pagId);
       const ir = x.empresa ? 'Ver empresa' : 'Ver pagamento';
