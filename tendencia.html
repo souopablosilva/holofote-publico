@@ -51,8 +51,12 @@
     <p class="explica" id="cmpExplica">Arrecadado é o dinheiro que entrou no orçamento. Gasto é o que a prefeitura pagou do orçamento. A diferença é um menos o outro.</p>
     <div id="cmpCorpo"></div>
   </section>
-  <div id="chart" class="chart" role="img" aria-label="Gasto orçamentário das maiores áreas em cada ano"></div>
-  <p class="small muted" id="legendaEle"></p>
+  <section>
+    <h2>Gasto por área</h2>
+    <p class="sub">Evolução das maiores áreas de gasto ano a ano.</p>
+    <div id="chart" class="chart" role="img" aria-label="Gasto orçamentário das maiores áreas em cada ano"></div>
+    <p class="small muted" id="legendaEle"></p>
+  </section>
   <section id="ele"></section>
   <section>
     <h2>Quem mais cresceu</h2>
@@ -74,7 +78,7 @@ const s = await load('serie');
 document.getElementById('ey').textContent = 'Prefeitura de ' + mun.nome;
 const primeiro = s.anos[0];
 const ultimo = s.anos[s.anos.length - 1];
-document.getElementById('lead').textContent = 'De ' + primeiro + ' a ' + ultimo + ', as maiores áreas do ano mais recente. A home continua sendo o retrato de um ano, em R$ 100.';
+document.getElementById('lead').textContent = 'Veja de ' + primeiro + ' a ' + ultimo + ' quanto a prefeitura arrecadou, quanto gastou e como cada área evoluiu.';
 const eleicoes = s.eleicoes || [];
 if (eleicoes.length) {
   document.getElementById('legendaEle').textContent = 'A linha ocre marca ano de eleição.';
