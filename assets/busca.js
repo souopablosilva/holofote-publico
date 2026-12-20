@@ -1,6 +1,13 @@
 /** Motor de busca do portal. Sem DOM: o HTML e os testes importam daqui. */
 
 export const TIPOS = ['todos', 'empresas', 'folha'];
+export const ORDENS = ['maior', 'menor'];
+
+export function ordenarPorValor(lista, ordem) {
+  const sinal = ordem === 'menor' ? 1 : -1;
+  return [...lista].sort((a, b) => sinal * (a.bruto - b.bruto) || b.data - a.data || a.id - b.id);
+}
+
 
 const STOP = new Set([
   'de', 'da', 'do', 'das', 'dos', 'em', 'e', 'a', 'o', 'as', 'os',
