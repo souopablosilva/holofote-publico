@@ -75,6 +75,7 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
 .mrow b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .steps ol{margin:var(--s-2) 0 var(--s-3);padding-left:var(--s-4);color:var(--ink2)}
 .steps li{margin:var(--s-1) 0}
+#novosLinha .nl{display:block}
 </style></head><body>
 <main id="main" class="wrap">
  <div class="top1">
@@ -83,14 +84,13 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
    <div>
     <div class="eyebrow" id="ey"></div>
     <h1 class="display" style="margin-top:var(--s-2)">A prefeitura gastou <span class="tot" id="tot"></span> em <span id="ano"></span></h1>
-    <p class="nota-parcial" id="notaParcial" hidden></p>
     <p id="lead"></p>
     <p class="small" id="novosLinha"></p>
     <div class="acts"><a class="btn" href="home-b-mapa.html">Explorar</a><a class="btn ghost" href="home-a-historia.html">Entenda em 1 minuto</a></div>
    </div>
    <div class="card dest">
     <h2>Imagine que foram R$ 100. Para onde foi cada real:</h2>
-    <div class="wl"><div class="waffle" id="waffle" role="img" aria-label="100 quadradinhos, cada um é R$ 1 de cada R$ 100 gastos. A lista ao lado traz os mesmos números."></div><ul class="leg" id="leg"></ul></div>
+    <div class="wl"><div class="waffle" id="waffle" role="img" aria-label="100 quadradinhos, cada um é R$ 1 de cada R$ 100 gastos. A legenda traz os mesmos números."></div><ul class="leg" id="leg"></ul></div>
    </div>
   </div>
   <div class="cards" id="cards"></div>
@@ -117,7 +117,7 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
    <div class="card"><div id="cres"></div><p style="margin:var(--s-3) 0 0"><a class="go" href="home-c-sua-parte.html">Abrir a calculadora completa →</a></p></div></div></section>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, tipoGasto, dataNum, MESES, MESES_LONGO, comAno, anoVista, exercicioAtual, goLabel, pintarSetas, metaCard, tituloIa, olhoComItens, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
+import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, tipoGasto, dataNum, MESES, MESES_LONGO, comAno, anoVista, exercicioAtual, goLabel, pintarSetas, metaCard, tituloIa, olhoComItens, montarAnosSegs } from './assets/lib.js';
 const mun = await boot('inicio');
 document.querySelectorAll('#main a[href="home-b-mapa.html"], #main a[href="home-a-historia.html"], #main a[href="home-c-sua-parte.html"]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
 if (anoVista && anoVista !== exercicioAtual) {
@@ -134,9 +134,6 @@ tituloPagina();
 montarAnosSegs('#anosHost', mun);
 document.getElementById('ey').textContent = 'Prefeitura de '+mun.nome+' · '+mun.periodo.rotulo;
 document.getElementById('ano').textContent = mun.exercicio;
-const notaP = notaAnoParcial(mun);
-const elNota = document.getElementById('notaParcial');
-if (notaP) { elNota.hidden = false; elNota.textContent = notaP; }
 document.getElementById('subQuem').textContent = 'As 10 empresas e consórcios que mais receberam da prefeitura em '+mun.exercicio+'. Salários dos servidores não entram aqui.';
 const b = await load('base');
 let novosDoc = {ids: [], rotulo: ''};
@@ -153,9 +150,13 @@ const iaOn = ((mun.ia && mun.ia.habilitada !== false) && (titulosDoc.habilitada 
 const mapaTitulos = titulosDoc.por_pagamento || titulosDoc;
 const nNovos = (novosDoc.ids || []).length;
 const quandoNovos = novosDoc.rotulo || mun.sinc || '';
+const linha = (html) => '<span class="nl">'+html+'</span>';
+const atualizadoEm = linha('Atualizado em <b>'+esc(quandoNovos)+'</b>');
 document.getElementById('novosLinha').innerHTML = anoVista === exercicioAtual
-  ? 'Atualizado em <b>'+esc(quandoNovos)+'</b>. <a class="go" href="'+comAno('atencao.html')+'">'+goLabel('Novos desta semana: '+int(nNovos))+'</a>.'
-  : 'Ano já encerrado no portal. A lista de atenção deste ano usa o histórico.';
+  ? atualizadoEm + linha(nNovos === 0
+    ? 'Nenhum gasto novo no holofote esta semana.'
+    : '<a class="go" href="'+comAno('atencao.html')+'">'+goLabel(int(nNovos)+(nNovos === 1 ? ' gasto novo' : ' gastos novos')+' no holofote esta semana')+'</a>')
+  : 'Ano encerrado. Os gastos no holofote usam o histórico completo de '+mun.exercicio+'.';
 const orc = b.orc.bruto;
 const areas = b.areas.filter(a=>a.bruto>0);
 const fmt = (v) => String(Math.round(v));
@@ -164,7 +165,7 @@ document.getElementById('tot').textContent = brlShort(orc);
 const g = b.grafico;
 const grp = [...g.fatias.map(a=>({slug:a.slug,nome:a.nome,v:a.bruto,cor:a.cor,href:comAno('area.html?a='+a.slug)})), {slug:'outras',nome:g.outras.nome,v:g.outras.bruto,cor:g.outras.cor,href:'#areas'}];
 const q = inteiros100(grp.map(x=>x.v)); grp.forEach((x,i)=>x.q=q[i]);
-document.getElementById('lead').innerHTML = 'De cada <b>R$ 100</b> gastos, <b>R$ '+grp[0].q+'</b> foram para <b>'+esc(grp[0].nome.toLowerCase())+'</b> e <b>R$ '+grp[1].q+'</b> para <b>'+esc(grp[1].nome.toLowerCase())+'</b>. Veja o resto abaixo.';
+document.getElementById('lead').innerHTML = 'De cada <b>R$ 100</b> gastos, <b>R$ '+grp[0].q+'</b> foram para <b>'+esc(grp[0].nome.toLowerCase())+'</b> e <b>R$ '+grp[1].q+'</b> para <b>'+esc(grp[1].nome.toLowerCase())+'</b>. Escolha uma área no quadro de R$ 100 para ver os pagamentos.';
 const W=document.getElementById('waffle'); const sq=[];
 grp.forEach((g,gi)=>{ for(let i=0;i<g.q;i++){ const e=document.createElement('i'); e.style.background=g.cor; e.dataset.g=gi; e.title=g.nome+': R$ '+g.q+' de cada R$ 100'; e.onclick=()=>{location.href=g.href}; W.appendChild(e); sq.push(e);} });
 document.getElementById('leg').innerHTML = grp.map((g,gi)=>'<li><a href="'+g.href+'" data-g="'+gi+'"><span class="dot" style="background:'+g.cor+'"></span><span>'+esc(g.nome)+'</span><b>R$ '+g.q+'</b></a></li>').join('');
