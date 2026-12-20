@@ -119,14 +119,29 @@ document.getElementById('compartilhar')?.addEventListener('click', async () => {
   aviso('aviso-link', ok, 'Link copiado.', 'Selecione o endereço e copie.');
 });
 
-document.querySelectorAll('.desc-portal .desc-toggle').forEach(btn => {
+// O botão só faz sentido quando a prévia de 3 linhas esconde parte do texto.
+// Se o texto inteiro já cabe (telas largas, por exemplo), o botão some.
+function ajustarBotaoDescricao(box) {
+  const texto = box.querySelector('.desc-texto');
+  const btn = box.querySelector('.desc-toggle');
+  if (!texto || !btn || box.classList.contains('aberta')) return;
+  btn.hidden = texto.scrollHeight <= texto.clientHeight + 1;
+}
+
+const descricoes = [...document.querySelectorAll('.desc-portal')];
+descricoes.forEach(box => {
+  const btn = box.querySelector('.desc-toggle');
+  if (!btn) return;
   btn.addEventListener('click', () => {
-    const box = btn.closest('.desc-portal');
-    if (!box) return;
     const aberta = box.classList.toggle('aberta');
     btn.setAttribute('aria-expanded', aberta ? 'true' : 'false');
     btn.textContent = aberta ? 'Ver menos' : 'Ver descrição completa';
+    ajustarBotaoDescricao(box);
   });
 });
+const ajustarDescricoes = () => descricoes.forEach(ajustarBotaoDescricao);
+ajustarDescricoes();
+if (document.fonts?.ready) document.fonts.ready.then(ajustarDescricoes);
+window.addEventListener('resize', ajustarDescricoes);
 
 await lerStatus();
