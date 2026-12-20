@@ -54,7 +54,7 @@
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, tituloIa, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio, goLabel, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, tituloIa, olhoComItens, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio, goLabel, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
 
 const mun = await boot('explorar');
 document.querySelectorAll('.crumbs a[href]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
@@ -249,6 +249,7 @@ try {
           nivel,
           valor: principal.valor || (pag && pag.bruto) || 0,
           titulo: tituloIa(mapaTitulos, iaOn, pid, (pag && pag.desc) || principal.descricao || ''),
+          desc: (pag && pag.desc) || principal.descricao || '',
           olho: tipoGasto(pag && pag.nat, (pag && pag.desc) || '', pag && pag.area),
           metaEmp: titulo((pag && pag.fav) || principal.nome || ''),
           metaData: pag ? dataNum(pag.data) : '',
@@ -261,7 +262,7 @@ try {
         document.getElementById('holofote').innerHTML = gastosHol.slice(0, 6).map(g =>
           cartao({
             href: comAno('gastos/' + encodeURIComponent(g.id) + '.html'),
-            olho: esc(g.olho + (g.nivel ? ' · ' + g.nivel : '')),
+            olho: esc(olhoComItens(g.olho + (g.nivel ? ' · ' + g.nivel : ''), g.desc)),
             titulo: esc(g.titulo),
             valor: brl(g.valor),
             meta: metaCard(g.metaEmp, g.metaData),
@@ -278,7 +279,7 @@ try {
         document.getElementById('pags').innerHTML = L.slice(0, lim).map(p =>
           cartao({
             href: comAno('pagamento.html?id=' + p.id),
-            olho: esc(tipoGasto(p.nat, p.desc, p.area)),
+            olho: esc(olhoComItens(tipoGasto(p.nat, p.desc, p.area), p.desc)),
             titulo: esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)),
             valor: brl(p.bruto),
             meta: metaCard(titulo(p.fav), dataNum(p.data)),

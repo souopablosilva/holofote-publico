@@ -81,9 +81,10 @@ class TitulosIa(unittest.TestCase):
     def test_cemiterio_e_decoracao(self):
         cfg = {"ia": {"habilitada": True, "titulos": str(RAIZ / "data" / "titulos_ia.json")}}
         doc = carregar(RAIZ / "data" / "titulos_ia.json")
+        # 170700 reúne 3 lotes (limpeza urbana, áreas verdes, cemitérios): o título é do conjunto.
         self.assertEqual(
             titulo_do_gasto(cfg, 170700, "Lote 03: conservação de cemitérios: contempla equipe", doc),
-            "Conservação de cemitérios",
+            "Serviços essenciais de limpeza urbana",
         )
         self.assertEqual(
             titulo_do_gasto(

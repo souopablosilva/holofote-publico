@@ -18,6 +18,7 @@ from .status_alertas import ROTULOS, caminho_municipio, gravar_site, ler
 from .tipogasto import tipo_gasto
 from .titulos import (
     fonte_cadastro,
+    olho_com_itens,
     paragrafos_porque,
     titulo_do_gasto,
 )
@@ -376,15 +377,21 @@ def _meta_card(empresa, data):
     )
 
 
+_ITENS_NO_OLHO = re.compile(r"\s·\s(\d+ itens)\s*$")
+
+
 def _cartao_html(*, href, olho, titulo, valor, meta, ir):
     """Mesma anatomia de `cartao()` em assets/lib.js (article.ficha + a.go)."""
     rotulo = str(ir or "Ver").replace(" →", "").replace("→", "").strip() or "Ver"
     nome = str(titulo or "").strip()
     aria = _e(f"{rotulo}: {nome}")
+    achado = _ITENS_NO_OLHO.search(str(olho or ""))
+    itens_compacto = f'<p class="itens-compacto">{_e(achado.group(1))}</p>' if achado else ""
     return (
         f'<article class="ficha">'
         f'<div class="ficha-corpo">'
         f'<p class="olho">{_e(olho)}</p>'
+        f"{itens_compacto}"
         f'<p class="nome">{_e(nome)}</p>'
         f'<p class="preco">{_e(valor)}</p>'
         f'<p class="meta">{meta}</p>'
@@ -661,10 +668,13 @@ def render_alerta(alerta, ctx):
             if ano_o and ano_o != int((cfg or {}).get("exercicio") or 0):
                 suf = f"&ano={ano_o}"
             href = f"pagamento.html?id={outro_id}{suf}"
-            olho_card = tipo_gasto(
-                outro.get("nat") or "",
+            olho_card = olho_com_itens(
+                tipo_gasto(
+                    outro.get("nat") or "",
+                    outro.get("desc") or "",
+                    outro.get("area") or "",
+                ),
                 outro.get("desc") or "",
-                outro.get("area") or "",
             )
             cards_pag.append(
                 _cartao_html(
@@ -708,7 +718,7 @@ def render_alerta(alerta, ctx):
 <nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="atencao.html">No holofote</a><span class="sep">›</span><b>Este gasto</b></nav>
 
 <section class="bloco" id="o-que">
-  <p class="olho">{_e(tipo)}</p>
+  <p class="olho">{_e(olho_com_itens(tipo, desc_original or ""))}</p>
   <h1 class="display">{_e(titulo)}</h1>
   <p class="meta">{meta_html}</p>
   {nota_html}

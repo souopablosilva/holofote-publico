@@ -75,8 +75,157 @@ def _frase(texto):
     return texto[:1].upper() + texto[1:].lower()
 
 
+_SUFIXO_ITENS = re.compile(r"\s*\(\+(\d+) itens?\)\s*$")
+_ROTULOS_SEM_ITEM = {"folha de pagamento"}
+_SEPARADOR_ITENS = " | "
+
+
+def _segmentos_itens(desc):
+    """Itens citados na descrição, sem o sufixo '(+N itens)' e sem rubrica de folha."""
+    saida = []
+    for seg in (desc or "").split(_SEPARADOR_ITENS):
+        limpo = _SUFIXO_ITENS.sub("", seg).strip()
+        if limpo and _dobrar(limpo).strip(" .") not in _ROTULOS_SEM_ITEM:
+            saida.append(limpo)
+    return saida
+
+
+def n_itens_da_desc(desc):
+    """Quantos itens o pagamento reúne: segmentos separados por ' | ' mais o '(+N itens)'.
+
+    A normalização grava até 3 itens e resume o resto em '(+N itens)'.
+    """
+    segmentos = _segmentos_itens(desc)
+    if not segmentos:
+        return 0
+    extra = sum(int(n) for n in re.findall(r"\(\+(\d+) itens?\)", desc or ""))
+    return len(segmentos) + extra
+
+
+def rotulo_itens(desc):
+    """'N itens' quando o pagamento reúne mais de um item; senão vazio."""
+    n = n_itens_da_desc(desc)
+    return f"{n} itens" if n > 1 else ""
+
+
+def olho_com_itens(olho, desc):
+    """Eyebrow do card com '· N itens' no fim quando o pagamento é um conjunto."""
+    rotulo = rotulo_itens(desc)
+    return f"{olho} · {rotulo}" if rotulo else olho
+
+
+# Preâmbulo de edital: some do título do objeto. Regras sobre o texto sem acento; repetem até não sobrar nenhuma.
+_EMPRESA = (
+    r"empresas?(?:\(s\))?(?: especializadas?)?(?:\s*(?:ou|/)\s*consorcio de empresas)?(?: especializadas?)?"
+    r"(?: no ramo de [a-z ]+? para o fornecimento e a instalacao de)?"
+)
+_PREAMBULOS_OBJETO = tuple(
+    re.compile(padrao)
+    for padrao in (
+        r"registro de precos? (?:para |visando a |objetivando a )?",
+        r"constitui objeto do presente (?:termo de referencia|edital) (?:a )?",
+        r"o presente (?:termo de referencia|edital) tem por objeto (?:a |o )?",
+        r"contratacao (?:emergencial )?de (?=empresa)",
+        _EMPRESA + r"\s+(?:para|em|na|no)\s+(?:a\s+)?",
+        r"prestacao de servicos? (?:de |da |do )",
+        r"eventual e futura ",
+        r"futura e eventual ",
+        r"(?:objetivando|visando) (?:a|o) ",
+        r"\d+\s*-\s+",
+    )
+)
+_VERBOS_SOZINHOS = {"contratacao", "aquisicao", "locacao", "prestacao", "fornecimento", "inexigibilidade", "empresa"}
+_AQUISICAO = re.compile(r"aquisicao(?: anual)? de ")
+# Enxugos do texto do edital. Cada regra é (padrão, troca); roda no texto original.
+_ENXUGAR_OBJETO = (
+    (re.compile(r"(?i)\s+e\s+pequenos\s+(?:reparos|servi[cç]os)\b"), ""),
+    (
+        re.compile(
+            r"(?i)^(\w+)(?:,\s*\w+)+(?:\s+e\s+\w+)?(?=\s+(?:n[oa]s?|d[oae]s?|em)\s)"
+        ),
+        r"\1",
+    ),
+    (re.compile(r"(?i)\bocupados\s+pel[ao]\s+rede\s+municipal\s+de\s+ensino\b"), "da educação"),
+    (re.compile(r"(?i)\s+sob\s+nrs?\b.*$"), ""),
+    (re.compile(r"(?i)\s+necess[aá]ri[ao]s?\s+para\s+montagem\s+e\s+realiza[cç][aã]o\s+de\b"), " para"),
+    (re.compile(r"(?i)\s+com\s+fornecimento\b.*$"), ""),
+)
+
+
+def _sem_preambulo(texto):
+    bruto = texto.strip()
+    mudou = True
+    while mudou:
+        mudou = False
+        chave = _dobrar(bruto)
+        for padrao in _PREAMBULOS_OBJETO:
+            achado = padrao.match(chave)
+            if achado and achado.end() < len(bruto):
+                bruto = bruto[achado.end():].strip(" -–—")
+                mudou = True
+                break
+    return bruto
+
+
+def titulo_de_objeto(objeto):
+    """Título curto (até 6 palavras) do objeto da licitação. Vazio se não ficar um título útil."""
+    bruto = re.sub(r"\s+", " ", objeto or "").strip()
+    if not bruto:
+        return ""
+    bruto = _sem_preambulo(bruto)
+    for padrao, troca in _ENXUGAR_OBJETO:
+        bruto = padrao.sub(troca, bruto)
+    bruto = re.split(r"[:;,.(]", bruto, maxsplit=1)[0].strip()
+    achado = _AQUISICAO.match(_dobrar(bruto))
+    if achado and len(bruto[achado.end():].split()) >= 3:
+        bruto = bruto[achado.end():].strip()
+    palavras = [p for p in bruto.split() if p]
+    if not palavras:
+        return ""
+    curtas = _cortar_curtas(palavras)
+    if len(curtas) < 3 and _dobrar(curtas[0]) in _VERBOS_SOZINHOS:
+        return ""
+    return _frase(" ".join(curtas)).rstrip(".,;")
+
+
+def _palavras_do_item(segmento):
+    bruto = re.sub(r"(?i)^(lote|item)\s*\d+\s*[-:]\s*", "", segmento).strip()
+    bruto = re.sub(r"(?i)^(lote|item)\s*\d+\s*[-:]\s*", "", bruto).strip()
+    bruto = re.split(r"[:;,.(]", bruto, maxsplit=1)[0]
+    return [p for p in bruto.split() if p]
+
+
+def titulo_conjunto(desc):
+    """Título honesto de um pagamento com vários itens e sem processo vinculado.
+
+    Prefixo comum dos itens (até 3 palavras) mais 'e outros itens'.
+    Sem prefixo comum, o começo do primeiro item.
+    """
+    itens = [_palavras_do_item(s) for s in _segmentos_itens(desc)]
+    itens = [i for i in itens if i]
+    if not itens:
+        return "Pagamento sem descrição"
+    comum = []
+    for grupo in zip(*itens):
+        if len({_dobrar(p).strip(".,;-") for p in grupo}) != 1:
+            break
+        comum.append(grupo[0])
+    comum = comum[:3]
+    if not comum:
+        comum = _cortar_curtas(itens[0][:3])
+    fecho = " vários itens" if _dobrar(comum[-1]) in _CORTA else " e outros itens"
+    return _frase(" ".join(comum)).rstrip(".,;") + fecho
+
+
+def titulo_multi_itens(desc, objeto=None):
+    """Título de pagamento com mais de um item: objeto da licitação ou conjunto honesto."""
+    return titulo_de_objeto(objeto) or titulo_conjunto(desc)
+
+
 def titulo_limpo(desc):
     """Descrição original, sem o prefixo administrativo. Pode passar de 6 palavras."""
+    if n_itens_da_desc(desc) > 1:
+        return titulo_conjunto(desc)
     miolo = _miolo(desc)
     if not miolo:
         return "Pagamento sem descrição"
@@ -101,8 +250,14 @@ def _cortar_curtas(palavras):
     return curtas
 
 
-def titulo_ia_de(desc):
-    """Até 6 palavras. É o título que a camada de IA grava no arquivo."""
+def titulo_ia_de(desc, objeto=None):
+    """Até 6 palavras. É o título que a camada de IA grava no arquivo.
+
+    Com mais de um item, o primeiro item não fala pelo conjunto: o título sai do
+    objeto da licitação (se houver) ou de um resumo honesto do conjunto.
+    """
+    if n_itens_da_desc(desc) > 1:
+        return titulo_multi_itens(desc, objeto)
     miolo = _miolo(desc)
     palavras = [p for p in re.split(r"\s+", miolo) if p]
     if not palavras:

@@ -117,7 +117,7 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
    <div class="card"><div id="cres"></div><p style="margin:var(--s-3) 0 0"><a class="go" href="home-c-sua-parte.html">Abrir a calculadora completa →</a></p></div></div></section>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, tipoGasto, dataNum, MESES, MESES_LONGO, comAno, anoVista, exercicioAtual, goLabel, pintarSetas, metaCard, tituloIa, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
+import { boot, tituloPagina, load, brl, brlShort, int, corArea, DESC, TIPO, esc, titulo, tipoGasto, dataNum, MESES, MESES_LONGO, comAno, anoVista, exercicioAtual, goLabel, pintarSetas, metaCard, tituloIa, olhoComItens, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
 const mun = await boot('inicio');
 document.querySelectorAll('#main a[href="home-b-mapa.html"], #main a[href="home-a-historia.html"], #main a[href="home-c-sua-parte.html"]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
 if (anoVista && anoVista !== exercicioAtual) {
@@ -186,7 +186,7 @@ const cardAlerta = destaque ? (() => {
   const quem = titulo(destaque.nome || '');
   const meta = metaCard(quem, destaque.data ? dataNum(destaque.data) : '');
   const href = comAno(pid ? 'gastos/' + encodeURIComponent(pid) + '.html' : 'alertas/' + encodeURIComponent(destaque.id) + '.html');
-  return '<a class="card mini" id="card-holofote" href="'+href+'" aria-label="'+esc('Ver gasto: '+nomeGasto)+'"><span class="k">No holofote</span><span class="olho">'+esc(tipo)+'</span><span class="nome" title="'+esc(nomeGasto)+'">'+esc(nomeGasto)+'</span><span class="preco">'+brl(destaque.valor)+'</span><span class="meta">'+meta+'</span><span class="go">'+goLabel('Ver gasto')+'</span></a>';
+  return '<a class="card mini" id="card-holofote" href="'+href+'" aria-label="'+esc('Ver gasto: '+nomeGasto)+'"><span class="k">No holofote</span><span class="olho">'+esc(olhoComItens(tipo, destaque.descricao || ''))+'</span><span class="nome" title="'+esc(nomeGasto)+'">'+esc(nomeGasto)+'</span><span class="preco">'+brl(destaque.valor)+'</span><span class="meta">'+meta+'</span><span class="go">'+goLabel('Ver gasto')+'</span></a>';
 })() : '';
 const fimS=String(mun.periodo.fim); const diaFim=+fimS.slice(6); const mesIdx=+fimS.slice(4,6)-1;
 const mesLongo=MESES_LONGO[mesIdx]||''; const mesNum=String(mesIdx+1).padStart(2,'0'); const diaPad=String(diaFim).padStart(2,'0');
