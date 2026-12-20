@@ -211,6 +211,8 @@ def _empresas(pagamentos, cfg):
             "blocos": a["blocos"],
         })
     lista.sort(key=lambda e: -e["blocos"]["fornecedor"])
+    # tempo da série inteira entra depois, em historico.gravar_tempo:
+    # cada emp.json de ano só vê os pagamentos daquele exercício.
     return lista
 
 
@@ -516,7 +518,8 @@ def montar(pagamentos, cfg, alertas_pub, resumo_regras, raiz, pasta=None, comple
         gravar("municipio.json", municipio)
     gravar("base.json", base)
     gravar("pag.json", _empacotar(pagamentos))
-    gravar("emp.json", _empresas(pagamentos, cfg))
+    empresas = _empresas(pagamentos, cfg)
+    gravar("emp.json", empresas)
     if completo:
         gravar("proc.json", pncp["proc"])
     from .novos import diferenca, gravar as gravar_novos, ids_de

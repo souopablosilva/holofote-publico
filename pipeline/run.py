@@ -142,7 +142,7 @@ def executar(cfg, raiz=None):
     from .alertas import _cfg as juntar_regras
     from .alertas import regra_crescimento, regra_pico_eleitoral
     from .historico import (
-        gravar_emp_anos, gravar_resumo, ler_resumos, partir, publicar_serie, resumo_de, so_exercicio,
+        gravar_emp_anos, gravar_resumo, gravar_tempo, ler_resumos, partir, publicar_serie, resumo_de, so_exercicio,
     )
 
     print(f"Município {cfg['nome']} · fonte {tipo}", flush=True)
@@ -227,6 +227,8 @@ def executar(cfg, raiz=None):
     print(f"  serie.json {(dados / 'serie.json').stat().st_size}", flush=True)
     caminho_emp_anos = gravar_emp_anos(raiz, resumos, cfg)
     print(f"  emp_anos.json {caminho_emp_anos.stat().st_size}", flush=True)
+    mapa_tempo, arquivos_tempo = gravar_tempo(raiz, cfg)
+    print(f"  tempo em {len(arquivos_tempo)} emp.json · {len(mapa_tempo)} documentos", flush=True)
     validar(pagamentos, cfg, totais)
     validar_ou_sair(dados)
     try:

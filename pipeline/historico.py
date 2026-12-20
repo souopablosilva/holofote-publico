@@ -9,8 +9,17 @@ import os
 from pathlib import Path
 
 from .agregar import CORES, _cor, _dias, _rotulo_periodo
-from .numeros import data_obj
+from .numeros import data_obj, digitos
+from .regras import BUCKETS
 from .saida import pasta_dados
+
+# IDs de portal que não identificam um CPF/CNPJ real. 00000000251003 passa no
+# dígito, mas no Paulínia agrupa Banco do Brasil sem ser o cadastro da empresa.
+DOCS_SINTETICOS = frozenset({
+    "00000000000100",
+    "00000000000191",
+    "00000000251003",
+})
 
 MESES_PRE_PADRAO = (7, 8, 9)
 
@@ -409,3 +418,192 @@ def publicar_serie(raiz, resumos, cfg):
     gravar_serie(raiz, serie, cfg)
     anotar_municipio(raiz, serie, cfg)
     return serie
+
+
+def _cpf_valido(d):
+    if len(d) != 11 or d == d[0] * 11:
+        return False
+
+    def dv(base, peso):
+        soma = sum(int(a) * b for a, b in zip(base, range(peso, 1, -1)))
+        resto = (soma * 10) % 11
+        return "0" if resto == 10 else str(resto)
+
+    return d[9] == dv(d[:9], 10) and d[10] == dv(d[:10], 11)
+
+
+def _cnpj_valido(d):
+    if len(d) != 14 or d == d[0] * 14:
+        return False
+
+    def dv(base, pesos):
+        soma = sum(int(a) * b for a, b in zip(base, pesos))
+        resto = soma % 11
+        return "0" if resto < 2 else str(11 - resto)
+
+    p1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+    p2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+    return d[12] == dv(d[:12], p1) and d[13] == dv(d[:13], p2)
+
+
+def documento_real(doc):
+    """CPF/CNPJ com dígito certo. IDs sintéticos do portal ficam de fora."""
+    d = digitos(doc)
+    if not d or d in DOCS_SINTETICOS or d.startswith("000000000"):
+        return False
+    if len(d) == 11:
+        return _cpf_valido(d)
+    if len(d) == 14:
+        return _cnpj_valido(d)
+    return False
+
+
+def _bucket_nome(p):
+    b = p.get("bucket")
+    if isinstance(b, int):
+        if 0 <= b < len(BUCKETS):
+            return BUCKETS[b]
+        return ""
+    return b or ""
+
+
+def _data_iso(n):
+    s = str(int(n))
+    if len(s) != 8:
+        return ""
+    return f"{s[:4]}-{s[4:6]}-{s[6:8]}"
+
+
+def pagamento_conta_tempo(p):
+    """Mesma porta de emp_anos: orçamentário, valor positivo, com documento."""
+    if _bucket_nome(p) == "extra":
+        return False
+    if int(p.get("bruto") or 0) <= 0:
+        return False
+    if not p.get("data"):
+        return False
+    return bool(digitos(p.get("doc")))
+
+
+def tempo_por_documento(pagamentos, serie_de, serie_ate):
+    """doc → objeto tempo. Documento sintético ou inválido não entra."""
+    acc = {}
+    for p in pagamentos or []:
+        if not pagamento_conta_tempo(p):
+            continue
+        doc = digitos(p.get("doc"))
+        if not documento_real(doc):
+            continue
+        data = int(p["data"])
+        item = acc.setdefault(doc, {"datas": [], "meses": set(), "anos": set()})
+        item["datas"].append(data)
+        item["meses"].add(str(data)[:6])
+        item["anos"].add(int(str(data)[:4]))
+    serie_de = int(serie_de)
+    serie_ate = int(serie_ate)
+    saida = {}
+    for doc, item in acc.items():
+        primeiro = min(item["datas"])
+        ultimo = max(item["datas"])
+        saida[doc] = {
+            "primeiroPag": _data_iso(primeiro),
+            "ultimoPag": _data_iso(ultimo),
+            "mesesAtivos": len(item["meses"]),
+            "anosAtivos": len(item["anos"]),
+            "inicioSerie": int(str(primeiro)[:4]) == serie_de,
+            "serieDe": serie_de,
+            "serieAte": serie_ate,
+        }
+    return saida
+
+
+def _pagamentos_do_pack(pack):
+    fields = pack.get("fields") or []
+    dicts = pack.get("dicts") or {}
+    pos = {n: i for i, n in enumerate(fields)}
+    docs = dicts.get("docId") or []
+    saida = []
+    for row in pack.get("rows") or []:
+        doc_i = row[pos["docId"]]
+        saida.append({
+            "data": int(row[pos["data"]] or 0),
+            "doc": docs[doc_i] if isinstance(doc_i, int) and 0 <= doc_i < len(docs) else "",
+            "bruto": int(row[pos["bruto"]] or 0),
+            "bucket": row[pos["bucket"]],
+        })
+    return saida
+
+
+def anos_pag_publicados(raiz, cfg=None):
+    pasta = pasta_dados(raiz, cfg) / "anos"
+    if not pasta.is_dir():
+        return []
+    anos = []
+    for caminho in pasta.glob("*/pag.json"):
+        try:
+            anos.append(int(caminho.parent.name))
+        except ValueError:
+            continue
+    return sorted(anos)
+
+
+def ler_pagamentos_serie(raiz, cfg=None):
+    """Pagamentos de data/anos/*/pag.json. Sem pasta anual, cai no pag.json da raiz."""
+    dados = pasta_dados(raiz, cfg)
+    anos = anos_pag_publicados(raiz, cfg)
+    caminhos = [dados / "anos" / str(ano) / "pag.json" for ano in anos]
+    if not caminhos:
+        raiz_pag = dados / "pag.json"
+        if raiz_pag.is_file():
+            caminhos = [raiz_pag]
+    pagamentos = []
+    for caminho in caminhos:
+        pack = json.loads(caminho.read_text(encoding="utf-8"))
+        pagamentos.extend(_pagamentos_do_pack(pack))
+    return pagamentos, anos
+
+
+def aplicar_tempo(empresas, mapa):
+    """Grava tempo no item. Sem histórico válido, tira o campo."""
+    for emp in empresas or []:
+        doc = digitos(emp.get("id") or emp.get("doc"))
+        tempo = mapa.get(doc)
+        if tempo:
+            emp["tempo"] = dict(tempo)
+        else:
+            emp.pop("tempo", None)
+    return empresas
+
+
+def _arquivos_emp(raiz, cfg=None):
+    dados = pasta_dados(raiz, cfg)
+    caminhos = []
+    atual = dados / "emp.json"
+    if atual.is_file():
+        caminhos.append(atual)
+    pasta = dados / "anos"
+    if pasta.is_dir():
+        caminhos.extend(sorted(pasta.glob("*/emp.json")))
+    return caminhos
+
+
+def gravar_tempo(raiz, cfg=None):
+    """Anota tempo em data/emp.json e em cada data/anos/<ano>/emp.json."""
+    raiz = Path(raiz)
+    pagamentos, anos = ler_pagamentos_serie(raiz, cfg)
+    if anos:
+        serie_de, serie_ate = anos[0], anos[-1]
+    elif pagamentos:
+        datas = [int(p["data"]) for p in pagamentos if p.get("data")]
+        serie_de = int(str(min(datas))[:4]) if datas else 0
+        serie_ate = int(str(max(datas))[:4]) if datas else 0
+    else:
+        serie_de = serie_ate = 0
+    mapa = tempo_por_documento(pagamentos, serie_de, serie_ate) if serie_de else {}
+    gravados = []
+    for caminho in _arquivos_emp(raiz, cfg):
+        empresas = json.loads(caminho.read_text(encoding="utf-8"))
+        aplicar_tempo(empresas, mapa)
+        caminho.write_text(json.dumps(empresas, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        gravados.append(caminho)
+    return mapa, gravados
