@@ -244,7 +244,7 @@
 </div>
 
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, cartao, metaCard, tipoGasto, comAno, municipio, anoVista, exercicioAtual, MESES, MESES_LONGO, dataNum, tituloIa, montarAnosSegs, irParaAno } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, brl, int, esc, titulo, cartao, metaCard, tipoGasto, comAno, municipio, anoVista, exercicioAtual, MESES, MESES_LONGO, dataNum, tituloIa, olhoComItens, montarAnosSegs, irParaAno } from './assets/lib.js';
 
 const mun = await boot('atencao');
 tituloPagina('No holofote');
@@ -322,12 +322,13 @@ function mostraStatus(st){
 
 let gastos = agrupar(A.itens || [], faixas).map(g => {
   const pag = porId.get(g.pagamento_id);
-  const desc = g.principal.descricao || (pag && pag.desc) || '';
+  const desc = (pag && pag.desc) || g.principal.descricao || '';
   const tipo = tipoGasto(pag && pag.nat, desc, pag && pag.area);
   const mesNum = String(g.principal.data || '').slice(4, 6);
   return {
     ...g,
     tipo,
+    desc,
     mes: mesNum ? String(+mesNum) : '',
     titulo: tituloIa(mapaTitulos, iaOn, g.pagamento_id, desc),
     href: 'gastos/' + encodeURIComponent(g.pagamento_id) + '.html',
@@ -516,7 +517,7 @@ function desenha(){
   box.innerHTML = mostra.map(g => {
     const a = g.principal;
     const st = statusDe(a);
-    const olho = (!nivel || g.chave !== nivel) ? (g.tipo + ' · ' + g.nivel) : g.tipo;
+    const olho = olhoComItens((!nivel || g.chave !== nivel) ? (g.tipo + ' · ' + g.nivel) : g.tipo, g.desc);
     let meta = metaCard(titulo(a.nome), dataNum(a.data));
     if (mostraStatus(st)) {
       meta += '<span class="meta-sep"> · </span><span class="meta-data">'+esc(rotuloStatus[st.status] || st.status)+'</span>';

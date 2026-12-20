@@ -202,11 +202,58 @@ function cortarTituloCurto(palavras){
 export function semDataNoTitulo(titulo){
   return String(titulo || '').replace(/\s*[–—-]\s*(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|\d{1,2}\/\d{4})\s*$/, '').trim();
 }
+const _SEPARADOR_ITENS = ' | ';
+const _SUFIXO_ITENS = /\s*\(\+(\d+) itens?\)\s*$/;
+const _ROTULOS_SEM_ITEM = new Set(['folha de pagamento']);
+/** Itens citados na descrição, sem o sufixo "(+N itens)" e sem a rubrica de folha. Espelha pipeline/titulos.py. */
+export function itensDaDesc(desc){
+  return String(desc || '').split(_SEPARADOR_ITENS)
+    .map(seg => seg.replace(_SUFIXO_ITENS, '').trim())
+    .filter(seg => seg && !_ROTULOS_SEM_ITEM.has(semAcento(seg).replace(/^[\s.]+|[\s.]+$/g, '')));
+}
+/** Quantos itens o pagamento reúne: segmentos separados por " | " mais o "(+N itens)". */
+export function nItensDaDesc(desc){
+  const segmentos = itensDaDesc(desc);
+  if (!segmentos.length) return 0;
+  let extra = 0;
+  for (const m of String(desc || '').matchAll(/\(\+(\d+) itens?\)/g)) extra += Number(m[1]);
+  return segmentos.length + extra;
+}
+/** "· N itens" no fim do eyebrow do card quando o pagamento é um conjunto. */
+export function olhoComItens(olho, desc){
+  const n = nItensDaDesc(desc);
+  return n > 1 ? olho + ' · ' + n + ' itens' : olho;
+}
+function palavrasDoItem(segmento){
+  let bruto = segmento.replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '').trim();
+  bruto = bruto.replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '').trim();
+  bruto = bruto.split(/[:;,.(]/)[0];
+  return bruto.split(/\s+/).filter(Boolean);
+}
+/** Título honesto de um conjunto sem objeto de licitação: prefixo comum + "e outros itens". Espelha titulo_conjunto. */
+export function tituloConjunto(desc){
+  const itens = itensDaDesc(desc).map(palavrasDoItem).filter(p => p.length);
+  if (!itens.length) return 'Pagamento sem descrição';
+  const limpa = (p) => semAcento(p).replace(/^[.,;\-]+|[.,;\-]+$/g, '');
+  let comum = [];
+  const menor = Math.min(...itens.map(i => i.length));
+  for (let k = 0; k < menor; k++) {
+    if (new Set(itens.map(i => limpa(i[k]))).size !== 1) break;
+    comum.push(itens[0][k]);
+  }
+  comum = comum.slice(0, 3);
+  if (!comum.length) comum = cortarTituloCurto(itens[0].slice(0, 3));
+  const fecho = _MIUDAS_TITULO.has(semAcento(comum[comum.length - 1])) ? ' vários itens' : ' e outros itens';
+  const t = comum.join(' ').replace(/[.,;]+$/g, '') + fecho;
+  return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+}
 export function tituloIa(mapa, iaOn, pid, desc){
   if (iaOn && mapa && mapa[String(pid)]) {
     const gravado = semDataNoTitulo(mapa[String(pid)]);
     if (gravado) return gravado;
   }
+  // Mais de um item: o primeiro não fala pelo conjunto.
+  if (nItensDaDesc(desc) > 1) return tituloConjunto(desc);
   let bruto = String(desc || '').split('|')[0].trim();
   bruto = bruto.replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '').replace(/^(lote|item)\s*\d+\s*[-:]\s*/i, '');
   let chave = semAcento(bruto);
@@ -301,7 +348,9 @@ export function cartao({ href, olho, titulo, valor, meta, ir }){
   const nomeCheio = String(titulo || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   const rotulo = String(ir || 'Ver').replace(/\s*→\s*$/, '').trim();
   const nomeAcessivel = esc(rotulo + ': ' + nomeCheio);
-  return '<article class="ficha"><div class="ficha-corpo"><p class="olho">'+olho+'</p><p class="nome">'+titulo+'</p><p class="preco">'+valor+'</p><p class="meta">'+meta+'</p></div><a class="go" href="'+href+'" aria-label="'+nomeAcessivel+'">'+goLabel(rotulo)+'</a></article>';
+  const itensNoOlho = /\s·\s(\d+ itens)\s*$/.exec(String(olho || '').replace(/<[^>]+>/g, ''));
+  const itensCompacto = itensNoOlho ? '<p class="itens-compacto">'+itensNoOlho[1]+'</p>' : '';
+  return '<article class="ficha"><div class="ficha-corpo"><p class="olho">'+olho+'</p>'+itensCompacto+'<p class="nome">'+titulo+'</p><p class="preco">'+valor+'</p><p class="meta">'+meta+'</p></div><a class="go" href="'+href+'" aria-label="'+nomeAcessivel+'">'+goLabel(rotulo)+'</a></article>';
 }
 export const qs = (k) => new URLSearchParams(location.search).get(k);
 export const $ = (s, el = document) => el.querySelector(s);

@@ -35,7 +35,7 @@
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, brl, brlShort, int, pct, MESES, MESES_LONGO, esc, titulo, tituloIa, carregarTitulosIa, cartao, metaCard, duasLinhas, tipoGasto, dataNum, montarAnosSegs, comAno } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, brl, brlShort, int, pct, MESES, MESES_LONGO, esc, titulo, tituloIa, olhoComItens, carregarTitulosIa, cartao, metaCard, duasLinhas, tipoGasto, dataNum, montarAnosSegs, comAno } from './assets/lib.js';
 import { TIPOS, indexar, orcamentarios, buscarLista, quemRecebeu, avisoDaBusca } from './assets/busca.js';
 
 const mun = await boot('buscar');
@@ -138,7 +138,7 @@ function buscar() {
       const ir = x.empresa ? 'Ver empresa' : 'Ver pagamento';
       return cartao({ href, olho: esc(x.olho), titulo: esc(duasLinhas(x.n)), valor: brl(x.v), meta: pct(x.v/tot,0)+' · '+int(x.c)+' pagamentos', ir });
     }).join('')+'</div>'+
-    '<h2 class="display" style="margin-top:var(--s-5)">Maiores pagamentos</h2><div class="lista-cards">'+L.slice(0,6).map((p) => cartao({ href: comAno('pagamento.html?id='+p.id), olho: esc(tipoGasto(p.nat, p.desc, p.area)), titulo: esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor: brl(p.bruto), meta: metaCard(titulo(p.fav), dataNum(p.data)), ir: 'Ver pagamento' })).join('')+'</div>'+
+    '<h2 class="display" style="margin-top:var(--s-5)">Maiores pagamentos</h2><div class="lista-cards">'+L.slice(0,6).map((p) => cartao({ href: comAno('pagamento.html?id='+p.id), olho: esc(olhoComItens(tipoGasto(p.nat, p.desc, p.area), p.desc)), titulo: esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor: brl(p.bruto), meta: metaCard(titulo(p.fav), dataNum(p.data)), ir: 'Ver pagamento' })).join('')+'</div>'+
     '<p class="small muted">A busca olha a descrição, a natureza da despesa, a área, o nome e o CNPJ. Entram pagamentos a empresas, folha e pessoal e previdência. O que fica fora do orçamento não entra neste total. Palavras do dia a dia, como salário, são ligadas aos termos do orçamento.</p>';
   ch?.dispose();
   ch = echarts.init(document.getElementById('meses'));

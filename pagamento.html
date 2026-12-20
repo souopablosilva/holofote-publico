@@ -41,7 +41,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s-1) var(--s-3);font-si
 </div>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, qs, brl, brlShort, int, pct, corArea, FAM, TIPO, esc, titulo, frase, tituloIa, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, anoVista, exercicioAtual } from './assets/lib.js';
+import { boot, tituloPagina, load, pagamentos, qs, brl, brlShort, int, pct, corArea, FAM, TIPO, esc, titulo, frase, tituloIa, olhoComItens, itensDaDesc, nItensDaDesc, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, anoVista, exercicioAtual } from './assets/lib.js';
 await boot('buscar');
 document.querySelectorAll('.crumbs a[href]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
 tituloPagina('Pagamento');
@@ -70,12 +70,16 @@ const fav=titulo(p.fav); const itens=(p.desc||'').split(' | ');
 const curto=(s,n)=>s.length<=n?s.replace(/[.;:]$/,''):s.slice(0,s.lastIndexOf(' ',n)).replace(/[,;:]$/,'')+'…';
 const isFolha=p.bucket==='folha'||p.bucket==='iprev';
 document.getElementById('ey').textContent=dataBR(p.data);
-document.getElementById('h1').innerHTML= isFolha? 'A prefeitura pagou a folha de servidores de <b>'+esc(p.area||'')+'</b>' : 'A prefeitura pagou <b>'+esc(fav)+'</b> por '+esc(curto(frase(itens[0]).toLowerCase(),80));
+const nItens=nItensDaDesc(p.desc);
+const objetoPagamento=tituloIa(mapaTitulos, iaOn, id, p.desc||'').replace(/^./, c=>c.toLowerCase());
+const objetoDoH1=nItens>1?objetoPagamento:curto(frase(itens[0]).toLowerCase(),80);
+document.getElementById('h1').innerHTML= isFolha? 'A prefeitura pagou a folha de servidores de <b>'+esc(p.area||'')+'</b>' : 'A prefeitura pagou <b>'+esc(fav)+'</b> por '+esc(objetoDoH1)+(nItens>1?' ('+nItens+' itens)':'');
 document.getElementById('valor').textContent=brl(p.bruto);
 const f=FAM[p.fam]||FAM.nao_informada;
 document.getElementById('pills').innerHTML='<a class="chip" href="'+comAno('area.html?a='+p.areaSlug)+'">'+esc(p.area||'Sem área')+'</a><span class="rotulo">'+TIPO[p.bucket][0]+'</span>'+(f.disputa===false?'<span class="rotulo">Sem disputa</span>':f.disputa===true?'<span class="rotulo">Com disputa</span>':'');
 const link=PR.porPag[id]; const proc=link&&PR.proc[link[0]];
-const q1='<div class="q"><div class="n">1</div><div><h3>O que foi comprado?</h3>'+itens.slice(0,4).map(t=>'<p>• '+esc(frase(t))+'</p>').join('')+(itens.length>4?'<p class="small muted">e mais '+(itens.length-4)+' itens</p>':'')+'</div></div>';
+const listaItens=itensDaDesc(p.desc).length?itensDaDesc(p.desc):itens;
+const q1='<div class="q"><div class="n">1</div><div><h3>O que foi comprado?</h3>'+listaItens.slice(0,4).map(t=>'<p>• '+esc(frase(t))+'</p>').join('')+(nItens>Math.min(4,listaItens.length)?'<p class="small muted">e mais '+(nItens-Math.min(4,listaItens.length))+' itens</p>':'')+'</div></div>';
 const q2='<div class="q"><div class="n">2</div><div><h3>Como '+(isFolha?'foi pago':'a empresa foi escolhida')+'?</h3><p><b>'+esc(f.nome)+'.</b> '+esc(f.txt)+'</p>'+(p.mod&&p.mod!=='Não Aplicavel'?'<p class="small muted">No portal: '+esc(p.mod)+(p.proc?' · processo '+esc(p.proc):'')+'</p>':'')+'</div></div>';
 let q3='<div class="q"><div class="n">3</div><div><h3>Qual foi a justificativa?</h3>';
 if(proc){ q3+='<p><b>'+esc(proc.amparo)+'</b></p><p>Objeto do contrato: '+esc((proc.objeto||'').slice(0,260).toLowerCase())+'</p>'+(proc.just?'<blockquote>“'+esc(proc.just.slice(0,420))+'…”<br><span class="small">Trecho lido do documento publicado no PNCP</span></blockquote>':'<p class="small muted">O documento não traz um texto de justificativa que a leitura automática conseguisse separar.</p>')+'<p><a class="btn ghost" href="'+proc.url+'" rel="noopener">Ver o processo no PNCP</a></p><p class="small muted">Ligação '+(link[1]==='alta'?'<span class="pill ok">confiança alta</span>':'<span class="pill info">confiança média</span>')+' · '+esc(link[2])+'</p>'; }
@@ -89,7 +93,7 @@ document.getElementById('flow').innerHTML='<div><span>Valor do pagamento</span><
 document.getElementById('path').innerHTML=[p.area,p.sub,p.org,p.prog,p.acao].filter(Boolean).map((t,i)=>(i?' <span class="muted">›</span> ':'')+'<span class="rotulo">'+esc(t)+'</span>').join('');
 document.getElementById('fonte').textContent=p.fonte?'Dinheiro saiu da fonte: '+p.fonte.split(' — ')[1]+(p.fonte.startsWith('01')?' (caixa da própria prefeitura)':p.fonte.startsWith('02')?' (repasse do Estado)':p.fonte.startsWith('05')?' (repasse da União)':''):'';
 const outros=P.filter(x=>x.docId===p.docId&&x.id!==id).sort((a,b)=>b.data-a.data);
-document.getElementById('outros').innerHTML=(isFolha?'<p class="small muted">Folha: a prefeitura aparece como favorecida. São '+int(outros.length)+' outros lançamentos de folha.</p>':'<div class="lista-cards">'+outros.slice(0,6).map(x=>cartao({href:comAno('pagamento.html?id='+x.id), olho:esc(tipoGasto(x.nat, x.desc, x.area)), titulo:esc(tituloIa(mapaTitulos, iaOn, x.id, x.desc)), valor:brl(x.bruto), meta:metaCard(titulo(x.fav), dataNum(x.data)), ir:'Ver pagamento'})).join('')+'</div><p><a class="go" href="'+comAno('empresa.html?id='+p.docId)+'">Ver os '+int(outros.length+1)+' pagamentos de '+esc(fav)+' →</a></p>');
+document.getElementById('outros').innerHTML=(isFolha?'<p class="small muted">Folha: a prefeitura aparece como favorecida. São '+int(outros.length)+' outros lançamentos de folha.</p>':'<div class="lista-cards">'+outros.slice(0,6).map(x=>cartao({href:comAno('pagamento.html?id='+x.id), olho:esc(olhoComItens(tipoGasto(x.nat, x.desc, x.area), x.desc)), titulo:esc(tituloIa(mapaTitulos, iaOn, x.id, x.desc)), valor:brl(x.bruto), meta:metaCard(titulo(x.fav), dataNum(x.data)), ir:'Ver pagamento'})).join('')+'</div><p><a class="go" href="'+comAno('empresa.html?id='+p.docId)+'">Ver os '+int(outros.length+1)+' pagamentos de '+esc(fav)+' →</a></p>');
 const rc = RG && RG.habilitada && RG.porPagamento ? RG.porPagamento[String(id)] : null;
 if(rc){
   document.getElementById('regiaoCard').hidden = false;
@@ -120,7 +124,7 @@ if(ligados.length){
   document.getElementById('gastosCard').hidden=false;
   document.getElementById('gastos').innerHTML=cartao({
     href:comAno('alertas/'+encodeURIComponent(principal.id)+'.html'),
-    olho:esc(tipoGasto(p.nat,p.desc,p.area)+' · '+nivel),
+    olho:esc(olhoComItens(tipoGasto(p.nat,p.desc,p.area)+' · '+nivel, p.desc)),
     titulo:esc(nomeTitulo),
     valor:brl(principal.valor||p.bruto),
     meta:metaCard(titulo(p.fav), dataNum(principal.data||p.data)),

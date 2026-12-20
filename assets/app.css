@@ -226,6 +226,8 @@
   .ficha > .go::after{content:"";position:absolute;inset:0;z-index:1;border-radius:var(--r)}
   .ficha > .go:focus,.ficha > .go:focus-visible{outline:none}
   .ficha .olho{margin:0;text-transform:none;letter-spacing:0;font-size:var(--fs-xs);font-weight:700;color:var(--ink2);line-height:1.3}
+  /* Linha compacta esconde o eyebrow; "N itens" continua visível acima do título. */
+  .ficha .itens-compacto{display:none}
   /* 1 coluna: sem reserva de título; título→valor = 8px. */
   .ficha .nome{margin:var(--s-2) 0 0;font-weight:700;font-size:var(--fs-sm);line-height:1.3;overflow:visible;overflow-wrap:anywhere;white-space:normal;min-height:0}
   .ficha .preco{margin:var(--s-2) 0 0;font-family:var(--display);font-weight:700;font-size:var(--fs-md);line-height:1.1;color:var(--warn);white-space:nowrap;font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:normal}
@@ -253,6 +255,7 @@
     }
     .lista-cards > .ficha .ficha-corpo{flex:1 1 auto;padding-bottom:0}
     .lista-cards > .ficha .olho{display:none}
+    .lista-cards > .ficha .itens-compacto{display:block;margin:0 0 var(--s-1);font-size:var(--fs-xs);font-weight:700;color:var(--ink2);line-height:1.3}
     .lista-cards > .ficha .nome{
       margin:0;font-size:var(--fs-sm);font-weight:600;
       overflow:visible;white-space:normal;overflow-wrap:anywhere;min-height:0;
