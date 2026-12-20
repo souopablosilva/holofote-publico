@@ -223,19 +223,23 @@ class ListaHtml(unittest.TestCase):
         self.assertNotIn("id=\"regras\"", tela)
         self.assertNotIn("Novos desta semana", tela)
         self.assertNotIn("fraude", tela.lower())
-        # texto do painel: curto, sem método nem faixas
-        mais = tela.split('<div class="mais">', 1)[1].split("</div>", 1)[0].lower()
-        self.assertIn("análise da ia", mais)
-        self.assertIn("ceis", mais)
-        self.assertIn("cnep", mais)
+        # texto do painel: três cards, níveis e fontes públicas
+        painel = tela.split('id="folhaComo"', 1)[1].split('id="entendiComo"', 1)[0]
+        mais = painel.lower()
+        self.assertIn("o que analisamos", mais)
+        self.assertIn("os três níveis", mais)
+        self.assertIn("fontes públicas cruzadas", mais)
+        self.assertIn("atenção alta", mais)
+        self.assertIn("atenção média", mais)
+        self.assertIn("atenção baixa", mais)
+        self.assertIn("ceis/cnep", mais)
         self.assertIn("tse", mais)
+        self.assertIn("receita federal", mais)
+        self.assertIn("nunca uma acusação", mais)
         self.assertNotIn("objeto_chamativo", mais)
         self.assertNotIn("severidade", mais)
         self.assertNotIn("score", mais)
-        self.assertNotIn("histórico da prefeitura", mais)
-        self.assertNotIn("atenção alta", mais)
-        self.assertNotIn("atenção média", mais)
-        self.assertNotIn("atenção baixa", mais)
+        self.assertNotIn("fraude", mais)
 
     def test_nav_e_comparar(self):
         lib = (RAIZ / "assets" / "lib.js").read_text(encoding="utf-8")
