@@ -287,4 +287,51 @@
 
 @layer pages {
   /* Estilos de página continuam no HTML; esta camada reserva a ordem. */
+
+  /* Menus de filtro (comboboxes Período, Tipo, Nível): altura contida, só a lista rola. */
+  .pop-filtro{
+    display:flex;flex-direction:column;
+    max-height:min(320px, 50dvh);
+    overflow:hidden;
+  }
+  .pop-filtro .pop-tit{flex:none}
+  .pop-filtro .pop-lista{
+    flex:1 1 auto;min-height:0;
+    overflow-y:auto;overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(29,32,37,.35) transparent;
+    padding:2px;margin:-2px;
+  }
+  .pop-filtro .pop-lista::-webkit-scrollbar{width:6px}
+  .pop-filtro .pop-lista::-webkit-scrollbar-track{background:transparent}
+  .pop-filtro .pop-lista::-webkit-scrollbar-thumb{background:rgba(29,32,37,.35);border-radius:999px}
+
+  /* Folha de filtros do celular: a lista aberta do <select> ganha o mesmo limite
+     onde o navegador permite estilizar o menu (appearance: base-select). */
+  @supports (appearance: base-select) {
+    .folha select,.folha select::picker(select){appearance:base-select}
+    .folha select::picker-icon{display:none}
+    .folha select::picker(select){
+      max-height:min(360px, 55dvh);
+      overflow-y:auto;overflow-x:hidden;
+      overscroll-behavior:contain;
+      scrollbar-gutter:stable;
+      scrollbar-width:thin;
+      scrollbar-color:rgba(29,32,37,.35) transparent;
+      background:#fff;border:1px solid var(--line);border-radius:var(--r);
+      box-shadow:var(--shadow);padding:8px;margin-block:4px;
+    }
+    .folha select::picker(select)::-webkit-scrollbar{width:6px}
+    .folha select::picker(select)::-webkit-scrollbar-track{background:transparent}
+    .folha select::picker(select)::-webkit-scrollbar-thumb{background:rgba(29,32,37,.35);border-radius:999px}
+    .folha select option{
+      padding:10px 12px;border-radius:var(--r-sm);
+      font:500 14px/1.3 var(--font);color:var(--ink);
+    }
+    .folha select option:checked{background:#E7EBF0;font-weight:700}
+    .folha select option:hover,.folha select option:focus{background:#E7EBF0}
+    .folha select option::checkmark{display:none}
+  }
 }
