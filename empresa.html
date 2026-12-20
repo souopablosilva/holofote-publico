@@ -1,6 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="assets/icone.svg" type="image/svg+xml"><link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/icone-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1D2025"><meta property="og:image" content="og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quem recebeu</title><link rel="stylesheet" href="assets/app.css">
 <style>
+@layer pages {
 .hero{padding:var(--s-4) 0 var(--s-2)}
 .hero .big{font-size:clamp(var(--fs-lg),10vw,var(--fs-2xl));margin:var(--s-3) 0 var(--s-1)}
 #meses{height:170px}
@@ -11,12 +12,17 @@
 .facts .fact-k{margin:0;font-size:12px;font-weight:500;color:var(--brand);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .facts .fact-s{margin:0;font-size:12px;font-weight:500;color:var(--ink3);line-height:1.3;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .facts .fact-v{margin:auto 0 0;padding-top:var(--s-2);font-family:var(--display);font-size:clamp(16px,3.6vw,var(--fs-md));font-weight:700;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink);max-width:100%}
+.tempo-rel{margin-top:var(--s-4);padding:var(--s-4);min-width:0}
+.tempo-k{margin:0;font-size:12px;font-weight:500;color:var(--brand);line-height:1.3}
+.tempo-v{margin:var(--s-2) 0 0;font-family:var(--display);font-size:clamp(18px,5.2vw,var(--fs-md));font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
+.tempo-s{margin:var(--s-2) 0 0;font-size:var(--fs-sm);font-weight:500;color:var(--ink2);line-height:1.45;overflow-wrap:anywhere}
 .pay{display:grid;grid-template-columns:1fr auto;gap:var(--s-1) var(--s-3);padding:var(--s-3) var(--s-1);border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
 .pay:hover{background:#fff}.pay span.l{grid-column:1/-1}
 .modo{display:flex;justify-content:space-between;gap:var(--s-2);padding:var(--s-2) 0;border-bottom:1px solid var(--line)}
 .proc{padding:var(--s-3) 0;border-bottom:1px solid var(--line)}
 .holofote-emp{margin-top:var(--s-4)}
 .holofote-emp .lista-cards{margin-top:var(--s-3)}
+}
 </style></head><body>
 <main id="main" class="wrap">
 <nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><a href="index.html#quem-recebeu">Quem mais recebeu</a><span class="sep">›</span><b id="cNome">…</b></nav>
@@ -36,6 +42,11 @@
   <div class="big num" id="valor"></div>
   <p class="nota-parcial" id="notaParcial" hidden></p>
   <div id="resumo" class="lead"></div>
+  <div class="card tempo-rel" id="tempoRel" hidden>
+    <p class="tempo-k">Tempo recebendo da prefeitura</p>
+    <p class="tempo-v" id="tempoTitulo"></p>
+    <p class="tempo-s" id="tempoSub"></p>
+  </div>
   <div class="facts" id="facts"></div>
 </div>
 <div class="card painel-cards holofote-emp" id="holofoteCard" hidden>
@@ -63,6 +74,85 @@ const carregando = document.getElementById('carregando');
 const erro = document.getElementById('erro');
 const vazioAno = document.getElementById('vazioAno');
 const conteudo = document.getElementById('conteudo');
+
+function isoDeData(n){
+  const s = String(n || '');
+  if (s.length === 8) return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
+  return s;
+}
+
+function mesAno(iso){
+  const p = String(iso || '').split('-');
+  const mes = MESES[(+p[1] || 1) - 1] || '';
+  return mes + '/' + (p[0] || '');
+}
+
+function mesesEntre(inicio, fim){
+  const a = String(inicio || '').split('-').map(Number);
+  const b = String(fim || '').split('-').map(Number);
+  if (!a[0] || !b[0]) return 0;
+  return (b[0] - a[0]) * 12 + ((b[1] || 1) - (a[1] || 1));
+}
+
+function textoDuracao(meses){
+  const n = Math.max(0, meses | 0);
+  const anos = Math.floor(n / 12);
+  const m = n % 12;
+  const pa = anos ? (anos === 1 ? '1 ano' : anos + ' anos') : '';
+  const pm = m ? (m === 1 ? '1 mês' : m + ' meses') : '';
+  if (pa && pm) return pa + ' e ' + pm;
+  return pa || pm || 'menos de 1 mês';
+}
+
+function corteDaSerie(mun, serieAte){
+  const anos = (mun && mun.anos) || [];
+  const ult = anos.find(a => Number(a.ano) === Number(serieAte));
+  return ult && ult.periodo && ult.periodo.fim ? isoDeData(ult.periodo.fim) : '';
+}
+
+function textoTempo(tempo, nPag, mun){
+  if (!tempo || !tempo.primeiroPag || !tempo.ultimoPag) return null;
+  const serie = tempo.serieDe + '–' + tempo.serieAte;
+  if (tempo.mesesAtivos === 1) {
+    const quando = mesAno(tempo.primeiroPag);
+    return {
+      titulo: nPag === 1 ? 'Pagamento único em ' + quando : 'Recebeu só em ' + quando,
+      sub: '1 mês com pagamento na série (' + serie + ').',
+    };
+  }
+  const aindaNoAno = Number(String(tempo.ultimoPag).slice(0, 4)) === Number(tempo.serieAte);
+  let fim = tempo.ultimoPag;
+  if (aindaNoAno) {
+    const corte = corteDaSerie(mun, tempo.serieAte);
+    if (corte && corte > fim) fim = corte;
+  }
+  const dur = textoDuracao(mesesEntre(tempo.primeiroPag, fim));
+  const meses = tempo.mesesAtivos === 1 ? '1 mês' : tempo.mesesAtivos + ' meses';
+  const anos = tempo.anosAtivos === 1 ? '1 ano' : tempo.anosAtivos + ' anos';
+  const pagos = 'pagamentos em ' + meses + ' (' + anos + ')';
+  if (tempo.inicioSerie) {
+    return {
+      titulo: 'Pelo menos desde ' + mesAno(tempo.primeiroPag),
+      sub: 'Há mais de ' + dur + ' · ' + pagos + '. A série do portal começa em ' + tempo.serieDe + '.',
+    };
+  }
+  return {
+    titulo: 'Recebe desde ' + mesAno(tempo.primeiroPag),
+    sub: dur + ' de relação · ' + pagos + '.',
+  };
+}
+
+function mostrarTempo(emp, nPag, mun){
+  const box = document.getElementById('tempoRel');
+  const txt = textoTempo(emp && emp.tempo, nPag, mun);
+  if (!txt) {
+    box.hidden = true;
+    return;
+  }
+  document.getElementById('tempoTitulo').textContent = txt.titulo;
+  document.getElementById('tempoSub').textContent = txt.sub;
+  box.hidden = false;
+}
 
 function hrefAno(id, ano){
   const url = new URL('empresa.html', document.baseURI);
@@ -149,6 +239,7 @@ try {
       const elNota = document.getElementById('notaParcial');
       if (notaP) { elNota.hidden = false; elNota.textContent = notaP; }
       const fornTot = b.concentracao.brutoFornecedores;
+      mostrarTempo(c, R.length, mun);
       document.getElementById('resumo').innerHTML =
         '<span class="small muted">' + brl(c.bruto) + '</span><br>recebidos em <b>' + int(c.n) +
         ' pagamentos</b>, de ' + dataBR(c.de) + ' a ' + dataBR(c.ate) + '.' +

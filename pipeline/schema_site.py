@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from .regras import BUCKETS, FAMILIAS, SCHEMA_PAG
@@ -143,6 +144,43 @@ def validar_serie(doc, arquivo="serie.json"):
     return True
 
 
+CAMPOS_TEMPO = (
+    "primeiroPag", "ultimoPag", "mesesAtivos", "anosAtivos",
+    "inicioSerie", "serieDe", "serieAte",
+)
+_DATA_ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _validar_tempo(tempo, arquivo, indice):
+    if tempo is None:
+        return
+    if not isinstance(tempo, dict):
+        _erro(arquivo, f"item[{indice}].tempo precisa ser um objeto ou nulo")
+    for chave in CAMPOS_TEMPO:
+        if chave not in tempo:
+            _erro(arquivo, f'item[{indice}].tempo sem o campo "{chave}"')
+    for chave in ("primeiroPag", "ultimoPag"):
+        valor = tempo[chave]
+        if not isinstance(valor, str) or not _DATA_ISO.match(valor):
+            _erro(arquivo, f"item[{indice}].tempo.{chave} precisa ser YYYY-MM-DD")
+    if tempo["primeiroPag"] > tempo["ultimoPag"]:
+        _erro(arquivo, f"item[{indice}].tempo.primeiroPag depois de ultimoPag")
+    for chave in ("mesesAtivos", "anosAtivos", "serieDe", "serieAte"):
+        if not isinstance(tempo[chave], int) or isinstance(tempo[chave], bool):
+            _erro(arquivo, f"item[{indice}].tempo.{chave} precisa ser inteiro")
+    if tempo["mesesAtivos"] < 1 or tempo["anosAtivos"] < 1:
+        _erro(arquivo, f"item[{indice}].tempo precisa ter mês e ano ativos")
+    if tempo["anosAtivos"] > tempo["mesesAtivos"]:
+        _erro(arquivo, f"item[{indice}].tempo.anosAtivos maior que mesesAtivos")
+    if not isinstance(tempo["inicioSerie"], bool):
+        _erro(arquivo, f"item[{indice}].tempo.inicioSerie precisa ser booleano")
+    if tempo["serieDe"] > tempo["serieAte"]:
+        _erro(arquivo, f"item[{indice}].tempo.serieDe depois de serieAte")
+    ano_primeiro = int(tempo["primeiroPag"][:4])
+    if tempo["inicioSerie"] != (ano_primeiro == tempo["serieDe"]):
+        _erro(arquivo, f"item[{indice}].tempo.inicioSerie não bate com o ano de primeiroPag")
+
+
 def validar_emp(doc, arquivo="emp.json"):
     if not isinstance(doc, list):
         _erro(arquivo, "precisa ser uma lista")
@@ -151,6 +189,11 @@ def validar_emp(doc, arquivo="emp.json"):
         for chave in ("id", "nome", "doc", "bruto", "n", "blocos"):
             if chave not in item:
                 _erro(arquivo, f'item sem o campo "{chave}"')
+    for i, item in enumerate(doc):
+        if not isinstance(item, dict):
+            _erro(arquivo, f"item[{i}] precisa ser um objeto")
+        if "tempo" in item:
+            _validar_tempo(item.get("tempo"), arquivo, i)
     return True
 
 
@@ -189,6 +232,11 @@ def validar_pasta(pasta):
         for pag in sorted(anos.glob("*/pag.json")):
             try:
                 validar_pag(_ler(pag), str(pag))
+            except ContratoJsonErro as exc:
+                erros.append(str(exc))
+        for emp in sorted(anos.glob("*/emp.json")):
+            try:
+                validar_emp(_ler(emp), str(emp))
             except ContratoJsonErro as exc:
                 erros.append(str(exc))
     return erros
