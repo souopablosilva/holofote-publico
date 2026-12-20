@@ -430,8 +430,10 @@ function abrirPop(chipId, popId){
   const lr = linha.getBoundingClientRect();
   pop.style.left = Math.max(0, cr.left - lr.left) + 'px';
   pop.style.right = 'auto';
-  const first = pop.querySelector('button.opt');
-  if (first) first.focus();
+  // Foca a opção atual (rola a lista até ela); sem atual, a primeira.
+  const alvo = pop.querySelector('button.opt[aria-current="true"]') || pop.querySelector('button.opt');
+  if (alvo) alvo.focus({preventScroll: true});
+  if (alvo) alvo.scrollIntoView({block: 'nearest'});
 }
 
 function preencherPops(){
@@ -439,18 +441,18 @@ function preencherPops(){
   const ultimo = ultimoMesAno();
   let opts = [['', 'Todo o ano']];
   for (let m = ultimo; m >= 1; m--) opts.push([String(m), MESES[m-1]]);
-  popP.innerHTML = '<p class="pop-tit">Período</p>' + opts.map(([v, r]) =>
+  popP.innerHTML = '<p class="pop-tit">Período</p><div class="pop-lista">' + opts.map(([v, r]) =>
     '<button type="button" class="opt" role="option" data-k="mes" data-v="'+esc(v)+'" aria-current="'+(String(mes||'')===v?'true':'false')+'">'+esc(r)+'</button>'
-  ).join('');
+  ).join('') + '</div>';
 
   const tipos = [['', 'Todos']].concat(contagemTipos(filtradosSemTipo()).map(([n, c]) => [n, n+' ('+c+')']));
-  document.getElementById('popTipo').innerHTML = '<p class="pop-tit">Tipo de gasto</p>' + tipos.map(([v, r]) =>
+  document.getElementById('popTipo').innerHTML = '<p class="pop-tit">Tipo de gasto</p><div class="pop-lista">' + tipos.map(([v, r]) =>
     '<button type="button" class="opt" role="option" data-k="tipo" data-v="'+esc(v)+'" aria-current="'+(tipo===v?'true':'false')+'">'+esc(r)+'</button>'
-  ).join('');
+  ).join('') + '</div>';
 
-  document.getElementById('popNivel').innerHTML = '<p class="pop-tit">Nível de atenção</p>' + NIVEIS.map(([v, r]) =>
+  document.getElementById('popNivel').innerHTML = '<p class="pop-tit">Nível de atenção</p><div class="pop-lista">' + NIVEIS.map(([v, r]) =>
     '<button type="button" class="opt" role="option" data-k="nivel" data-v="'+esc(v)+'" aria-current="'+(nivel===v?'true':'false')+'">'+esc(r)+'</button>'
-  ).join('');
+  ).join('') + '</div>';
 }
 
 function preencherSelectsMovel(){

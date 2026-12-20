@@ -130,6 +130,113 @@ class HolofoteDirecaoC(unittest.TestCase):
         finally:
             page.close()
 
+    def _picker_select(self, page, select_id):
+        """Mede a lista aberta de um <select> (fica no shadow root do navegador) via CDP."""
+        cdp = page.context.new_cdp_session(page)
+        doc = cdp.send("DOM.getDocument", {"depth": -1, "pierce": True})
+        alvo = []
+
+        def walk(n, dentro):
+            dentro = dentro or (
+                n.get("nodeName") == "SELECT"
+                and "id" in n.get("attributes", [])
+                and n["attributes"][n["attributes"].index("id") + 1] == select_id
+            )
+            if dentro and "picker(select)" in n.get("attributes", []):
+                alvo.append(n["nodeId"])
+            for k in ("children", "shadowRoots", "pseudoElements"):
+                for c in n.get(k, []) or []:
+                    walk(c, dentro)
+
+        walk(doc["root"], False)
+        if not alvo:
+            return None
+        obj = cdp.send("DOM.resolveNode", {"nodeId": alvo[0]})["object"]["objectId"]
+        return cdp.send(
+            "Runtime.callFunctionOn",
+            {
+                "objectId": obj,
+                "functionDeclaration": """function(){
+                  const r = this.getBoundingClientRect();
+                  return {altura: r.height, scrollHeight: this.scrollHeight,
+                          clientHeight: this.clientHeight, scrollTop: this.scrollTop};
+                }""",
+                "returnByValue": True,
+            },
+        )["result"].get("value")
+
+    def test_combobox_periodo_altura_contida_com_rolagem_desktop(self):
+        page = self.browser.new_page(viewport={"width": 1280, "height": 800})
+        try:
+            page.goto(f"{self.base}/atencao.html", wait_until="networkidle")
+            page.locator("#chipPeriodo").click()
+            page.locator("#popPeriodo:not([hidden])").wait_for(timeout=3000)
+            pop = page.locator("#popPeriodo").bounding_box()
+            self.assertLessEqual(pop["height"], 420)
+            lista = page.locator("#popPeriodo .pop-lista")
+            medida = lista.evaluate("e => [e.scrollHeight, e.clientHeight, e.scrollWidth, e.clientWidth]")
+            self.assertGreater(medida[0], medida[1], "a lista de meses deve rolar")
+            self.assertLessEqual(medida[2], medida[3], "sem rolagem horizontal")
+            self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+            # Título fica fixo enquanto a lista rola
+            tit_antes = page.locator("#popPeriodo .pop-tit").bounding_box()["y"]
+            jan = page.locator("#popPeriodo button.opt", has_text="jan")
+            jan.scroll_into_view_if_needed()
+            self.assertGreater(lista.evaluate("e => e.scrollTop"), 0)
+            self.assertAlmostEqual(page.locator("#popPeriodo .pop-tit").bounding_box()["y"], tit_antes, delta=1)
+            jan.click()
+            page.wait_for_timeout(200)
+            self.assertIn("mes=1", page.url)
+        finally:
+            page.close()
+
+    def test_combobox_periodo_altura_contida_com_rolagem_celular(self):
+        page = self.browser.new_page(viewport={"width": 360, "height": 800})
+        try:
+            page.goto(f"{self.base}/atencao.html", wait_until="networkidle")
+            page.locator("#abrirFiltro").click()
+            page.locator("#folha:not([hidden])").wait_for(timeout=3000)
+            if not page.evaluate("CSS.supports('appearance', 'base-select')"):
+                self.skipTest("navegador não estiliza a lista aberta do select")
+            page.locator("#periodoFiltroMovel").click()
+            page.wait_for_timeout(300)
+            self.assertTrue(page.eval_on_selector("#periodoFiltroMovel", "e => e.matches(':open')"))
+            m = self._picker_select(page, "periodoFiltroMovel")
+            self.assertIsNotNone(m)
+            self.assertLessEqual(m["altura"], 420)
+            self.assertGreater(m["scrollHeight"], m["clientHeight"], "a lista de meses deve rolar")
+            self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+            jan = page.locator("#periodoFiltroMovel option", has_text="jan")
+            jan.scroll_into_view_if_needed()
+            depois = self._picker_select(page, "periodoFiltroMovel")
+            self.assertGreater(depois["scrollTop"], 0)
+            jan.click()
+            page.wait_for_timeout(200)
+            self.assertEqual(page.eval_on_selector("#periodoFiltroMovel", "e => e.value"), "1")
+            page.locator("#aplicarFiltro").click()
+            page.wait_for_timeout(200)
+            self.assertIn("mes=1", page.url)
+        finally:
+            page.close()
+
+    def test_combobox_reabre_mostrando_opcao_atual(self):
+        page = self.browser.new_page(viewport={"width": 1280, "height": 800})
+        try:
+            page.goto(f"{self.base}/atencao.html?mes=1", wait_until="networkidle")
+            page.locator("#chipPeriodo").click()
+            page.locator("#popPeriodo:not([hidden])").wait_for(timeout=3000)
+            self.assertEqual(page.evaluate("document.activeElement.textContent.trim()"), "jan")
+            visivel = page.evaluate(
+                """() => {
+                  const l = document.querySelector('#popPeriodo .pop-lista').getBoundingClientRect();
+                  const o = document.querySelector('#popPeriodo button.opt[aria-current="true"]').getBoundingClientRect();
+                  return o.top >= l.top - 1 && o.bottom <= l.bottom + 1;
+                }"""
+            )
+            self.assertTrue(visivel, "a opção atual deve aparecer dentro da lista")
+        finally:
+            page.close()
+
     @unittest.skipUnless(AXE.exists(), "axe.min.js ausente")
     def test_axe_holofote_aa(self):
         page = self.browser.new_page(viewport={"width": 1280, "height": 900})
