@@ -161,3 +161,66 @@ class BuscaPortal(unittest.TestCase):
             self.assertEqual(erros, [])
         finally:
             page.close()
+
+    def test_aproximacao_asfato_mostra_aviso(self):
+        page, erros = self._abrir("/busca.html?q=asfato")
+        try:
+            txt = self._texto(page)
+            self.assertNotIn("Nada encontrado", txt)
+            self.assertIn("pagamentos", txt.lower())
+            aviso = page.locator("#avisoBusca")
+            self.assertEqual(aviso.count(), 1)
+            aviso_txt = aviso.inner_text().lower()
+            self.assertIn("aproximação", aviso_txt)
+            self.assertIn("asfalto", aviso_txt)
+            self.assertIn("asfato", aviso_txt)
+            self.assertIn("q=asfato", page.url)
+            self.assertEqual(erros, [])
+        finally:
+            page.close()
+
+    def test_termo_generico_posto_de_saude(self):
+        page, erros = self._abrir("/busca.html?q=posto%20de%20saude")
+        try:
+            txt = self._texto(page)
+            self.assertNotIn("Nada encontrado", txt)
+            self.assertIn("pagamentos", txt.lower())
+            aviso = page.locator("#avisoBusca")
+            self.assertEqual(aviso.count(), 1)
+            self.assertIn("posto de saude", aviso.inner_text().lower())
+            self.assertEqual(erros, [])
+        finally:
+            page.close()
+
+    def test_sinonimo_remedio_mostra_aviso(self):
+        page, erros = self._abrir("/busca.html?q=remedio")
+        try:
+            txt = self._texto(page)
+            self.assertNotIn("Nada encontrado", txt)
+            aviso = page.locator("#avisoBusca").inner_text().lower()
+            self.assertIn("remedio", aviso)
+            self.assertIn("orçamento", aviso)
+            self.assertEqual(erros, [])
+        finally:
+            page.close()
+
+    def test_folha_de_papel_nao_vira_salario(self):
+        page, erros = self._abrir("/busca.html?q=folha%20de%20papel")
+        try:
+            txt = self._texto(page)
+            self.assertNotIn("Salários dos servidores", txt)
+            self.assertEqual(erros, [])
+        finally:
+            page.close()
+
+    def test_url_tipo_e_ano_com_aproximacao(self):
+        page, erros = self._abrir("/busca.html?q=asfato&ano=2025&tipo=empresas")
+        try:
+            qs = parse_qs(urlparse(page.url).query)
+            self.assertEqual(qs.get("q"), ["asfato"])
+            self.assertEqual(qs.get("ano"), ["2025"])
+            self.assertEqual(qs.get("tipo"), ["empresas"])
+            self.assertNotIn("Nada encontrado", self._texto(page))
+            self.assertEqual(erros, [])
+        finally:
+            page.close()
