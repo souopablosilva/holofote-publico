@@ -117,11 +117,10 @@ class EmpresaAno(unittest.TestCase):
                 }).filter(x => x.fora)"""
             )
             self.assertEqual(estouros, [], estouros)
-            # breadcrumb sem o nome atual (já está no H1)
+            # breadcrumb sem o nome atual (já está no H1) — acesso direto tem trilha neutra
             crumbs = page.locator(".crumbs").inner_text()
             self.assertNotIn("Consórcio Giz&Lápis", crumbs)
             self.assertIn("Início", crumbs)
-            self.assertIn("Quem mais recebeu", crumbs)
             self.assertEqual(
                 page.locator(".crumbs > b:last-child").evaluate(
                     "el => getComputedStyle(el).display"
@@ -134,7 +133,7 @@ class EmpresaAno(unittest.TestCase):
     def test_area_breadcrumb_sem_atual_em_360(self):
         page = self.browser.new_page(viewport={"width": 360, "height": 800})
         try:
-            page.goto(f"{self.base}/area.html?a=educacao", wait_until="networkidle")
+            page.goto(f"{self.base}/area.html?a=educacao&de=explorar", wait_until="networkidle")
             page.locator("#nome").wait_for(timeout=10000)
             nome = page.locator("#nome").inner_text().strip()
             crumbs = page.locator(".crumbs").inner_text()

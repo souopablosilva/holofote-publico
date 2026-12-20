@@ -108,7 +108,7 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
    <p class="small muted" style="margin:var(--s-3) 0 var(--s-2)">Ou comece por uma pergunta pronta</p><div class="chips" id="prontas"></div></div>
   <div class="card steps"><div class="eyebrow">Entenda em 1 minuto</div><h3 style="margin-top:var(--s-1)">Uma história curta, em 6 passos</h3>
    <ol><li>O gasto do ano como R$ 100</li><li>Empresas, salários e previdência</li><li>Educação, saúde e as outras áreas</li><li>As poucas empresas que mais recebem</li><li>Quanto a prefeitura gasta por dia</li><li>Contratos de emergência, sem licitação</li></ol>
-   <a class="btn" href="home-a-historia.html">Ver a história</a></div>
+   <a class="btn" href="home-a-historia.html">Entenda em 1 minuto</a></div>
  </div></section>
 
  <section class="blk calc" id="calc"><h2>E se fossem R$ 100?</h2><p class="sub">Digite um valor, como R$ 100 ou o seu IPTU, e veja como ele se divide, na mesma proporção do gasto da prefeitura. É só uma comparação, não é o que você paga de imposto.</p>
@@ -163,7 +163,7 @@ const fmt = (v) => String(Math.round(v));
 function inteiros100(vals){ const t=vals.reduce((s,x)=>s+x,0); const q=vals.map(v=>Math.floor(v/t*100)); const r=vals.map((v,i)=>v/t*100-q[i]); let k=100-q.reduce((s,x)=>s+x,0); [...r.keys()].sort((i,j)=>r[j]-r[i]).slice(0,k).forEach(i=>q[i]++); return q; }
 document.getElementById('tot').textContent = brlShort(orc);
 const g = b.grafico;
-const grp = [...g.fatias.map(a=>({slug:a.slug,nome:a.nome,v:a.bruto,cor:a.cor,href:comAno('area.html?a='+a.slug)})), {slug:'outras',nome:g.outras.nome,v:g.outras.bruto,cor:g.outras.cor,href:'#areas'}];
+const grp = [...g.fatias.map(a=>({slug:a.slug,nome:a.nome,v:a.bruto,cor:a.cor,href:comAno('area.html?a='+a.slug+'&de=inicio')})), {slug:'outras',nome:g.outras.nome,v:g.outras.bruto,cor:g.outras.cor,href:'#areas'}];
 const q = inteiros100(grp.map(x=>x.v)); grp.forEach((x,i)=>x.q=q[i]);
 document.getElementById('lead').innerHTML = 'De cada <b>R$ 100</b> gastos, <b>R$ '+grp[0].q+'</b> foram para <b>'+esc(grp[0].nome.toLowerCase())+'</b> e <b>R$ '+grp[1].q+'</b> para <b>'+esc(grp[1].nome.toLowerCase())+'</b>. Escolha uma área no quadro de R$ 100 para ver os pagamentos.';
 const W=document.getElementById('waffle'); const sq=[];
@@ -195,25 +195,29 @@ const parcialMes=meses.some(m=>m.parcial);
 const svg='<svg viewBox="0 0 240 56" preserveAspectRatio="none" role="img" aria-label="Gasto em cada mês de '+mun.exercicio+'">'+meses.map((m,i)=>{const h=Math.max(3,m.orc/mx*50);return '<rect x="'+(i*20+2)+'" y="'+(54-h)+'" width="16" height="'+h+'" rx="3" fill="'+(m.parcial?'#C9CED6':'#34445A')+'"><title>'+MESES[i]+': '+brlShort(m.orc)+(m.parcial?' (até dia '+diaFim+')':'')+'</title></rect>';}).join('')+'</svg>';
 const linhasQuem=c.topEmpresas.slice(0,3).map(t=>{
   const nome=titulo(t.nome); const valor=brlShort(t.bruto);
-  return '<li><a href="'+comAno('empresa.html?id='+t.id)+'" title="'+esc(nome)+'" aria-label="'+esc(nome)+', '+esc(valor)+'"><span class="nome">'+esc(nome)+'</span><b class="valor">'+valor+'</b></a></li>';
+  return '<li><a href="'+comAno('empresa.html?id='+t.id+'&de=inicio')+'" title="'+esc(nome)+'" aria-label="'+esc(nome)+', '+esc(valor)+'"><span class="nome">'+esc(nome)+'</span><b class="valor">'+valor+'</b></a></li>';
 }).join('');
 const notaMes=parcialMes
   ? '<span class="s">'+esc(mesLongo.charAt(0).toUpperCase()+mesLongo.slice(1))+' parcial, até '+diaPad+'/'+mesNum+'</span>'
   : '';
+const ultimoCheioIdx = meses.reduce((acc, m, i) => (!m.parcial && m.orc > 0 ? i : acc), -1);
+const hrefMeses = ultimoCheioIdx >= 0
+  ? comAno('home-b-mapa.html?mes='+(ultimoCheioIdx+1)+'#mesesCard')
+  : comAno('home-b-mapa.html#mesesCard');
 document.getElementById('cards').innerHTML =
- '<a class="card mini" id="card-blocos" href="'+comAno('home-b-mapa.html')+'"><span class="k">Empresas, salários e previdência</span><div class="stack" aria-hidden="true"><span style="width:'+tEmp+'%;background:'+TIPO.fornecedor[2]+'"></span><span style="width:'+tFolha+'%;background:'+TIPO.folha[2]+'"></span><span style="width:'+tIprev+'%;background:'+TIPO.iprev[2]+'"></span></div><span class="s"><span class="dot" style="background:'+TIPO.fornecedor[2]+'"></span> <b>R$ '+tEmp+'</b> empresas e serviços<br><span class="dot" style="background:'+TIPO.folha[2]+'"></span> <b>R$ '+tFolha+'</b> salários<br><span class="dot" style="background:'+TIPO.iprev[2]+'"></span> <b>R$ '+tIprev+'</b> previdência</span><span class="go">'+goLabel('Explorar')+'</span></a>'+
+ '<a class="card mini" id="card-blocos" href="'+comAno('home-b-mapa.html?v=sankey')+'"><span class="k">Empresas, salários e previdência</span><div class="stack" aria-hidden="true"><span style="width:'+tEmp+'%;background:'+TIPO.fornecedor[2]+'"></span><span style="width:'+tFolha+'%;background:'+TIPO.folha[2]+'"></span><span style="width:'+tIprev+'%;background:'+TIPO.iprev[2]+'"></span></div><span class="s"><span class="dot" style="background:'+TIPO.fornecedor[2]+'"></span> <b>R$ '+tEmp+'</b> empresas e serviços<br><span class="dot" style="background:'+TIPO.folha[2]+'"></span> <b>R$ '+tFolha+'</b> salários<br><span class="dot" style="background:'+TIPO.iprev[2]+'"></span> <b>R$ '+tIprev+'</b> previdência</span><span class="go">'+goLabel('Explorar')+'</span></a>'+
  '<div class="card mini" id="card-quem"><span class="k">Quem mais recebeu</span><ol>'+linhasQuem+'</ol><a class="go" href="#quem-recebeu">'+goLabel('Ver as 10 maiores')+'</a></div>'+
  cardAlerta+
- '<a class="card mini" id="card-meses" href="'+comAno('home-b-mapa.html')+'"><span class="k">Gasto mês a mês</span>'+svg+'<span class="s">Média de <b>'+brlShort(media)+'</b> por mês</span>'+notaMes+'<span class="go">'+goLabel('Ver por mês')+'</span></a>';
+ '<a class="card mini" id="card-meses" href="'+hrefMeses+'"><span class="k">Gasto mês a mês</span>'+svg+'<span class="s">Média de <b>'+brlShort(media)+'</b> por mês</span>'+notaMes+'<span class="go">'+goLabel('Ver por mês')+'</span></a>';
 pintarSetas();
 // áreas
 const mxA=areas[0].bruto; const qa=areas.map(a=>a.bruto/orc*100);
 const alist=document.getElementById('alist'); let todas=false;
 const nLista=mun.listaAreas||8;
-function pintaAreas(){ alist.innerHTML=areas.slice(0,todas?areas.length:nLista).map((a,i)=>'<li><a class="row" href="'+comAno('area.html?a='+a.slug)+'"><span class="t" title="'+esc(a.nome)+'"><span class="dot" style="background:'+corArea(a.slug)+';margin-right:var(--s-2)"></span>'+esc(a.nome)+'</span><span class="v">R$ '+fmt(qa[i])+' <span class="small muted" style="font-weight:500">de cada R$ 100</span></span><span class="s">'+brlShort(a.bruto)+' · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join(''); document.getElementById('verTodas').textContent=todas?'Ver só as '+nLista+' maiores':'Ver as '+areas.length+' áreas'; }
+function pintaAreas(){ alist.innerHTML=areas.slice(0,todas?areas.length:nLista).map((a,i)=>'<li><a class="row" href="'+comAno('area.html?a='+a.slug+'&de=inicio')+'"><span class="t" title="'+esc(a.nome)+'"><span class="dot" style="background:'+corArea(a.slug)+';margin-right:var(--s-2)"></span>'+esc(a.nome)+'</span><span class="v">R$ '+fmt(qa[i])+' <span class="small muted" style="font-weight:500">de cada R$ 100</span></span><span class="s">'+brlShort(a.bruto)+' · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join(''); document.getElementById('verTodas').textContent=todas?'Ver só as '+nLista+' maiores':'Ver as '+areas.length+' áreas'; }
 document.getElementById('verTodas').onclick=()=>{todas=!todas;pintaAreas();}; pintaAreas();
 // ranking
-const T=c.topEmpresas; document.getElementById('rank').innerHTML=T.map((t,i)=>{ const nome=titulo(t.nome); return '<li><a class="row" href="'+comAno('empresa.html?id='+t.id)+'"><span class="t" title="'+esc(nome)+'">'+(i+1)+'. '+esc(nome)+'</span><span class="v">'+brlShort(t.bruto)+'</span><span class="s">R$ '+(t.bruto/c.brutoFornecedores*100).toFixed(1).replace('.',',')+' de cada R$ 100 pagos a empresas · '+int(t.n)+' pagamentos</span><span class="bar"><i style="width:'+(t.bruto/T[0].bruto*100)+'%"></i></span></a></li>'; }).join('');
+const T=c.topEmpresas; document.getElementById('rank').innerHTML=T.map((t,i)=>{ const nome=titulo(t.nome); return '<li><a class="row" href="'+comAno('empresa.html?id='+t.id+'&de=inicio')+'"><span class="t" title="'+esc(nome)+'">'+(i+1)+'. '+esc(nome)+'</span><span class="v">'+brlShort(t.bruto)+'</span><span class="s">R$ '+(t.bruto/c.brutoFornecedores*100).toFixed(1).replace('.',',')+' de cada R$ 100 pagos a empresas · '+int(t.n)+' pagamentos</span><span class="bar"><i style="width:'+(t.bruto/T[0].bruto*100)+'%"></i></span></a></li>'; }).join('');
 // busca
 const PR=(mun.buscas||[]).map(p=>p[0]);
 document.getElementById('prontas').innerHTML=PR.map((p,i)=>'<a class="chip" href="'+comAno('busca.html?p='+i)+'">'+p+'</a>').join('');

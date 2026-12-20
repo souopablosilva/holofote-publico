@@ -260,8 +260,8 @@ class PagamentosLigados(unittest.TestCase):
         self.assertNotIn("meta-sep", html)
         self.assertNotIn("pagamento 10", html)
         self.assertNotIn("pagamento 99", html)
-        self.assertIn('href="pagamento.html?id=10"', html)
-        self.assertNotIn('href="pagamento.html?id=99"', html)
+        self.assertIn('href="pagamento.html?id=10&amp;de=holofote"', html)
+        self.assertNotIn('href="pagamento.html?id=99', html)
         self.assertNotIn('class="ir"', html)
         self.assertNotIn("empenho", html.lower().split("pagamentos-ligados", 1)[-1][:400])
 

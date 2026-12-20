@@ -30,7 +30,7 @@ class SeletorAnoFonte(unittest.TestCase):
         js = (RAIZ / "assets" / "estado-url.js").read_text(encoding="utf-8")
         lib = (RAIZ / "assets" / "lib.js").read_text(encoding="utf-8")
         self.assertIn("if (!alvo || alvo === atual) url.searchParams.delete('ano');", js)
-        self.assertIn("hrefDoAno(ano, exercicioAtual, location.href, { clearMes: true })", lib)
+        self.assertIn("hrefDoAno(ano, exercicioAtual, location.href, { clearMes })", lib)
 
 
 @unittest.skipUnless(sync_playwright, "playwright não instalado")

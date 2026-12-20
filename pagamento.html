@@ -41,9 +41,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s-1) var(--s-3);font-si
 </div>
 </main>
 <script type="module">
-import { boot, tituloPagina, load, pagamentos, qs, brl, brlShort, int, pct, corArea, FAM, TIPO, esc, titulo, frase, tituloIa, olhoComItens, itensDaDesc, nItensDaDesc, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, anoVista, exercicioAtual } from './assets/lib.js';
-await boot('buscar');
-document.querySelectorAll('.crumbs a[href]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
+import { boot, tituloPagina, load, pagamentos, qs, brl, brlShort, int, pct, corArea, FAM, TIPO, esc, titulo, frase, tituloIa, olhoComItens, itensDaDesc, nItensDaDesc, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, comDe, resolverOrigem, montarCrumbs, anoVista, exercicioAtual } from './assets/lib.js';
+const origem = resolverOrigem();
+await boot(origem.nav);
+montarCrumbs(document.querySelector('.crumbs'), origem, '', 'cId');
 tituloPagina('Pagamento');
 const [P,PR,RG,titulos]=await Promise.all([pagamentos(),load('proc'),load('regiao'),carregarTitulosIa()]);
 const {iaOn, mapa: mapaTitulos}=titulos;
@@ -76,7 +77,7 @@ const objetoDoH1=nItens>1?objetoPagamento:curto(frase(itens[0]).toLowerCase(),80
 document.getElementById('h1').innerHTML= isFolha? 'A prefeitura pagou a folha de servidores de <b>'+esc(p.area||'')+'</b>' : 'A prefeitura pagou <b>'+esc(fav)+'</b> por '+esc(objetoDoH1)+(nItens>1?' ('+nItens+' itens)':'');
 document.getElementById('valor').textContent=brl(p.bruto);
 const f=FAM[p.fam]||FAM.nao_informada;
-document.getElementById('pills').innerHTML='<a class="chip" href="'+comAno('area.html?a='+p.areaSlug)+'">'+esc(p.area||'Sem área')+'</a><span class="rotulo">'+TIPO[p.bucket][0]+'</span>'+(f.disputa===false?'<span class="rotulo">Sem disputa</span>':f.disputa===true?'<span class="rotulo">Com disputa</span>':'');
+document.getElementById('pills').innerHTML='<a class="chip" href="'+comAno(comDe('area.html?a='+p.areaSlug, origem.de))+'">'+esc(p.area||'Sem área')+'</a><span class="rotulo">'+TIPO[p.bucket][0]+'</span>'+(f.disputa===false?'<span class="rotulo">Sem disputa</span>':f.disputa===true?'<span class="rotulo">Com disputa</span>':'');
 const link=PR.porPag[id]; const proc=link&&PR.proc[link[0]];
 const listaItens=itensDaDesc(p.desc).length?itensDaDesc(p.desc):itens;
 const q1='<div class="q"><div class="n">1</div><div><h3>O que foi comprado?</h3>'+listaItens.slice(0,4).map(t=>'<p>• '+esc(frase(t))+'</p>').join('')+(nItens>Math.min(4,listaItens.length)?'<p class="small muted">e mais '+(nItens-Math.min(4,listaItens.length))+' itens</p>':'')+'</div></div>';
@@ -93,7 +94,7 @@ document.getElementById('flow').innerHTML='<div><span>Valor do pagamento</span><
 document.getElementById('path').innerHTML=[p.area,p.sub,p.org,p.prog,p.acao].filter(Boolean).map((t,i)=>(i?' <span class="muted">›</span> ':'')+'<span class="rotulo">'+esc(t)+'</span>').join('');
 document.getElementById('fonte').textContent=p.fonte?'Dinheiro saiu da fonte: '+p.fonte.split(' — ')[1]+(p.fonte.startsWith('01')?' (caixa da própria prefeitura)':p.fonte.startsWith('02')?' (repasse do Estado)':p.fonte.startsWith('05')?' (repasse da União)':''):'';
 const outros=P.filter(x=>x.docId===p.docId&&x.id!==id).sort((a,b)=>b.data-a.data);
-document.getElementById('outros').innerHTML=(isFolha?'<p class="small muted">Folha: a prefeitura aparece como favorecida. São '+int(outros.length)+' outros lançamentos de folha.</p>':'<div class="lista-cards">'+outros.slice(0,6).map(x=>cartao({href:comAno('pagamento.html?id='+x.id), olho:esc(olhoComItens(tipoGasto(x.nat, x.desc, x.area), x.desc)), titulo:esc(tituloIa(mapaTitulos, iaOn, x.id, x.desc)), valor:brl(x.bruto), meta:metaCard(titulo(x.fav), dataNum(x.data)), ir:'Ver pagamento'})).join('')+'</div><p><a class="go" href="'+comAno('empresa.html?id='+p.docId)+'">Ver os '+int(outros.length+1)+' pagamentos de '+esc(fav)+' →</a></p>');
+document.getElementById('outros').innerHTML=(isFolha?'<p class="small muted">Folha: a prefeitura aparece como favorecida. São '+int(outros.length)+' outros lançamentos de folha.</p>':'<div class="lista-cards">'+outros.slice(0,6).map(x=>cartao({href:comAno(comDe('pagamento.html?id='+x.id, origem.de)), olho:esc(olhoComItens(tipoGasto(x.nat, x.desc, x.area), x.desc)), titulo:esc(tituloIa(mapaTitulos, iaOn, x.id, x.desc)), valor:brl(x.bruto), meta:metaCard(titulo(x.fav), dataNum(x.data)), ir:'Ver pagamento'})).join('')+'</div><p><a class="go" href="'+comAno(comDe('empresa.html?id='+p.docId, origem.de))+'">Ver os '+int(outros.length+1)+' pagamentos de '+esc(fav)+' →</a></p>');
 const rc = RG && RG.habilitada && RG.porPagamento ? RG.porPagamento[String(id)] : null;
 if(rc){
   document.getElementById('regiaoCard').hidden = false;

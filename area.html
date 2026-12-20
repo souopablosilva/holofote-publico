@@ -43,9 +43,10 @@
 <div class="sheet-bg" id="sbg"></div><aside class="sheet" id="sheet" aria-label="Pagamentos"><div class="grab"></div><button class="chip" id="fecha" style="float:right">Fechar</button><div id="sheetBody"></div></aside>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, tituloIa, olhoComItens, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, municipio, anoVista, exercicioAtual, montarAnosSegs, notaAnoParcial, comAno } from './assets/lib.js';
-await boot('explorar');
-document.querySelectorAll('.crumbs a[href]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, tituloIa, olhoComItens, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, municipio, anoVista, exercicioAtual, montarAnosSegs, notaAnoParcial, comAno, comDe, resolverOrigem, montarCrumbs } from './assets/lib.js';
+const origem = resolverOrigem();
+await boot(origem.nav);
+montarCrumbs(document.querySelector('.crumbs'), origem, '', 'cNome');
 montarAnosSegs('#anosHost', municipio);
 const slug=qs('a')||'educacao';
 const [b,P,RG,titulos]=await Promise.all([load('base'),pagamentos(),load('regiao'),carregarTitulosIa()]);
@@ -59,7 +60,7 @@ if(!A){
   err.hidden=false;
   err.innerHTML='<h1 class="display" style="font-size:var(--fs-md);margin:0 0 var(--s-2)">Não encontrei esta área.</h1>'+
     '<p class="muted" style="margin:0 0 var(--s-4)">Ela pode não ter gastos neste ano ou o endereço pode estar incorreto. Você pode explorar todas as áreas ou voltar ao início.</p>'+
-    '<div class="acoes"><a class="btn" href="'+comAno('home-b-mapa.html')+'">Explorar áreas</a><a class="btn ghost" href="'+comAno('index.html')+'">Voltar ao início</a></div>';
+    '<div class="acoes"><a class="btn" href="'+comAno('home-b-mapa.html')+'">Explorar</a><a class="btn ghost" href="'+comAno('index.html')+'">Voltar ao início</a></div>';
 } else {
 const cor=corArea(slug); const orc=b.orc.bruto;
 document.title=A.nome+' — '+municipio.nome+' '+municipio.exercicio;
@@ -101,7 +102,7 @@ function render(){
   document.getElementById('quem').innerHTML=L.slice(0,limite).map(x=>'<li><button class="row" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;text-align:left" data-id="'+esc(x.id)+'"><span class="t">'+esc(x.n)+'</span><span class="v">'+brlShort(x.v)+'</span><span class="s">'+pct(x.v/tot)+' · '+int(x.c)+' pagamentos</span><span class="bar"><i style="width:'+(x.v/mx*100)+'%;background:'+(x.id==='folha'?TIPO.folha[2]:x.id==='iprev'?TIPO.iprev[2]:cor)+'"></i></span></button></li>').join('');
   document.getElementById('mais').hidden=L.length<=limite; document.getElementById('mais').textContent='Ver mais ('+(L.length-limite)+')';
   // pagamentos
-  document.getElementById('pags').innerHTML=R.filter(p=>p.bucket==='fornecedor').sort((a,b)=>b.bruto-a.bruto).slice(0,9).map(p=>cartao({href:comAno('pagamento.html?id='+p.id), olho:esc(olhoComItens(tipoGasto(p.nat, p.desc, p.area), p.desc)), titulo:esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor:brl(p.bruto), meta:metaCard(titulo(p.fav), dataNum(p.data)), ir:'Ver pagamento'})).join('')||'<p class="estado">Sem pagamentos a empresas neste filtro.</p>';
+  document.getElementById('pags').innerHTML=R.filter(p=>p.bucket==='fornecedor').sort((a,b)=>b.bruto-a.bruto).slice(0,9).map(p=>cartao({href:comAno(comDe('pagamento.html?id='+p.id, origem.de)), olho:esc(olhoComItens(tipoGasto(p.nat, p.desc, p.area), p.desc)), titulo:esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor:brl(p.bruto), meta:metaCard(titulo(p.fav), dataNum(p.data)), ir:'Ver pagamento'})).join('')||'<p class="estado">Sem pagamentos a empresas neste filtro.</p>';
 }
 document.getElementById('subs').onclick=e=>{const c=e.target.closest('[data-s]'); if(!c) return; sub=c.dataset.s||null; limite=8; render(); c.scrollIntoView({inline:'center',block:'nearest'});};
 chart.getZr().on('click',e=>{const i=chart.convertFromPixel({gridIndex:0},[e.offsetX,e.offsetY])[0]; if(i>=0&&i<12){mes=mes===i?null:i; render();}});
@@ -110,8 +111,8 @@ document.getElementById('mais').onclick=()=>{limite+=15;render();};
 document.getElementById('quem').onclick=e=>{const c=e.target.closest('[data-id]'); if(!c) return; abrir(c.dataset.id);};
 function abrir(id){ const R=filtrados().filter(p=>who(p)[0]===id).sort((a,b)=>b.bruto-a.bruto); const n=who(R[0])[1];
   document.getElementById('sheetBody').innerHTML='<div class="eyebrow">'+esc(A.nome)+(sub?' › '+esc(sub):'')+'</div><h2 style="margin:var(--s-1) 0">'+esc(n)+'</h2><div class="kpi"><b>'+brl(R.reduce((s,p)=>s+p.bruto,0))+'</b><span>'+int(R.length)+' pagamentos'+(mes!==null?' em '+MESES_LONGO[mes]:' em '+municipio.exercicio)+'</span></div>'+
-  (id.length>6?'<p><a class="btn ghost" href="'+comAno('empresa.html?id='+id)+'">Ver a ficha completa</a></p>':'<p class="note">A folha aparece somada. Este site não mostra salários por servidor.</p>')+
-  '<div class="lista-cards">'+R.slice(0,9).map(p=>cartao({href:comAno('pagamento.html?id='+p.id), olho:esc(olhoComItens(tipoGasto(p.nat, p.desc, p.area), p.desc)), titulo:esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor:brl(p.bruto), meta:metaCard(titulo(p.fav), dataNum(p.data)), ir:'Ver pagamento'})).join('')+'</div>';
+  (id.length>6?'<p><a class="btn ghost" href="'+comAno(comDe('empresa.html?id='+id, origem.de))+'">Ver a ficha completa</a></p>':'<p class="note">A folha aparece somada. Este site não mostra salários por servidor.</p>')+
+  '<div class="lista-cards">'+R.slice(0,9).map(p=>cartao({href:comAno(comDe('pagamento.html?id='+p.id, origem.de)), olho:esc(olhoComItens(tipoGasto(p.nat, p.desc, p.area), p.desc)), titulo:esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor:brl(p.bruto), meta:metaCard(titulo(p.fav), dataNum(p.data)), ir:'Ver pagamento'})).join('')+'</div>';
   sheet(true); }
 function sheet(o){document.getElementById('sheet').classList.toggle('open',o);document.getElementById('sbg').classList.toggle('open',o);}
 document.getElementById('sbg').onclick=document.getElementById('fecha').onclick=()=>sheet(false);

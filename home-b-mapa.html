@@ -10,6 +10,9 @@
 .head{display:flex;justify-content:space-between;align-items:end;gap:var(--s-3);flex-wrap:wrap}
 .head .kpi b{font-size:var(--fs-lg)}
 #meses{height:150px}
+#mesesCard{scroll-margin-top:calc(var(--s-8) + var(--s-4))}
+.crumbs-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s-3);flex-wrap:wrap}
+.crumbs-row .crumbs{margin:var(--s-2) 0 var(--s-3)}
 .layout{display:grid;gap:var(--s-4)}
 @media(min-width:960px){.layout{grid-template-columns:1.6fr 1fr}#tree{height:560px}}
 .pay{display:block;padding:var(--s-3) 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
@@ -27,10 +30,10 @@
   <div class="card" style="padding:var(--s-3) var(--s-3) var(--s-1)">
     <div class="head"><div class="kpi"><span id="ctx">Todo o orçamento</span><b class="num" id="valor">…</b><span id="ctx2"></span></div>
     <button class="chip" id="limpaMes" hidden>✕ Ver o ano todo</button></div>
-    <nav class="crumbs" id="crumbs" aria-label="Caminho"></nav>
+    <div class="crumbs-row"><nav class="crumbs" id="crumbs" aria-label="Caminho"></nav><a class="go" id="linkArea" hidden></a></div>
     <div class="layout"><div id="tree" role="img" aria-label="Mapa de blocos do gasto. A lista ao lado traz os mesmos números."></div><div><h3 style="margin:var(--s-1) 0" id="listTitle">Áreas</h3><ul class="rows" id="list"></ul></div></div>
   </div>
-  <div class="card" style="margin-top:var(--s-4)"><h3>Mês a mês</h3><p class="small muted" style="margin:var(--s-1) 0 0">Toque num mês para filtrar o mapa. Dezembro vai até o dia 10.</p><div id="meses"></div></div>
+  <div class="card" id="mesesCard" style="margin-top:var(--s-4)"><h3>Mês a mês</h3><p class="small muted" style="margin:var(--s-1) 0 0">Toque num mês para filtrar o mapa. Dezembro vai até o dia 10.</p><div id="meses"></div></div>
 </div>
 <div id="v-sankey" hidden>
   <div class="card"><h3>De onde veio → em que área → para quem</h3><p class="small muted">Fonte do recurso informada em cada pagamento. Passe o dedo ou o mouse nas faixas.</p><div id="sankey"></div></div>
@@ -39,17 +42,52 @@
 <div class="sheet-bg" id="sbg"></div><aside class="sheet" id="sheet" aria-label="Pagamentos"><div class="grab"></div><div id="sheetBody"></div></aside>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { textoSobre, boot, tituloPagina, load, pagamentos, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, tituloIa, olhoComItens, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, montarAnosSegs, comAno, municipio } from './assets/lib.js';
+import { textoSobre, boot, tituloPagina, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, tituloIa, olhoComItens, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, montarAnosSegs, atualizarHrefsAnos, comAno, comDe, goLabel, municipio } from './assets/lib.js';
 const mun = await boot('explorar');
 tituloPagina('Explorar');
-montarAnosSegs('#anosHost', mun);
+montarAnosSegs('#anosHost', mun, { clearMes: false });
 const [b, P, titulos] = await Promise.all([load('base'), pagamentos(), carregarTitulosIa()]);
 const {iaOn, mapa: mapaTitulos} = titulos;
 const orcRows = P.filter(p=>p.bucket!=='extra');
 const areaNome = Object.fromEntries(b.areas.map(a=>[a.slug,a.nome]));
-let path=[]; let mes=null;
+let path=[]; let mes=null; let visao='tree';
 const tree=echarts.init(document.getElementById('tree')), barras=echarts.init(document.getElementById('meses'));
 addEventListener('resize',()=>{tree.resize();barras.resize();sk&&sk.resize();});
+function lerEstadoDaUrl(){
+  const sp = new URLSearchParams(location.search);
+  visao = sp.get('v') === 'sankey' ? 'sankey' : 'tree';
+  const a = sp.get('a') || '';
+  const t = sp.get('t') || '';
+  if (a && areaNome[a]) {
+    const temT = t && orcRows.some(p => p.areaSlug === a && (p.sub || 'Não informada') === t);
+    path = temT ? [a, t] : [a];
+  } else {
+    path = [];
+  }
+  const mp = parseInt(sp.get('mes') || '', 10);
+  if (Number.isInteger(mp) && mp >= 1 && mp <= 12) {
+    const idx = mp - 1;
+    const temMes = orcRows.some(p => p.mes === idx && (!path[0] || p.areaSlug === path[0]) && (!path[1] || (p.sub || 'Não informada') === path[1]));
+    mes = temMes ? idx : null;
+  } else {
+    mes = null;
+  }
+}
+function sincronizarUrl(modo = 'push'){
+  const url = new URL(location.href);
+  if (visao === 'sankey') url.searchParams.set('v', 'sankey'); else url.searchParams.delete('v');
+  if (path[0]) url.searchParams.set('a', path[0]); else url.searchParams.delete('a');
+  if (path[1]) url.searchParams.set('t', path[1]); else url.searchParams.delete('t');
+  if (mes !== null) url.searchParams.set('mes', String(mes + 1)); else url.searchParams.delete('mes');
+  if (modo === 'push') url.hash = '';
+  const novo = url.pathname + url.search + url.hash;
+  const atual = location.pathname + location.search + location.hash;
+  if (novo !== atual) {
+    if (modo === 'push') history.pushState(null, '', novo);
+    else history.replaceState(null, '', novo);
+  }
+  atualizarHrefsAnos('#anosHost', { clearMes: false });
+}
 function who(p){ const r=(municipio&&municipio.rotulos)||{}; return p.bucket==='folha'?['folha',r.folha||'Salários dos servidores']:p.bucket==='iprev'?['iprev',r.previdenciaArvore||'Previdência dos servidores']:[p.docId,titulo(p.fav)]; }
 function nivel(){
   let rows=orcRows; if(mes!==null) rows=rows.filter(p=>p.mes===mes);
@@ -69,6 +107,14 @@ function render(){
   document.getElementById('limpaMes').hidden=mes===null;
   const cr=[['Tudo',0],...path.map((p,i)=>[i===0?areaNome[p]:p,i+1])];
   document.getElementById('crumbs').innerHTML=cr.map((c,i)=>i===cr.length-1?'<b>'+esc(c[0])+'</b>':'<button data-l="'+c[1]+'">'+esc(c[0])+'</button><span class="sep">›</span>').join('');
+  const linkArea = document.getElementById('linkArea');
+  if (path[0]) {
+    linkArea.hidden = false;
+    linkArea.href = comAno(comDe('area.html?a='+path[0], 'explorar'));
+    linkArea.innerHTML = goLabel('Ver página da área');
+  } else {
+    linkArea.hidden = true;
+  }
   const titles=['Áreas','Tipo de serviço','Quem recebeu'];
   document.getElementById('listTitle').textContent=titles[path.length];
   const big=itens.filter(x=>x.value>=tot*0.012).slice(0,30); const resto=tot-big.reduce((s,x)=>s+x.value,0); const shown=resto>0?[...big,{id:'__outros',name:'Outros '+(itens.length-big.length),value:resto,n:0}]:big;
@@ -86,13 +132,13 @@ function render(){
 }
 function shade(hex,i,n){ const c=hex.replace('#',''); const r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),bb=parseInt(c.slice(4,6),16); const t=Math.min(.75,i/(Math.max(n,2))*0.9); const m=(x)=>Math.round(x+(255-x)*t); return 'rgb('+m(r)+','+m(g)+','+m(bb)+')'; }
 function abrir(id){ if(id==='__outros') return;
-  if(path.length<2){ path.push(id); render(); return; }
+  if(path.length<2){ path.push(id); sincronizarUrl('push'); render(); return; }
   if(id==='Outros') return;
   const rows=nivel().rows.filter(p=>who(p)[0]===id).sort((a,b)=>b.bruto-a.bruto);
   const nome=who(rows[0])[1];
   document.getElementById('sheetBody').innerHTML='<div class="eyebrow">'+esc(areaNome[path[0]])+' › '+esc(path[1])+'</div><h2 style="margin:var(--s-1) 0">'+esc(nome)+'</h2><p class="kpi"><b>'+brl(rows.reduce((s,p)=>s+p.bruto,0))+'</b><span>'+int(rows.length)+' pagamentos'+(mes!==null?' em '+MESES_LONGO[mes]:' em '+mun.exercicio)+'</span></p>'+
-   (id.length>6?'<p><a class="btn ghost" href="'+comAno('empresa.html?id='+id)+'">Ver tudo sobre quem recebeu</a></p>':'<p class="note">Salários e previdência aparecem somados por folha. O portal não mostra nomes de servidores aqui.</p>')+
-   '<h3 style="margin-top:var(--s-4)">Maiores pagamentos</h3><div class="lista-cards">'+rows.slice(0,6).map(p=>cartao({href:comAno('pagamento.html?id='+p.id), olho:esc(olhoComItens(tipoGasto(p.nat, p.desc, p.area), p.desc)), titulo:esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor:brl(p.bruto), meta:metaCard(titulo(p.fav||''), dataNum(p.data)), ir:'Ver pagamento'})).join('')+'</div>';
+   (id.length>6?'<p><a class="btn ghost" href="'+comAno(comDe('empresa.html?id='+id, 'explorar'))+'">Ver tudo sobre quem recebeu</a></p>':'<p class="note">Salários e previdência aparecem somados por folha. O portal não mostra nomes de servidores aqui.</p>')+
+   '<h3 style="margin-top:var(--s-4)">Maiores pagamentos</h3><div class="lista-cards">'+rows.slice(0,6).map(p=>cartao({href:comAno(comDe('pagamento.html?id='+p.id, 'explorar')), olho:esc(olhoComItens(tipoGasto(p.nat, p.desc, p.area), p.desc)), titulo:esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor:brl(p.bruto), meta:metaCard(titulo(p.fav||''), dataNum(p.data)), ir:'Ver pagamento'})).join('')+'</div>';
   sheet(true);
 }
 function sheet(o){ document.getElementById('sheet').classList.toggle('open',o); document.getElementById('sbg').classList.toggle('open',o); }
@@ -100,13 +146,31 @@ document.getElementById('sbg').onclick=()=>sheet(false);
 addEventListener('keydown',e=>{if(e.key==='Escape')sheet(false)});
 tree.on('click',e=>abrir(e.data.id));
 document.getElementById('list').onclick=e=>{const b=e.target.closest('[data-id]'); if(b) abrir(b.dataset.id);};
-document.getElementById('crumbs').onclick=e=>{const b=e.target.closest('[data-l]'); if(b){path=path.slice(0,+b.dataset.l); render();}};
-barras.getZr().on('click',e=>{const i=barras.convertFromPixel({gridIndex:0},[e.offsetX,e.offsetY])[0]; if(i>=0&&i<12){mes=mes===i?null:i; render();}});
-document.getElementById('limpaMes').onclick=()=>{mes=null;render();};
-render();
+document.getElementById('crumbs').onclick=e=>{const b=e.target.closest('[data-l]'); if(b){path=path.slice(0,+b.dataset.l); sincronizarUrl('push'); render();}};
+barras.getZr().on('click',e=>{const i=barras.convertFromPixel({gridIndex:0},[e.offsetX,e.offsetY])[0]; if(i>=0&&i<12){mes=mes===i?null:i; sincronizarUrl('push'); render();}});
+document.getElementById('limpaMes').onclick=()=>{mes=null; sincronizarUrl('push'); render();};
 // sankey
 let sk;
-document.querySelectorAll('.seg button').forEach(bt=>bt.onclick=()=>{ document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===bt)); const v=bt.dataset.v; document.getElementById('v-tree').hidden=v!=='tree'; document.getElementById('v-sankey').hidden=v!=='sankey'; if(v==='sankey') drawSankey(); else tree.resize(); });
+function aplicarVisao(v, registrar = true){
+  visao = v === 'sankey' ? 'sankey' : 'tree';
+  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed', String(x.dataset.v===visao)));
+  document.getElementById('v-tree').hidden=visao!=='tree';
+  document.getElementById('v-sankey').hidden=visao!=='sankey';
+  if (registrar) sincronizarUrl('push');
+  if(visao==='sankey') drawSankey(); else { tree.resize(); barras.resize(); }
+}
+document.querySelectorAll('.seg button').forEach(bt=>bt.onclick=()=>aplicarVisao(bt.dataset.v, true));
+lerEstadoDaUrl();
+sincronizarUrl('replace');
+aplicarVisao(visao, false);
+render();
+addEventListener('popstate', ()=>{
+  sheet(false);
+  lerEstadoDaUrl();
+  aplicarVisao(visao, false);
+  render();
+  atualizarHrefsAnos('#anosHost', { clearMes: false });
+});
 function drawSankey(){
   sk ??= echarts.init(document.getElementById('sankey'));
   const top=(b.grafico?b.grafico.fatias.map(a=>a.slug):b.areas.slice(0,7).map(a=>a.slug)); const an=s=>top.includes(s)?areaNome[s]:'Outras áreas';

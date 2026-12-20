@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="assets/icone.svg" type="image/svg+xml"><link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/icone-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1D2025"><meta property="og:image" content="og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>De cada R$ 100</title><link rel="stylesheet" href="assets/app.css">
+<title>Entenda em 1 minuto</title><link rel="stylesheet" href="assets/app.css">
 <style>
 .hero{padding-top:var(--s-6);padding-bottom:var(--s-2)}
 .hero .big{margin:var(--s-3) 0 var(--s-1)}
@@ -32,6 +32,7 @@
 </style></head><body>
 <main id="main">
 <div class="wrap hero">
+  <nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><b>Entenda em 1 minuto</b></nav>
   <div class="eyebrow" id="ey"></div>
   <h1 class="display" style="margin-top:var(--s-2)">De cada R$ 100<br>que a prefeitura gasta…</h1>
   <p class="lead" id="lead"></p>
@@ -45,14 +46,14 @@
   <div class="eyebrow">Agora explore</div>
   <h2 style="margin:var(--s-1) 0 var(--s-3)">Escolha uma área</h2>
   <ul class="rows arealist" id="areas"></ul>
-  <p style="margin-top:var(--s-4)"><a class="btn" href="home-b-mapa.html">Ver o mapa completo do dinheiro</a></p>
+  <p style="margin-top:var(--s-4)"><a class="btn" href="home-b-mapa.html">Explorar</a></p>
 </section>
 </main>
 <script type="module">
 import { boot, tituloPagina, load, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, comAno } from './assets/lib.js';
 const mun = await boot('inicio');
-document.querySelectorAll('#main a[href="home-b-mapa.html"]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
-tituloPagina('De cada R$ 100');
+document.querySelectorAll('#main a[href="home-b-mapa.html"], .crumbs a[href]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
+tituloPagina('Entenda em 1 minuto');
 const b = await load('base');
 const orc = b.orc.bruto;
 document.getElementById('ey').textContent = mun.nome+' · '+mun.periodo.rotulo;
@@ -88,7 +89,7 @@ const steps=[
  {id:'area', paint:()=>paint(dist(topAreas)), legend:legend(topAreas),
   html:(()=>{const es=areas[0].bruto+areas[1].bruto; const n0=areas[0].nome.toLowerCase(), n1=areas[1].nome.toLowerCase(); const metade=(rAreas[0]+rAreas[1])>=50; return '<div class="eyebrow">3 de 6 · Por área</div><h2>'+(metade?esc(areas[0].nome)+' e '+esc(areas[1].nome)+' levam mais da metade':'As duas maiores áreas')+'</h2><p class="anc">De cada <b>R$ 100</b> que a prefeitura gasta, <b>R$ '+rAreas[0]+'</b> vão para <b>'+esc(n0)+'</b> e <b>R$ '+rAreas[1]+'</b> para <b>'+esc(n1)+'</b>.</p><p class="n">R$ '+(rAreas[0]+rAreas[1])+'</p><p class="nl">de cada R$ 100 · para '+esc(n0)+' e '+esc(n1)+' juntas · total de '+brlShort(es)+'</p><p>'+esc(areas[0].nome)+': '+brlShort(areas[0].bruto)+'. '+esc(areas[1].nome)+': '+brlShort(areas[1].bruto)+'. Juntas, somam o mesmo que a prefeitura gasta em cerca de <b>'+emDias(es)+' dias</b>.</p><p class="small muted">Os outros R$ '+(100-rAreas[0]-rAreas[1])+' se dividem entre as demais áreas. Toque numa área no fim da página para ver o detalhe.</p>';})()},
  {id:'empresas', paint:()=>paintConc(), legend:'<span><span class="dot" style="background:#A8703A"></span> 10 maiores empresas</span><span><span class="dot" style="background:#E3D3BE"></span> outras '+int(c.nFornecedores-10)+' empresas</span><span><span class="dot" style="background:#DAD6CE"></span> salários e previdência</span>',
-  html:(()=>{const pc=Math.round(metade.bruto/emp*100); return '<div class="eyebrow">4 de 6 · Quem recebeu</div><h2>Poucas empresas recebem muito</h2><p class="anc">De cada <b>R$ 100</b> pagos a empresas, <b>R$ '+pc+'</b> vão para só <b>'+metade.n+'</b> delas. No total, a prefeitura pagou '+int(c.nFornecedores)+' empresas e fornecedores.</p><p class="n">R$ '+pc+'</p><p class="nl">de cada R$ 100 · pagos a empresas vão para só '+metade.n+' delas · '+brlShort(metade.bruto)+' de '+brlShort(emp)+'</p><p>As 10 maiores somam <b>'+brlShort(top10)+'</b>, o mesmo que a prefeitura gasta em cerca de <b>'+emDias(top10)+' dias</b>.</p><p><a href="'+comAno('empresa.html?id='+c.topEmpresas[0].id)+'">A maior delas: '+esc(c.topEmpresas[0].nome)+' →</a></p>';})()},
+  html:(()=>{const pc=Math.round(metade.bruto/emp*100); return '<div class="eyebrow">4 de 6 · Quem recebeu</div><h2>Poucas empresas recebem muito</h2><p class="anc">De cada <b>R$ 100</b> pagos a empresas, <b>R$ '+pc+'</b> vão para só <b>'+metade.n+'</b> delas. No total, a prefeitura pagou '+int(c.nFornecedores)+' empresas e fornecedores.</p><p class="n">R$ '+pc+'</p><p class="nl">de cada R$ 100 · pagos a empresas vão para só '+metade.n+' delas · '+brlShort(metade.bruto)+' de '+brlShort(emp)+'</p><p>As 10 maiores somam <b>'+brlShort(top10)+'</b>, o mesmo que a prefeitura gasta em cerca de <b>'+emDias(top10)+' dias</b>.</p><p><a href="'+comAno('empresa.html?id='+c.topEmpresas[0].id+'&de=inicio')+'">A maior delas: '+esc(c.topEmpresas[0].nome)+' →</a></p>';})()},
  {id:'ritmo', paint:()=>paintAll('#34445A'), legend:'<span>Média: <b>'+brlShort(porDia)+'</b> por dia, de '+mun.periodo.rotulo+'</span>',
   html:'<div class="eyebrow">5 de 6 · Ritmo do gasto</div><h2>Quanto a prefeitura gasta por dia</h2><p class="anc">Dividindo os <b>'+brlShort(orc)+'</b> gastos em '+mun.exercicio+' pelos '+int(dias)+' dias de '+mun.periodo.rotulo+', a prefeitura gasta, em média:</p><p class="n">'+brlShort(porDia)+'</p><p class="nl">por dia · cerca de '+brlShort(media)+' por mês</p>'+(b.receita?'<p>De janeiro a agosto, a prefeitura gastou '+brlShort(jan_ago)+' e recebeu '+brlShort(b.receita.arrecadadoJanAgo)+' ('+esc(b.receita.fonte)+').</p>':'')+'<div id="mini" class="chart" style="height:160px"></div>'},
  {id:'atencao', paint:()=>paintShare((emerg?emerg.bruto:0)/orc,'#A13A2E'), legend:'<span><span class="dot" style="background:#A13A2E"></span> '+(emerg?'contratos de emergência sem licitação':'pagamentos que merecem explicação')+'</span>',
@@ -115,5 +116,5 @@ const diaFim=+String(mun.periodo.fim).slice(6);
 document.getElementById('mini').innerHTML='<svg viewBox="0 0 240 120" width="100%" height="100%" role="img" aria-label="Gasto por mês">'+b.meses.map((m,i)=>{const h=m.orc/mx*92;return '<rect x="'+(i*20+3)+'" y="'+(100-h)+'" width="14" height="'+h+'" rx="3" fill="'+(m.parcial?'#C9CED6':'#34445A')+'"><title>'+MESES[i]+': '+brlShort(m.orc)+(m.parcial?' (até dia '+diaFim+')':'')+'</title></rect><text x="'+(i*20+10)+'" y="114" font-size="8" text-anchor="middle" fill="#6A6E76">'+MESES[i][0].toUpperCase()+'</text>';}).join('')+'</svg>';
 // lista de áreas
 const mxA=areas[0].bruto;
-document.getElementById('areas').innerHTML=areas.map(a=>'<li><a class="row" href="'+comAno('area.html?a='+a.slug)+'"><span class="t"><span class="dot" style="background:'+corArea(a.slug)+'"></span>'+esc(a.nome)+'</span><span class="v">'+brlShort(a.bruto)+'</span><span class="s">'+esc(DESC[a.slug]||'')+' · R$ '+(a.bruto/orc*100).toFixed(0)+' de cada R$ 100</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join('');
+document.getElementById('areas').innerHTML=areas.map(a=>'<li><a class="row" href="'+comAno('area.html?a='+a.slug+'&de=inicio')+'"><span class="t"><span class="dot" style="background:'+corArea(a.slug)+'"></span>'+esc(a.nome)+'</span><span class="v">'+brlShort(a.bruto)+'</span><span class="s">'+esc(DESC[a.slug]||'')+' · R$ '+(a.bruto/orc*100).toFixed(0)+' de cada R$ 100</span><span class="bar"><i style="width:'+(a.bruto/mxA*100)+'%;background:'+corArea(a.slug)+'"></i></span></a></li>').join('');
 </script></body></html>
