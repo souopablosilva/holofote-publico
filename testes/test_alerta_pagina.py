@@ -603,3 +603,112 @@ class PipelineGeraStatus(unittest.TestCase):
             }
             executar(cfg, pasta)
             self.assertTrue((pasta / "data" / "status-alertas.json").is_file())
+
+
+@unittest.skipUnless(sync_playwright, "playwright não instalado")
+class DescricaoCompletaToggle(unittest.TestCase):
+    """'Ver descrição completa' só aparece quando há texto escondido, e abre/fecha."""
+
+    @classmethod
+    def setUpClass(cls):
+        class Handler(SimpleHTTPRequestHandler):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, directory=str(RAIZ), **kwargs)
+
+            def log_message(self, fmt, *args):
+                return
+
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        cls.porta = cls.httpd.server_address[1]
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.play = sync_playwright().start()
+        cls.browser = cls.play.chromium.launch(headless=True)
+        cls.base = f"http://127.0.0.1:{cls.porta}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.play.stop()
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+
+    def _abrir(self, pid, largura):
+        page = self.browser.new_page(viewport={"width": largura, "height": 800})
+        page.goto(f"{self.base}/gastos/{pid}.html", wait_until="networkidle")
+        page.locator(".desc-texto").wait_for(timeout=15000)
+        page.evaluate("document.fonts.ready")
+        return page
+
+    @staticmethod
+    def _medida(page):
+        return page.evaluate(
+            """() => { const t = document.querySelector('.desc-texto');
+                 const b = document.querySelector('.desc-toggle');
+                 return {altura: t.getBoundingClientRect().height,
+                         cortado: t.scrollHeight > t.clientHeight + 1,
+                         botaoVisivel: !!b && !b.hidden && b.getBoundingClientRect().height > 0,
+                         expandido: b && b.getAttribute('aria-expanded'),
+                         rotulo: b && b.textContent.trim()}; }"""
+        )
+
+    def _ciclo(self, page):
+        antes = self._medida(page)
+        self.assertTrue(antes["botaoVisivel"])
+        self.assertTrue(antes["cortado"], "a prévia deveria esconder parte do texto")
+        self.assertEqual(antes["expandido"], "false")
+        self.assertEqual(antes["rotulo"], "Ver descrição completa")
+
+        page.click(".desc-toggle")
+        aberto = self._medida(page)
+        self.assertGreater(aberto["altura"], antes["altura"] + 1, "o texto não expandiu")
+        self.assertFalse(aberto["cortado"], "ainda há texto escondido depois de abrir")
+        self.assertEqual(aberto["expandido"], "true")
+        self.assertEqual(aberto["rotulo"], "Ver menos")
+        fim = page.locator(".desc-texto").text_content().strip()[-20:]
+        self.assertTrue(page.locator(".desc-texto").is_visible())
+        self.assertTrue(fim)
+
+        page.click(".desc-toggle")
+        fechado = self._medida(page)
+        self.assertAlmostEqual(fechado["altura"], antes["altura"], delta=1)
+        self.assertTrue(fechado["cortado"])
+        self.assertEqual(fechado["expandido"], "false")
+        self.assertEqual(fechado["rotulo"], "Ver descrição completa")
+
+    def test_descricao_longa_abre_e_fecha_no_desktop(self):
+        page = self._abrir("160851", 1280)
+        try:
+            self._ciclo(page)
+        finally:
+            page.close()
+
+    def test_descricao_longa_abre_e_fecha_no_celular(self):
+        page = self._abrir("170700", 360)
+        try:
+            self._ciclo(page)
+        finally:
+            page.close()
+
+    def test_botao_some_quando_texto_inteiro_ja_aparece(self):
+        # Consórcio LVF: em 1280 px a descrição cabe nas 3 linhas da prévia.
+        page = self._abrir("170700", 1280)
+        try:
+            m = self._medida(page)
+            self.assertFalse(m["cortado"])
+            self.assertFalse(m["botaoVisivel"], "botão enganoso: não há texto além do visível")
+        finally:
+            page.close()
+
+    def test_botao_acompanha_a_largura_da_tela(self):
+        page = self._abrir("170700", 1280)
+        try:
+            self.assertFalse(self._medida(page)["botaoVisivel"])
+            page.set_viewport_size({"width": 360, "height": 800})
+            page.wait_for_function(
+                "() => { const b = document.querySelector('.desc-toggle'); return b && !b.hidden; }",
+                timeout=5000,
+            )
+            self._ciclo(page)
+        finally:
+            page.close()
