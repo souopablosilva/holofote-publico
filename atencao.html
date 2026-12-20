@@ -7,9 +7,10 @@
 .regra-pe{margin:var(--s-3) 0 0;color:var(--ink2);font-weight:500;line-height:1.45;max-width:48ch}
 .regra-pe b{color:var(--ink);font-weight:600}
 .como-link{
-  display:inline;margin:0;padding:0;border:0;background:none;
+  display:inline-flex;align-items:center;margin:0;padding:0;border:0;background:none;
   font:600 var(--fs-sm)/1.4 var(--font);color:var(--brand);cursor:pointer;
   text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
+  min-height:44px;
 }
 .como-link:hover{text-decoration-thickness:2px}
 .como-link:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:2px}
@@ -69,14 +70,55 @@
 .folha .acoes-folha{display:flex;gap:var(--s-2);margin-top:var(--s-4)}
 .folha .txt{margin:0 0 var(--s-3);color:var(--ink2);line-height:1.5;font-size:var(--fs-sm)}
 
+/* Como classificamos: sheet embaixo; cabeçalho e Entendi ficam fora da rolagem */
+#folhaComo .painel{
+  display:flex;flex-direction:column;
+  max-height:88dvh;overflow:hidden;
+  padding:var(--s-3) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom));
+}
+#folhaComo header{flex:none;margin-bottom:var(--s-3)}
+#folhaComo header .btn,#folhaComo .acoes-folha .btn{min-height:44px}
+#folhaComo .mais{
+  flex:1 1 auto;min-height:0;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  display:grid;gap:var(--s-3);align-content:start;
+  padding:0 0 var(--s-2);
+}
+#folhaComo .como-intro{
+  margin:0;color:var(--ink2);line-height:1.5;font-size:var(--fs-sm);
+}
+#folhaComo .ficha{
+  display:grid;gap:var(--s-3);height:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:var(--s-4);
+}
+#folhaComo .ficha:hover,#folhaComo .ficha:has(.go:focus-visible){
+  border-color:var(--line);box-shadow:var(--shadow);
+}
+#folhaComo .ficha .olho{
+  margin:0;text-transform:uppercase;letter-spacing:.08em;color:var(--brand);
+}
+#folhaComo .ficha ul{
+  margin:0;padding:0 0 0 1.15em;display:grid;gap:var(--s-2);
+  color:var(--ink2);font-size:var(--fs-sm);line-height:1.45;
+}
+#folhaComo .ficha li strong{color:var(--ink);font-weight:600}
+#folhaComo .niveis{list-style:none;padding:0}
+#folhaComo .niveis li{
+  display:grid;grid-template-columns:12px 1fr;gap:var(--s-2);align-items:start;
+}
+#folhaComo .niveis .ponto{margin:.45em 0 0;width:10px;height:10px}
+#folhaComo .acoes-folha{flex:none;margin-top:var(--s-3)}
+
 /* Como: painel lateral no desktop */
 @media(min-width:760px){
   .barra-movel{display:none}
   .filtros-linha{display:flex}
   #folhaComo{align-items:stretch;justify-content:flex-end}
   #folhaComo .painel{
-    width:min(380px,100%);max-height:none;height:100%;border-radius:0;
+    width:min(440px,100%);max-height:none;height:100%;border-radius:0;
     box-shadow:-8px 0 28px rgba(29,32,37,.12);
+    padding:var(--s-4) var(--s-4) var(--s-5);
   }
 }
 .vazio-box h2{font-size:var(--fs-md);margin:0 0 var(--s-2)}
@@ -166,7 +208,34 @@
       <button class="btn ghost" type="button" id="fecharComo">Fechar</button>
     </header>
     <div class="mais">
-      <p class="txt">Análise da IA. Fontes públicas citáveis: CEIS/CNEP (sanções) e TSE (doações eleitorais), quando o caso se apoia nelas.</p>
+      <p class="como-intro">Cada item da lista é um ponto de atenção para checagem, nunca uma acusação. Combinamos comparações automáticas nos dados públicos com uma leitura da descrição feita por IA.</p>
+      <article class="ficha">
+        <p class="olho">O que analisamos</p>
+        <ul>
+          <li><strong>Histórico e ritmo:</strong> fornecedores que cresceram de repente, apareceram só no fim do ano ou tiveram picos antes de eleições.</li>
+          <li><strong>Valores e disputa:</strong> pagamentos muito acima de descrições parecidas, concentrados sem licitação ou perto do limite de dispensa.</li>
+          <li><strong>Perfil e região:</strong> empresas recém-abertas, MEIs com valores altos, sócios ou endereços repetidos e fornecedores que só atendem esta prefeitura na região.</li>
+          <li><strong>Leitura da descrição (IA):</strong> a IA lê o texto e o valor do pagamento para sinalizar objetos que chamam atenção. Quando já existe outro sinal, essa leitura entra como reforço.</li>
+        </ul>
+      </article>
+      <article class="ficha">
+        <p class="olho">Os três níveis</p>
+        <ul class="niveis">
+          <li><span class="ponto terra" aria-hidden="true"></span><span><strong>Atenção alta:</strong> afastamento forte do histórico ou do valor usual, ou cruzamento direto com sanção vigente ou doação eleitoral.</span></li>
+          <li><span class="ponto ocre" aria-hidden="true"></span><span><strong>Atenção média:</strong> afastamento moderado que merece explicação e checagem do processo.</span></li>
+          <li><span class="ponto slate" aria-hidden="true"></span><span><strong>Atenção baixa:</strong> sinal mais leve que continua registrado para acompanhamento.</span></li>
+        </ul>
+      </article>
+      <article class="ficha">
+        <p class="olho">Fontes públicas cruzadas</p>
+        <ul>
+          <li><strong>Portal da Transparência do município:</strong> pagamentos, datas e descrições.</li>
+          <li><strong>Receita Federal:</strong> data de abertura, porte, sócios e endereço do CNPJ.</li>
+          <li><strong>CEIS/CNEP:</strong> empresas com sanção vigente na data do pagamento.</li>
+          <li><strong>TSE:</strong> doações de campanha em eleições municipais.</li>
+          <li><strong>TCE-SP:</strong> comparação com prefeituras vizinhas da região.</li>
+        </ul>
+      </article>
     </div>
     <div class="acoes-folha">
       <button class="btn" type="button" id="entendiComo">Entendi</button>
@@ -487,7 +556,13 @@ document.addEventListener('click', e => {
   if (!e.target.closest('#filtrosChips')) fecharPops();
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') fecharPops();
+  if (e.key !== 'Escape') return;
+  const folhaComo = document.getElementById('folhaComo');
+  if (folhaComo && !folhaComo.hidden) {
+    abrirComo(false);
+    return;
+  }
+  fecharPops();
 });
 
 /* Folha filtros mobile */
@@ -516,7 +591,10 @@ document.getElementById('limparFolha')?.addEventListener('click', () => {
 
 /* Como classificamos */
 function abrirComo(on){
-  document.getElementById('folhaComo').hidden = !on;
+  const folha = document.getElementById('folhaComo');
+  folha.hidden = !on;
+  if (on) document.getElementById('fecharComo').focus();
+  else document.getElementById('abrirComo').focus();
 }
 document.getElementById('abrirComo').addEventListener('click', () => abrirComo(true));
 document.getElementById('fecharComo').addEventListener('click', () => abrirComo(false));

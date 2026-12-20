@@ -98,13 +98,34 @@ class HolofoteDirecaoC(unittest.TestCase):
             page.locator("#abrirComo").click()
             page.locator("#folhaComo:not([hidden])").wait_for(timeout=3000)
             txt = page.locator("#folhaComo .mais").inner_text().lower()
-            self.assertIn("análise da ia", txt)
-            self.assertIn("ceis", txt)
-            self.assertNotIn("atenção alta", txt)
+            self.assertIn("o que analisamos", txt)
+            self.assertIn("os três níveis", txt)
+            self.assertIn("fontes públicas cruzadas", txt)
+            self.assertIn("atenção alta", txt)
+            self.assertIn("atenção média", txt)
+            self.assertIn("atenção baixa", txt)
+            self.assertIn("ceis/cnep", txt)
+            self.assertIn("tse", txt)
+            self.assertIn("receita federal", txt)
+            self.assertNotIn("fraude", txt)
+            self.assertNotIn("severidade", txt)
+            self.assertNotIn("score", txt)
+            self.assertNotIn("objeto_chamativo", txt)
             page.locator("#entendiComo").click()
             page.wait_for_function(
                 "() => document.getElementById('folhaComo').hasAttribute('hidden')",
                 timeout=3000,
+            )
+            page.locator("#abrirComo").click()
+            page.locator("#folhaComo:not([hidden])").wait_for(timeout=3000)
+            page.keyboard.press("Escape")
+            page.wait_for_function(
+                "() => document.getElementById('folhaComo').hasAttribute('hidden')",
+                timeout=3000,
+            )
+            self.assertEqual(
+                page.evaluate("() => document.activeElement && document.activeElement.id"),
+                "abrirComo",
             )
         finally:
             page.close()
