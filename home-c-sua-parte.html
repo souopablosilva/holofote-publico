@@ -16,6 +16,7 @@
 .stack{height:22px;margin:var(--s-3) 0 var(--s-1)}
 </style></head><body>
 <main id="main" class="wrap">
+<nav class="crumbs" aria-label="Caminho"><a href="index.html">Início</a><span class="sep">›</span><b>Calculadora</b></nav>
 <div class="hero">
   <div class="eyebrow">Calculadora</div>
   <h1 class="display" style="font-size:clamp(var(--fs-lg),6vw,var(--fs-xl))">E se fossem R$ 100?</h1>
@@ -51,13 +52,15 @@
       <div id="m-familia" style="margin-top:var(--s-2)"><label for="pessoas">Ou multiplicar pelas pessoas da casa: <span id="pv">3</span></label><input type="range" id="pessoas" min="1" max="8" value="3"><button class="chip" id="usarCasa">Ver a divisão para a casa</button></div>
     </details>
     <div class="card" style="margin-top:var(--s-4)"><div class="small muted">Enquanto você está nesta página, a prefeitura pagou em média</div><div class="ticker" id="ticker" aria-live="off">R$ 0</div><div class="small muted" id="ritmo"></div></div>
+    <div class="acoes" style="margin-top:var(--s-4)"><a class="btn" href="home-b-mapa.html">Explorar</a><a class="btn ghost" href="index.html">Voltar ao início</a></div>
   </div>
 </div>
 </main>
 <script type="module">
 import { boot, tituloPagina, load, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, esc, comAno } from './assets/lib.js';
 const mun = await boot('inicio');
-tituloPagina('E se fossem R$ 100?');
+document.querySelectorAll('.crumbs a[href], .acoes a[href]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
+tituloPagina('Calculadora');
 document.getElementById('leadCalc').textContent = 'Digite um valor, como R$ 100 ou o seu IPTU, e veja como ele se divide, na mesma proporção do que a prefeitura gastou em '+mun.exercicio+'.';
 const b=await load('base'); const orc=b.orc.bruto; const areas=b.areas.filter(a=>a.bruto>0);
 let modo='valor';
@@ -75,7 +78,7 @@ function render(){
   document.getElementById('frase').innerHTML='De cada <b>R$ 100</b> gastos pela prefeitura, <b>R$ '+(e.bruto/orc*100).toFixed(0)+'</b> vão para educação e <b>R$ '+(s.bruto/orc*100).toFixed(0)+'</b> para saúde. Desse valor, isso dá <b>'+brl(V*e.bruto/orc)+'</b> e <b>'+brl(V*s.bruto/orc)+'</b>.';
   const mx=areas[0].bruto;
   const abertos=[...document.querySelectorAll('.areaRow.open')].map(x=>x.dataset.s);
-  document.getElementById('areas').innerHTML=areas.map(a=>'<div class="areaRow'+(abertos.includes(a.slug)?' open':'')+'" data-s="'+a.slug+'"><button class="row" aria-expanded="'+abertos.includes(a.slug)+'"><span class="t"><span class="dot" style="background:'+corArea(a.slug)+'"></span> '+esc(a.nome)+'</span><span class="v">'+brl(V*a.bruto/orc)+'</span><span class="s">R$ '+(a.bruto/orc*100).toFixed(0)+' de cada R$ 100 · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mx*100)+'%;background:'+corArea(a.slug)+'"></i></span></button><div class="subs">'+a.subs.slice(0,6).map(sb=>'<div><span>'+esc(sb.nome)+'</span><b>'+brl(V*sb.bruto/orc)+'</b></div>').join('')+'<div><a href="'+comAno('area.html?a='+a.slug)+'">Abrir '+esc(a.nome)+' →</a></div></div></div>').join('');
+  document.getElementById('areas').innerHTML=areas.map(a=>'<div class="areaRow'+(abertos.includes(a.slug)?' open':'')+'" data-s="'+a.slug+'"><button class="row" aria-expanded="'+abertos.includes(a.slug)+'"><span class="t"><span class="dot" style="background:'+corArea(a.slug)+'"></span> '+esc(a.nome)+'</span><span class="v">'+brl(V*a.bruto/orc)+'</span><span class="s">R$ '+(a.bruto/orc*100).toFixed(0)+' de cada R$ 100 · '+esc(DESC[a.slug]||'')+'</span><span class="bar"><i style="width:'+(a.bruto/mx*100)+'%;background:'+corArea(a.slug)+'"></i></span></button><div class="subs">'+a.subs.slice(0,6).map(sb=>'<div><span>'+esc(sb.nome)+'</span><b>'+brl(V*sb.bruto/orc)+'</b></div>').join('')+'<div><a href="'+comAno('area.html?a='+a.slug+'&de=inicio')+'">Abrir '+esc(a.nome)+' →</a></div></div></div>').join('');
   document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed', modo==='valor' && +x.dataset.v===+valor.value));
 }
 document.getElementById('areas').onclick=e=>{const r=e.target.closest('.areaRow'); if(!r||e.target.closest('a')) return; r.classList.toggle('open'); r.querySelector('button').setAttribute('aria-expanded',r.classList.contains('open'));};

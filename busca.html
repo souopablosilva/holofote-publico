@@ -159,11 +159,11 @@ function buscar() {
   const deCada100 = (tot / b.orc.bruto * 100).toFixed(2).replace('.', ',');
   el.innerHTML = '<div class="card">'+htmlAviso()+'<div class="small muted">'+esc(rotulo)+'</div><div class="big num display">'+brlShort(tot)+'</div><p class="lead" style="margin:var(--s-1) 0 0">em <b>'+int(L.length)+' pagamentos</b> · '+esc(fraseQuem(Q, L))+'. Isso é <b>R$ '+deCada100+'</b> de cada R$ 100 gastos pela prefeitura.</p><div id="meses"></div></div>'+
     '<h2 class="display" style="margin-top:var(--s-5)">Quem recebeu</h2><div class="lista-cards">'+Q.slice(0,6).map((x) => {
-      const href = x.empresa ? comAno('empresa.html?id='+x.id) : comAno('pagamento.html?id='+x.pagId);
+      const href = x.empresa ? comAno('empresa.html?id='+x.id+'&de=buscar') : comAno('pagamento.html?id='+x.pagId+'&de=buscar');
       const ir = x.empresa ? 'Ver empresa' : 'Ver pagamento';
       return cartao({ href, olho: esc(x.olho), titulo: esc(duasLinhas(x.n)), valor: brl(x.v), meta: pct(x.v/tot,0)+' · '+int(x.c)+' pagamentos', ir });
     }).join('')+'</div>'+
-    '<h2 class="display" style="margin-top:var(--s-5)">'+tituloPag+'</h2><div class="lista-cards">'+Lv.slice(0,6).map((p) => cartao({ href: comAno('pagamento.html?id='+p.id), olho: esc(olhoComItens(tipoGasto(p.nat, p.desc, p.area), p.desc)), titulo: esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor: brl(p.bruto), meta: metaCard(titulo(p.fav), dataNum(p.data)), ir: 'Ver pagamento' })).join('')+'</div>'+
+    '<h2 class="display" style="margin-top:var(--s-5)">'+tituloPag+'</h2><div class="lista-cards">'+Lv.slice(0,6).map((p) => cartao({ href: comAno('pagamento.html?id='+p.id+'&de=buscar'), olho: esc(olhoComItens(tipoGasto(p.nat, p.desc, p.area), p.desc)), titulo: esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)), valor: brl(p.bruto), meta: metaCard(titulo(p.fav), dataNum(p.data)), ir: 'Ver pagamento' })).join('')+'</div>'+
     '<p class="small muted">A busca olha a descrição, a natureza da despesa, a área, o nome e o CNPJ. Entram pagamentos a empresas, folha e pessoal e previdência. O que fica fora do orçamento não entra neste total. Palavras do dia a dia, como salário, são ligadas aos termos do orçamento.</p>';
   ch?.dispose();
   ch = echarts.init(document.getElementById('meses'));

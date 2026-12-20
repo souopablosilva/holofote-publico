@@ -531,8 +531,8 @@ def render_alerta(alerta, ctx):
     sufixo_ano = ""
     if ano_alerta and ano_alerta != int((ctx.get("cfg") or {}).get("exercicio") or 0):
         sufixo_ano = f"&ano={ano_alerta}"
-    pagamento_href = f"pagamento.html?id={pid}{sufixo_ano}" if pid != "" else ""
-    empresa_href = f"empresa.html?id={doc}{sufixo_ano}" if doc else ""
+    pagamento_href = f"pagamento.html?id={pid}&de=holofote{sufixo_ano}" if pid != "" else ""
+    empresa_href = f"empresa.html?id={doc}&de=holofote{sufixo_ano}" if doc else ""
     if url_canal:
         botao_canal = (
             f'<a class="btn ghost" href="{_e(url_canal)}" target="_blank" rel="noopener">{_e(canal)}</a>'
@@ -667,7 +667,7 @@ def render_alerta(alerta, ctx):
             suf = ""
             if ano_o and ano_o != int((cfg or {}).get("exercicio") or 0):
                 suf = f"&ano={ano_o}"
-            href = f"pagamento.html?id={outro_id}{suf}"
+            href = f"pagamento.html?id={outro_id}&de=holofote{suf}"
             olho_card = olho_com_itens(
                 tipo_gasto(
                     outro.get("nat") or "",

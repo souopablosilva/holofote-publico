@@ -416,15 +416,16 @@ export function irParaAno(ano, extras) {
 }
 
 /** HTML dos segmentos de ano (Direção C). Classe .ano-seg para não colidir com outros .seg. */
-export function htmlAnosSegs(m) {
+export function htmlAnosSegs(m, opcoes) {
   m = m || municipio;
+  const clearMes = !(opcoes && opcoes.clearMes === false);
   const lista = [...(m.anos || [])].sort((a, b) => Number(a.ano) - Number(b.ano));
   if (lista.length < 2) return '';
   const atual = String(m.exercicio);
   const opts = lista.map(a => {
     const ano = String(a.ano);
     const cur = ano === atual;
-    const url = hrefDoAno(ano, exercicioAtual, location.href, { clearMes: true });
+    const url = hrefDoAno(ano, exercicioAtual, location.href, { clearMes });
     const href = url.pathname.replace(/^\//, '') + url.search + url.hash;
     return '<a class="ano-seg" role="radio" href="'+esc(href)+'" data-ano="'+esc(ano)+'"'
       + ' aria-checked="'+(cur?'true':'false')+'"'
@@ -437,29 +438,40 @@ export function htmlAnosSegs(m) {
     + '</div>';
 }
 
-export function montarAnosSegs(onde, m) {
+export function montarAnosSegs(onde, m, opcoes) {
   const host = typeof onde === 'string' ? document.querySelector(onde) : onde;
   if (!host) return null;
-  const html = htmlAnosSegs(m);
+  const html = htmlAnosSegs(m, opcoes);
   if (!html) { host.innerHTML = ''; return null; }
   host.innerHTML = html;
   const box = host.querySelector('.anos-segs') || host;
-  ligarAnosSegs(box);
+  ligarAnosSegs(box, opcoes);
   const cur = box.querySelector('.ano-seg[aria-current="true"]');
   if (cur) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
   return box;
 }
 
-function ligarAnosSegs(box) {
+export function atualizarHrefsAnos(onde, opcoes) {
+  const host = typeof onde === 'string' ? document.querySelector(onde) : onde;
+  if (!host) return;
+  const clearMes = !(opcoes && opcoes.clearMes === false);
+  host.querySelectorAll('a.ano-seg[data-ano]').forEach(a => {
+    const url = hrefDoAno(a.dataset.ano, exercicioAtual, location.href, { clearMes });
+    a.setAttribute('href', url.pathname.replace(/^\//, '') + url.search + url.hash);
+  });
+}
+
+function ligarAnosSegs(box, opcoes) {
   if (!box || box.dataset.anosLigados) return;
   box.dataset.anosLigados = '1';
+  const clearMes = !(opcoes && opcoes.clearMes === false);
   box.addEventListener('click', (e) => {
     const a = e.target.closest('a.ano-seg');
     if (!a || !box.contains(a)) return;
     e.preventDefault();
     const ano = a.dataset.ano;
     if (ano === String(municipio && municipio.exercicio)) return;
-    irParaAno(ano, { clearMes: true });
+    irParaAno(ano, { clearMes });
   });
   box.addEventListener('keydown', (e) => {
     const segs = [...box.querySelectorAll('.ano-seg')];
@@ -516,22 +528,53 @@ export async function boot(active, opts){
   pintarSetas();
   return m;
 }
+export const NAV = [
+  ['inicio','index.html','Início','home'],
+  ['explorar','home-b-mapa.html','Explorar','map'],
+  ['buscar','busca.html','Buscar','search'],
+  ['atencao','atencao.html','No holofote','alert'],
+  ['comparar','tendencia.html','Comparar anos','trend'],
+];
+const ORIGENS_VALIDAS = new Set(['explorar', 'buscar', 'holofote', 'inicio']);
+export function normalizarDe(valor) {
+  const v = String(valor || '').trim().toLowerCase();
+  return ORIGENS_VALIDAS.has(v) ? v : '';
+}
+export function comDe(href, de) {
+  const d = normalizarDe(de);
+  if (!d) return href;
+  const url = new URL(href, document.baseURI);
+  url.searchParams.set('de', d);
+  const caminho = url.pathname.replace(/^\//, '');
+  return caminho + url.search + url.hash;
+}
+export function resolverOrigem(deValor) {
+  const de = normalizarDe(deValor !== undefined ? deValor : qs('de'));
+  if (de === 'explorar') return { de, nav: 'explorar', pai: { rotulo: 'Explorar', href: comAno('home-b-mapa.html') } };
+  if (de === 'buscar') return { de, nav: 'buscar', pai: { rotulo: 'Buscar', href: comAno('busca.html') } };
+  if (de === 'holofote') return { de, nav: 'atencao', pai: { rotulo: 'No holofote', href: comAno('atencao.html') } };
+  if (de === 'inicio') return { de, nav: 'inicio', pai: null };
+  return { de: '', nav: null, pai: null };
+}
+export function montarCrumbs(navEl, origem, atualTexto, idAtual) {
+  if (!navEl) return;
+  const partes = ['<a href="' + esc(comAno('index.html')) + '">Início</a>'];
+  if (origem && origem.pai) {
+    partes.push('<span class="sep">›</span><a href="' + esc(comAno(origem.pai.href)) + '">' + esc(origem.pai.rotulo) + '</a>');
+  }
+  partes.push('<span class="sep">›</span><b' + (idAtual ? ' id="' + esc(idAtual) + '"' : '') + '>' + esc(atualTexto || '') + '</b>');
+  navEl.innerHTML = partes.join('');
+}
 export function chrome(active, m){
   m = m || municipio;
   const t = m.textos;
-  const nav = [
-    ['inicio','index.html','Início','home'],
-    ['explorar','home-b-mapa.html','Explorar','map'],
-    ['buscar','busca.html','Buscar','search'],
-    ['atencao','atencao.html','No holofote','alert'],
-    ['comparar','tendencia.html','Comparar anos','trend'],
-  ];
+  const ativo = active || null;
   // Ano: segmentos Direção C nas páginas (montarAnosSegs). Sem barra select/ano-bar.
-  if (active) document.body.dataset.pagina = active;
+  if (ativo) document.body.dataset.pagina = ativo;
   document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">Ir para o conteúdo</a>
   <header class="top"><div class="wrap"><a class="logo" href="${comAno('index.html')}"><img class="marca" src="assets/marca.svg" alt="" width="28" height="28">${esc(MARCA)} <small>${esc(m.nome || '')}</small></a>
-  <nav class="topnav" aria-label="Principal">${nav.map(n=>`<a href="${comAno(n[1])}" ${n[0]===active?'aria-current="page"':''}>${n[2]}</a>`).join('')}</nav></div></header>
+  <nav class="topnav" aria-label="Principal">${NAV.map(n=>`<a href="${comAno(n[1])}" ${ativo && n[0]===ativo?'aria-current="page"':''}>${n[2]}</a>`).join('')}</nav></div></header>
   <div class="disclaimer">${esc(t.disclaimer)} · <a href="${esc(m.portal.url)}" rel="noopener">${esc(m.portal.nome)}</a></div>`);
-  document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Atalhos">${nav.map(n=>`<a href="${comAno(n[1])}" ${n[0]===active?'aria-current="page"':''}>${ICON[n[3]]}<span>${n[2]==='Comparar anos'?'Comparar':n[2]}</span></a>`).join('')}</nav>
+  document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Atalhos">${NAV.map(n=>`<a href="${comAno(n[1])}" ${ativo && n[0]===ativo?'aria-current="page"':''}>${ICON[n[3]]}<span>${n[2]==='Comparar anos'?'Comparar':n[2]}</span></a>`).join('')}</nav>
   <footer><div class="wrap">${esc(t.rodape)}</div></footer>`);
 }

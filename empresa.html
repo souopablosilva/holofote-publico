@@ -65,10 +65,11 @@
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, tituloIa, olhoComItens, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, exercicioAtual, anoVista, municipio, goLabel, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, tituloIa, olhoComItens, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, comDe, resolverOrigem, montarCrumbs, exercicioAtual, anoVista, municipio, goLabel, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
 
-const mun = await boot('explorar');
-document.querySelectorAll('.crumbs a[href]').forEach(a => { a.href = comAno(a.getAttribute('href')); });
+const origem = resolverOrigem();
+const mun = await boot(origem.nav);
+montarCrumbs(document.querySelector('.crumbs'), origem, '…', 'cNome');
 montarAnosSegs('#anosHost', mun);
 const carregando = document.getElementById('carregando');
 const erro = document.getElementById('erro');
@@ -157,6 +158,7 @@ function mostrarTempo(emp, nPag, mun){
 function hrefAno(id, ano){
   const url = new URL('empresa.html', document.baseURI);
   url.searchParams.set('id', id);
+  if (origem.de) url.searchParams.set('de', origem.de);
   if (String(ano) !== String(exercicioAtual)) url.searchParams.set('ano', String(ano));
   return url.pathname.replace(/^\//,'') + url.search;
 }
@@ -275,7 +277,7 @@ try {
         series: [{ type: 'bar', data: c.meses, barWidth: '60%', itemStyle: { color: '#A8703A', borderRadius: [4, 4, 0, 0] } }],
       });
       document.getElementById('areas').innerHTML = c.areas.map(a =>
-        '<a class="modo" style="text-decoration:none;color:inherit" href="' + comAno('area.html?a=' + a.slug) +
+        '<a class="modo" style="text-decoration:none;color:inherit" href="' + comAno(comDe('area.html?a=' + a.slug, origem.de)) +
         '"><span><span class="dot" style="background:' + corArea(a.slug) + '"></span> ' + esc(a.nome) +
         '</span><b>' + brlShort(a.bruto) + '</b></a>'
       ).join('');
@@ -369,7 +371,7 @@ try {
         const L = R.filter(p => !t || (p.desc || '').toLowerCase().includes(t));
         document.getElementById('pags').innerHTML = L.slice(0, lim).map(p =>
           cartao({
-            href: comAno('pagamento.html?id=' + p.id),
+            href: comAno(comDe('pagamento.html?id=' + p.id, origem.de)),
             olho: esc(olhoComItens(tipoGasto(p.nat, p.desc, p.area), p.desc)),
             titulo: esc(tituloIa(mapaTitulos, iaOn, p.id, p.desc)),
             valor: brl(p.bruto),

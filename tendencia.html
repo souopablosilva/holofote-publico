@@ -72,7 +72,7 @@
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
 import { boot, tituloPagina, load, brl, brlShort, int, esc, titulo, cartao, duasLinhas, MESES_LONGO } from './assets/lib.js';
-const mun = await boot('tendencia');
+const mun = await boot('comparar');
 tituloPagina('Comparar anos');
 const s = await load('serie');
 document.getElementById('ey').textContent = 'Prefeitura de ' + mun.nome;
