@@ -59,13 +59,13 @@
   <div class="card"><h3>Como foi contratada</h3><p class="small muted" style="margin:var(--s-1) 0 var(--s-2)">A forma de escolha informada em cada pagamento.</p><div id="modos"></div></div>
   <div class="card"><h3>Mês a mês</h3><div id="meses"></div><h3 style="margin-top:var(--s-2)">Em que áreas</h3><div id="areas"></div></div>
 </div>
-<div class="card" style="margin-top:var(--s-4)" id="procCard"><h3>Contratos encontrados no PNCP</h3><p class="small muted" style="margin:var(--s-1) 0 0">PNCP é o portal nacional onde as prefeituras publicam contratações.</p><div id="procs"></div></div>
+<div class="card" style="margin-top:var(--s-4)" id="procCard"><h3>Contratos no portal nacional (PNCP)</h3><p class="small muted" style="margin:var(--s-1) 0 0">O <button type="button" class="gloss-term" data-gloss="pncp" aria-expanded="false">PNCP</button> é o portal oficial onde as prefeituras publicam contratações.</p><div id="procs"></div></div>
 <div class="card painel-cards" style="margin-top:var(--s-4)"><h3>Todos os pagamentos</h3><input type="search" id="q" placeholder="Filtrar pela descrição" aria-label="Filtrar pagamentos" style="margin:var(--s-2) 0"><div class="lista-cards" id="pags"></div><button class="chip" id="mais" style="margin-top:var(--s-3)">Ver mais</button></div>
 </div>
 </main>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, MESES, esc, titulo, tituloIa, olhoComItens, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, comDe, resolverOrigem, montarCrumbs, exercicioAtual, anoVista, municipio, goLabel, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
+import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, int, pct, corArea, FAM, FAM_GLOSS, termoGlossario, MESES, esc, titulo, tituloIa, olhoComItens, carregarTitulosIa, dataBR, cartao, metaCard, tipoGasto, dataNum, comAno, comDe, resolverOrigem, montarCrumbs, exercicioAtual, anoVista, municipio, goLabel, montarAnosSegs, notaAnoParcial } from './assets/lib.js';
 
 const origem = resolverOrigem();
 const mun = await boot(origem.nav);
@@ -251,17 +251,19 @@ try {
       const semDisp = c.mods.filter(m => ['dispensa', 'inexigibilidade'].includes(m.cod)).reduce((s, m) => s + m.bruto, 0);
       const med = c.bruto / c.n;
       document.getElementById('facts').innerHTML = [
-        ['De cada R$ 100', 'pagos a empresas', c.blocos.fornecedor ? 'R$ ' + (c.blocos.fornecedor / b.concentracao.brutoFornecedores * 100).toFixed(2).replace('.', ',') : '—'],
+        [termoGlossario('de-cada-100', 'De cada R$ 100'), 'pagos a empresas', c.blocos.fornecedor ? 'R$ ' + (c.blocos.fornecedor / b.concentracao.brutoFornecedores * 100).toFixed(2).replace('.', ',') : '—', true],
         ['Pagamento médio', 'neste fornecedor', brlShort(med)],
         ['Sem disputa', 'do valor recebido', pct(semDisp / c.bruto, 0)],
         ['Maior pagamento', 'neste fornecedor', brlShort(R[0]?.bruto || 0)],
-      ].map(f => '<div class="card"><p class="fact-k">' + esc(f[0]) + '</p><p class="fact-s">' + esc(f[1]) + '</p><b class="fact-v num">' + f[2] + '</b></div>').join('');
+      ].map(f => '<div class="card"><p class="fact-k">' + (f[3] ? f[0] : esc(f[0])) + '</p><p class="fact-s">' + esc(f[1]) + '</p><b class="fact-v num">' + f[2] + '</b></div>').join('');
 
       document.getElementById('modos').innerHTML = c.mods.sort((a, b) => b.bruto - a.bruto).map(m => {
         const f = FAM[m.cod] || { nome: m.cod, txt: '' };
         const pillc = f.disputa === true ? 'ok' : f.disputa === false ? 'alerta' : '';
         const pt = f.disputa === true ? 'com disputa' : f.disputa === false ? 'sem disputa' : '—';
-        return '<div class="modo"><div><b>' + esc(f.nome) + '</b> <span class="pill ' + pillc + '">' + pt +
+        const gId = FAM_GLOSS[m.cod];
+        const rotModo = gId ? termoGlossario(gId, f.nome) : esc(f.nome);
+        return '<div class="modo"><div><b>' + rotModo + '</b> <span class="pill ' + pillc + '">' + pt +
           '</span><div class="small muted">' + esc(f.txt) + '</div></div><div class="num" style="text-align:right;white-space:nowrap"><b>' +
           brlShort(m.bruto) + '</b><div class="small muted">' + pct(m.bruto / c.bruto, 0) + '</div></div></div>';
       }).join('');
@@ -291,12 +293,12 @@ try {
             '<div class="mrow" style="display:flex;justify-content:space-between;gap:var(--s-2);padding:var(--s-1) 0;border-bottom:1px solid var(--line)"><span>' +
             esc(o.municipio) + '</span><b>' + brlShort(o.bruto) + '</b></div>'
           ).join('')
-          : '<p>Não aparece em nenhuma outra prefeitura da ' + esc(RG.rotulo) + ' no recorte do TCE (pago até ' + esc(RG.ate) + ').</p>';
-        document.getElementById('regiaoLead').textContent =
+          : '<p>Não aparece em nenhuma outra prefeitura da ' + esc(RG.rotulo) + ' no recorte do ' + termoGlossario('tce', 'TCE-SP') + ' (pago até ' + esc(RG.ate) + ').</p>';
+        document.getElementById('regiaoLead').innerHTML =
           (rf.nCidades
-            ? 'Recebeu em ' + rf.nCidades + ' outras prefeituras da ' + RG.rotulo + ', no período publicado pelo TCE.'
+            ? 'Recebeu em ' + int(rf.nCidades) + ' outras prefeituras da ' + esc(RG.rotulo) + ', no período publicado pelo ' + termoGlossario('tce', 'TCE-SP') + '.'
             : 'Neste recorte regional, o fornecedor só aparece aqui.') +
-          ' ' + (RG.avisoComparacao || '');
+          ' ' + esc(RG.avisoComparacao || '');
         document.getElementById('regiaoCorpo').innerHTML = lista;
       }
 
@@ -318,7 +320,7 @@ try {
             '</div><div class="small muted">' + esc(q.amparo || '') +
             ' · <a href="' + q.url + '" rel="noopener">abrir no PNCP</a></div></div>';
         }).join('')
-        : '<p class="note warn" style="margin-top:var(--s-2)">Nenhum pagamento desta empresa foi ligado a um processo publicado no PNCP. Isso não quer dizer que o processo não exista: pode estar só no Diário Oficial ou ser anterior a 2021.</p>';
+        : '<p class="note" style="margin-top:var(--s-2)">Nenhum pagamento desta empresa foi ligado a um processo publicado no ' + termoGlossario('pncp', 'PNCP') + '. Isso é comum em contratos anteriores a 2021 ou publicados apenas no ' + termoGlossario('diario-oficial', 'Diário Oficial') + '.</p>';
 
       const pids = new Set(R.map(p => p.id));
       const faixas = (A && A.faixas) || { alta: 70, media: 45 };

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2334445A%22/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glossário</title>
+<meta name="description" content="O que significa cada termo técnico que aparece no portal, em português simples.">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+@layer pages {
+  .gloss-hero{padding:var(--s-5) 0 var(--s-4)}
+  .gloss-hero h1{margin:var(--s-2) 0 var(--s-2)}
+  .gloss-hero .lead{margin:0;max-width:58ch;color:var(--ink2)}
+  .gloss-filtros{display:flex;flex-direction:column;gap:var(--s-3);margin:0 0 var(--s-5)}
+  .gloss-busca{max-width:520px}
+  .gloss-chips{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+  .gloss-status{margin:0;font-size:var(--fs-xs);color:var(--ink3);font-weight:600}
+  .gloss-grupo{margin:0 0 var(--s-6)}
+  .gloss-grupo h2{font-size:var(--fs-md);margin:0 0 var(--s-3);padding-bottom:var(--s-2);border-bottom:1px solid var(--line)}
+  .gloss-lista{display:grid;grid-template-columns:1fr;gap:var(--s-3)}
+  .gloss-card{scroll-margin-top:88px;transition:border-color .2s,box-shadow .2s,background-color .2s}
+  .gloss-card-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s-2);margin-bottom:var(--s-2)}
+  .gloss-card h3{font-size:18px;line-height:1.25;margin:0;color:var(--ink)}
+  .gloss-sigla{flex:none;margin-top:2px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.04em;color:var(--brand);background:var(--brand-2);padding:2px 8px;border-radius:var(--r-pill)}
+  .gloss-curto{margin:0 0 var(--s-2);color:var(--ink);font-size:var(--fs-sm);line-height:1.5}
+  .gloss-detalhe{margin:0;color:var(--ink2);font-size:14px;line-height:1.55}
+  .gloss-card.gloss-alvo{
+    border-color:var(--brand);
+    box-shadow:0 0 0 2px rgba(52,68,90,.18),var(--shadow);
+    background:linear-gradient(0deg,rgba(52,68,90,.04),rgba(52,68,90,.04)),var(--card);
+  }
+  .gloss-vazio{margin:0 0 var(--s-6)}
+  .gloss-vazio h2{font-size:var(--fs-md);margin:0 0 var(--s-2)}
+  .gloss-vazio p{margin:0 0 var(--s-3);color:var(--ink2)}
+  @media(min-width:760px){
+    .gloss-lista{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4)}
+  }
+}
+</style>
+</head>
+<body>
+<main id="main" class="wrap">
+  <nav class="crumbs" aria-label="Caminho"></nav>
+  <header class="gloss-hero">
+    <h1 class="display">Glossário</h1>
+    <p class="lead">O que significa cada termo técnico que aparece no portal, em português simples.</p>
+  </header>
+
+  <div class="gloss-filtros">
+    <div class="gloss-busca">
+      <input type="search" id="qGloss" placeholder="Buscar termo ou sigla (ex.: PNCP, dispensa, TCE)…" aria-label="Filtrar termos do glossário" autocomplete="off">
+    </div>
+    <div class="gloss-chips" id="chipsGloss" role="group" aria-label="Filtrar por grupo"></div>
+    <p class="gloss-status" id="contagemGloss" aria-live="polite"></p>
+  </div>
+
+  <div id="vazioGloss" class="card gloss-vazio" hidden>
+    <h2>Nenhum termo encontrado</h2>
+    <p id="vazioGlossTxt">Não encontrei nenhum termo com esse filtro.</p>
+    <button type="button" class="btn ghost" id="limparGloss">Limpar filtro</button>
+  </div>
+
+  <div id="listaGloss"></div>
+</main>
+
+<script type="module">
+import { boot, tituloPagina, montarCrumbs, GLOSSARIO, GLOSSARIO_GRUPOS, esc } from './assets/lib.js';
+
+await boot(null);
+tituloPagina('Glossário');
+montarCrumbs(document.querySelector('.crumbs'), null, 'Glossário');
+
+const input = document.getElementById('qGloss');
+const chipsEl = document.getElementById('chipsGloss');
+const listaEl = document.getElementById('listaGloss');
+const contagemEl = document.getElementById('contagemGloss');
+const vazioEl = document.getElementById('vazioGloss');
+const vazioTxt = document.getElementById('vazioGlossTxt');
+const limparBtn = document.getElementById('limparGloss');
+
+let grupoAtivo = 'todos';
+let consulta = '';
+
+function norm(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function renderChips() {
+  const todos = [{ id: 'todos', rotulo: 'Todos' }, ...GLOSSARIO_GRUPOS];
+  chipsEl.innerHTML = todos.map(g =>
+    '<button type="button" class="chip" data-grupo="' + esc(g.id) + '" aria-pressed="' + (grupoAtivo === g.id ? 'true' : 'false') + '">' + esc(g.rotulo) + '</button>'
+  ).join('');
+}
+
+function aplicarHash(rolar) {
+  document.querySelectorAll('.gloss-card.gloss-alvo').forEach(el => el.classList.remove('gloss-alvo'));
+  const slug = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim();
+  if (!slug) return;
+  let alvo = document.getElementById(slug);
+  if (!alvo && GLOSSARIO.some(g => g.id === slug)) {
+    grupoAtivo = 'todos';
+    consulta = '';
+    input.value = '';
+    renderChips();
+    renderLista(false);
+    alvo = document.getElementById(slug);
+  }
+  if (alvo) {
+    alvo.classList.add('gloss-alvo');
+    if (rolar) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function renderLista(verificarHash = true) {
+  const q = norm(consulta.trim());
+  const filtrados = GLOSSARIO.filter(item => {
+    if (grupoAtivo !== 'todos' && item.grupo !== grupoAtivo) return false;
+    if (!q) return true;
+    const texto = norm([item.termo, item.sigla, item.curto, item.detalhe, item.id].join(' '));
+    return texto.includes(q);
+  });
+
+  if (!filtrados.length) {
+    listaEl.innerHTML = '';
+    vazioEl.hidden = false;
+    vazioTxt.textContent = consulta.trim()
+      ? 'Não encontrei nenhum termo para “' + consulta.trim() + '”.'
+      : 'Nenhum termo neste grupo.';
+    contagemEl.textContent = '0 termos encontrados';
+    return;
+  }
+
+  vazioEl.hidden = true;
+  contagemEl.textContent = filtrados.length === 1
+    ? '1 termo'
+    : filtrados.length + ' termos';
+
+  const gruposVisiveis = GLOSSARIO_GRUPOS.filter(g => filtrados.some(item => item.grupo === g.id));
+  listaEl.innerHTML = gruposVisiveis.map(g => {
+    const itens = filtrados.filter(item => item.grupo === g.id);
+    return '<section class="gloss-grupo" aria-labelledby="grp-' + esc(g.id) + '">'
+      + '<h2 id="grp-' + esc(g.id) + '">' + esc(g.rotulo) + '</h2>'
+      + '<div class="gloss-lista">'
+      + itens.map(item =>
+        '<article class="card gloss-card" id="' + esc(item.id) + '">'
+        + '<div class="gloss-card-cab">'
+        + '<h3>' + esc(item.termo) + '</h3>'
+        + (item.sigla ? '<span class="gloss-sigla">' + esc(item.sigla) + '</span>' : '')
+        + '</div>'
+        + '<p class="gloss-curto">' + esc(item.curto) + '</p>'
+        + '<p class="gloss-detalhe">' + esc(item.detalhe) + '</p>'
+        + '</article>'
+      ).join('')
+      + '</div></section>';
+  }).join('');
+
+  if (verificarHash) aplicarHash(false);
+}
+
+chipsEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-grupo]');
+  if (!btn) return;
+  grupoAtivo = btn.dataset.grupo;
+  renderChips();
+  renderLista(false);
+});
+
+input.addEventListener('input', () => {
+  consulta = input.value;
+  renderLista(false);
+});
+
+limparBtn.addEventListener('click', () => {
+  grupoAtivo = 'todos';
+  consulta = '';
+  input.value = '';
+  renderChips();
+  renderLista(false);
+  input.focus();
+});
+
+window.addEventListener('hashchange', () => aplicarHash(true));
+
+renderChips();
+renderLista(false);
+aplicarHash(true);
+</script>
+</body></html>

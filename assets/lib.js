@@ -76,6 +76,153 @@ export const FAM = {
   nao_se_aplica:{nome:'Não se aplica', disputa:null, txt:'Pagamentos que não passam por licitação, como salários, impostos, contas e dívidas.'},
   nao_informada:{nome:'Não informada', disputa:null, txt:'O portal da prefeitura não informou a forma de contratação.'}
 };
+
+export const FAM_GLOSS = {
+  pregao_eletronico: 'pregao-eletronico',
+  pregao_presencial: 'pregao-presencial',
+  concorrencia: 'concorrencia',
+  dispensa: 'dispensa',
+  inexigibilidade: 'inexigibilidade',
+};
+
+export const GLOSSARIO_GRUPOS = [
+  { id: 'fontes', rotulo: 'Onde os dados estão' },
+  { id: 'contratacao', rotulo: 'Como a prefeitura contrata' },
+  { id: 'valores', rotulo: 'Como ler os valores' },
+];
+
+export const GLOSSARIO = [
+  {
+    id: 'pncp',
+    termo: 'PNCP — Portal Nacional de Contratações Públicas',
+    sigla: 'PNCP',
+    grupo: 'fontes',
+    curto: 'Portal oficial do governo federal onde prefeituras e órgãos públicos publicam editais, contratos e dispensas de licitação.',
+    detalhe: 'Criado pela Nova Lei de Licitações (Lei 14.133/2021), reúne os documentos das compras públicas em um único endereço. Processos mais antigos ou feitos por regras anteriores podem aparecer só no Diário Oficial do município.',
+  },
+  {
+    id: 'tce',
+    termo: 'TCE-SP — Tribunal de Contas do Estado de São Paulo',
+    sigla: 'TCE-SP',
+    grupo: 'fontes',
+    curto: 'Órgão estadual que fiscaliza os gastos das prefeituras paulistas e publica os pagamentos de cada município.',
+    detalhe: 'Usamos os dados abertos do Tribunal para comparar quanto a prefeitura pagou por um serviço ou produto com o que cidades vizinhas da região pagaram por algo parecido.',
+  },
+  {
+    id: 'diario-oficial',
+    termo: 'Diário Oficial',
+    sigla: '',
+    grupo: 'fontes',
+    curto: 'Publicação oficial onde a prefeitura registra atos, contratos, dispensas e extratos para que tenham validade legal.',
+    detalhe: 'Quando um processo não está no portal nacional (PNCP), o resumo ou a justificativa da contratação costuma sair no Diário Oficial do município ou do Estado.',
+  },
+  {
+    id: 'lai',
+    termo: 'Lei de Acesso à Informação (LAI)',
+    sigla: 'LAI',
+    grupo: 'fontes',
+    curto: 'Lei federal que garante a qualquer cidadão o direito de pedir documentos, contratos e justificativas à prefeitura, sem precisar explicar o motivo.',
+    detalhe: 'A Lei 12.527/2011 obriga o órgão público a responder em até 20 dias (prorrogáveis por mais 10). Com o número do processo, você pode pedir a cópia completa da justificativa e do contrato.',
+  },
+  {
+    id: 'licitacao',
+    termo: 'Licitação',
+    sigla: '',
+    grupo: 'contratacao',
+    curto: 'Processo público em que a prefeitura abre disputa entre empresas para comprar produtos ou contratar serviços pelo melhor preço e condição.',
+    detalhe: 'É a regra geral para compras públicas. A prefeitura publica um edital com o que precisa e as empresas interessadas apresentam propostas. Pregão e concorrência são modalidades de licitação.',
+  },
+  {
+    id: 'pregao-eletronico',
+    termo: FAM.pregao_eletronico.nome,
+    sigla: '',
+    grupo: 'contratacao',
+    curto: FAM.pregao_eletronico.txt,
+    detalhe: 'É a modalidade mais comum para bens e serviços comuns. A disputa acontece pela internet, o que amplia a concorrência entre fornecedores de várias cidades e ajuda a reduzir o preço.',
+  },
+  {
+    id: 'pregao-presencial',
+    termo: FAM.pregao_presencial.nome,
+    sigla: '',
+    grupo: 'contratacao',
+    curto: FAM.pregao_presencial.txt,
+    detalhe: 'Funciona como o pregão eletrônico, mas exige que os representantes das empresas compareçam pessoalmente à sessão. Hoje a lei dá preferência ao formato eletrônico.',
+  },
+  {
+    id: 'concorrencia',
+    termo: FAM.concorrencia.nome,
+    sigla: '',
+    grupo: 'contratacao',
+    curto: FAM.concorrencia.txt,
+    detalhe: 'Modalidade usada para obras, serviços de engenharia e contratos mais complexos. Permite avaliar preço, técnica ou ambos, seguindo critérios publicados no edital.',
+  },
+  {
+    id: 'dispensa',
+    termo: FAM.dispensa.nome,
+    sigla: '',
+    grupo: 'contratacao',
+    curto: FAM.dispensa.txt,
+    detalhe: 'Mesmo sem licitação, a prefeitura precisa registrar o processo, justificar a escolha do fornecedor e mostrar que o preço está dentro do praticado no mercado.',
+  },
+  {
+    id: 'inexigibilidade',
+    termo: FAM.inexigibilidade.nome,
+    sigla: '',
+    grupo: 'contratacao',
+    curto: FAM.inexigibilidade.txt,
+    detalhe: 'Acontece quando só existe um fornecedor possível — por exemplo, patente exclusiva, software específico ou contratação de profissional artístico consagrado. Ainda assim exige justificativa e comprovação de preço.',
+  },
+  {
+    id: 'emergencia',
+    termo: 'Contratação de emergência',
+    sigla: '',
+    grupo: 'contratacao',
+    curto: 'Compra feita sem licitação quando há risco de prejuízo imediato ou paralisação de um serviço essencial.',
+    detalhe: 'É um tipo específico de dispensa de licitação. A lei exige que a contratação dure só o tempo necessário para resolver a urgência e que a prefeitura justifique por que não houve tempo de licitar.',
+  },
+  {
+    id: 'objeto',
+    termo: 'Objeto do contrato e processo',
+    sigla: '',
+    grupo: 'contratacao',
+    curto: 'O objeto descreve o que a prefeitura está comprando; o processo é o número que identifica a pasta oficial daquela contratação.',
+    detalhe: 'Com o número do processo você consegue localizar o contrato no portal nacional (PNCP), no Diário Oficial ou pedir a cópia completa pela Lei de Acesso à Informação.',
+  },
+  {
+    id: 'pagamento-estorno',
+    termo: 'Pagamento e estorno',
+    sigla: '',
+    grupo: 'valores',
+    curto: 'Pagamento é o valor que saiu do caixa da prefeitura; estorno é o lançamento que corrige ou devolve parte desse valor.',
+    detalhe: 'Os totais do portal consideram o valor efetivamente pago no ano. Um único contrato pode gerar vários pagamentos ao longo dos meses, conforme o serviço é entregue.',
+  },
+  {
+    id: 'de-cada-100',
+    termo: 'De cada R$ 100',
+    sigla: '',
+    grupo: 'valores',
+    curto: 'Jeito simples de mostrar a fatia de um gasto dentro do total: equivale à porcentagem sobre o orçamento ou sobre o total pago a empresas.',
+    detalhe: 'Se uma área recebe R$ 28 de cada R$ 100, significa que 28% de todo o dinheiro gasto pela prefeitura naquele ano foi para essa área.',
+  },
+  {
+    id: 'no-holofote',
+    termo: 'No holofote / Merece explicação',
+    sigla: '',
+    grupo: 'valores',
+    curto: 'Indica um pagamento que chamou atenção nos dados e pede uma explicação da prefeitura — não significa irregularidade confirmada.',
+    detalhe: 'Os sinais levam em conta afastamento do histórico, valor acima das cidades vizinhas, concentração sem licitação ou cruzamentos com bases públicas. Cada caso precisa ser checado no processo original.',
+  },
+];
+
+export const GLOSSARIO_POR_ID = Object.fromEntries(GLOSSARIO.map(g => [g.id, g]));
+
+export function termoGlossario(id, rotulo) {
+  const item = GLOSSARIO_POR_ID[id];
+  if (!item) return esc(rotulo || id || '');
+  const texto = rotulo || item.sigla || item.termo;
+  return '<button type="button" class="gloss-term" data-gloss="' + esc(item.id) + '" aria-expanded="false">' + esc(texto) + '</button>';
+}
+
 const MIUDAS_NOME = new Set(['de','da','do','das','dos','e','em','na','no','nas','nos','para','com','a','o','ao','aos','por']);
 const SIGLAS_NOME = {
   ltda:'LTDA', 'ltda.':'LTDA', 's/a':'S/A', 's.a':'S.A.', 's.a.':'S.A.', sa:'S.A.',
@@ -526,6 +673,7 @@ export async function boot(active, opts){
   ligarAno();
   tituloPagina();
   pintarSetas();
+  ligarGlossario();
   return m;
 }
 export const NAV = [
@@ -576,5 +724,113 @@ export function chrome(active, m){
   <nav class="topnav" aria-label="Principal">${NAV.map(n=>`<a href="${comAno(n[1])}" ${ativo && n[0]===ativo?'aria-current="page"':''}>${n[2]}</a>`).join('')}</nav></div></header>
   <div class="disclaimer">${esc(t.disclaimer)} · <a href="${esc(m.portal.url)}" rel="noopener">${esc(m.portal.nome)}</a></div>`);
   document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Atalhos">${NAV.map(n=>`<a href="${comAno(n[1])}" ${ativo && n[0]===ativo?'aria-current="page"':''}>${ICON[n[3]]}<span>${n[2]==='Comparar anos'?'Comparar':n[2]}</span></a>`).join('')}</nav>
-  <footer><div class="wrap">${esc(t.rodape)}</div></footer>`);
+  <footer><div class="wrap footer-wrap"><span>${esc(t.rodape)}</span><a class="footer-link" href="${comAno('glossario.html')}">Glossário</a></div></footer>`);
+}
+
+
+let _glossLigado = false;
+let _glossAtivo = null;
+
+function _posicionarGlossPop(pop, btn) {
+  if (!pop || !btn || pop.hidden) return;
+  const margem = 16;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const maxW = Math.min(340, vw - margem * 2);
+  pop.style.width = maxW + 'px';
+  const br = btn.getBoundingClientRect();
+  const pr = pop.getBoundingClientRect();
+  let left = vw < 640 ? (br.left + br.width / 2 - pr.width / 2) : br.left;
+  left = Math.max(margem, Math.min(left, vw - margem - pr.width));
+  let top = br.bottom + 8;
+  if (top + pr.height > vh - margem && br.top - 8 - pr.height >= margem) {
+    top = br.top - 8 - pr.height;
+  }
+  top = Math.max(margem, Math.min(top, Math.max(margem, vh - margem - pr.height)));
+  pop.style.left = Math.round(left) + 'px';
+  pop.style.top = Math.round(top) + 'px';
+}
+
+export function fecharGlossario(devolverFoco = false) {
+  const pop = document.getElementById('glossPop');
+  if (pop) pop.hidden = true;
+  if (_glossAtivo) {
+    const prev = _glossAtivo;
+    prev.setAttribute('aria-expanded', 'false');
+    prev.removeAttribute('aria-controls');
+    _glossAtivo = null;
+    if (devolverFoco && prev.isConnected) prev.focus();
+  }
+}
+
+function _abrirGlossario(btn) {
+  const id = btn.dataset.gloss || btn.dataset.glossario;
+  const item = GLOSSARIO_POR_ID[id];
+  if (!item) return;
+  if (_glossAtivo === btn) {
+    fecharGlossario(false);
+    return;
+  }
+  fecharGlossario(false);
+  let pop = document.getElementById('glossPop');
+  if (!pop) {
+    pop = document.createElement('div');
+    pop.id = 'glossPop';
+    pop.className = 'gloss-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-labelledby', 'glossPopTit');
+    pop.hidden = true;
+    document.body.appendChild(pop);
+  }
+  const href = comAno('glossario.html') + '#' + encodeURIComponent(item.id);
+  pop.innerHTML =
+    '<div class="gloss-pop-cab">'
+    + '<p class="gloss-pop-tit" id="glossPopTit">' + esc(item.termo) + '</p>'
+    + '<button type="button" class="gloss-pop-fechar" aria-label="Fechar explicação">×</button>'
+    + '</div>'
+    + '<p class="gloss-pop-txt">' + esc(item.curto) + '</p>'
+    + '<a class="gloss-pop-link go" href="' + esc(href) + '">' + goLabel('Ver no glossário') + '</a>';
+  pop.hidden = false;
+  _glossAtivo = btn;
+  btn.setAttribute('aria-expanded', 'true');
+  btn.setAttribute('aria-controls', 'glossPop');
+  _posicionarGlossPop(pop, btn);
+  const fecharBtn = pop.querySelector('.gloss-pop-fechar');
+  if (fecharBtn) fecharBtn.addEventListener('click', () => fecharGlossario(true));
+}
+
+export function ligarGlossario() {
+  if (_glossLigado) return;
+  _glossLigado = true;
+  document.body.addEventListener('click', (e) => {
+    const btn = e.target.closest('button.gloss-term[data-gloss], [data-glossario]');
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      _abrirGlossario(btn);
+      return;
+    }
+    const pop = document.getElementById('glossPop');
+    if (pop && !pop.hidden && !pop.contains(e.target)) {
+      fecharGlossario(false);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && _glossAtivo) {
+      e.preventDefault();
+      fecharGlossario(true);
+    }
+  });
+  window.addEventListener('resize', () => {
+    const pop = document.getElementById('glossPop');
+    if (pop && !pop.hidden && _glossAtivo) _posicionarGlossPop(pop, _glossAtivo);
+  });
+  window.addEventListener('scroll', () => {
+    const pop = document.getElementById('glossPop');
+    if (pop && !pop.hidden && _glossAtivo) {
+      const r = _glossAtivo.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) fecharGlossario(false);
+      else _posicionarGlossPop(pop, _glossAtivo);
+    }
+  }, { passive: true });
 }
