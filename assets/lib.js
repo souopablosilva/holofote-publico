@@ -366,6 +366,38 @@ export function nItensDaDesc(desc){
   for (const m of String(desc || '').matchAll(/\(\+(\d+) itens?\)/g)) extra += Number(m[1]);
   return segmentos.length + extra;
 }
+const _LIMITE_COLUNA_PORTAL = 120;
+const _FIM_DE_FRASE = '.!?)';
+const _FIM_ABERTO = ';,:-/(';
+const _CONECTIVOS = new Set(['a','ao','aos','as','com','da','das','de','do','dos','e','em','na','nas','no','nos','o','os','ou','para','por','que','sem']);
+export const AVISO_TRUNCADO = 'Texto publicado incompleto no portal da prefeitura (limite de ' + _LIMITE_COLUNA_PORTAL + ' caracteres por item).';
+/** O portal grava no máximo 120 caracteres por item: True quando o item parece cortado ali. Espelha pipeline/descricao.py. */
+export function itemTruncado(item){
+  const texto = String(item || '').trim();
+  const n = Array.from(texto).length;
+  if (n < 115 || n > _LIMITE_COLUNA_PORTAL || texto.endsWith('...')) return false;
+  const ultimo = texto.slice(-1);
+  if (_FIM_DE_FRASE.includes(ultimo)) return false;
+  if (n >= 118) return true;
+  if (_FIM_ABERTO.includes(ultimo)) return true;
+  const palavra = texto.match(/(\p{L}+)[^\p{L}\p{N}_]*$/u);
+  return !!palavra && _CONECTIVOS.has(palavra[1].toLowerCase());
+}
+/** Texto do item cortado, terminado em "…". */
+export function fecharComReticencias(item){
+  return String(item || '').trim().replace(/[\s;,:\-/(]+$/, '') + '…';
+}
+/** Objeto do PNCP vem em CAIXA ALTA: vira frase comum e mantém o nome do município. Espelha objeto_legivel. */
+export function objetoLegivel(texto){
+  let t = String(texto || '').replace(/\s+/g, ' ').trim();
+  const letras = Array.from(t).filter(c => c.toLowerCase() !== c.toUpperCase());
+  if (letras.length && letras.filter(c => c === c.toUpperCase()).length / letras.length < 0.7) return t;
+  t = t.toLowerCase();
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  t = t.replace(/([.!?]\s+)(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+  return t.replace(/\b((?:munic[ií]pio|cidade|prefeitura)\s+d[eao]s?\s+)(\p{L}[^\s,.;:]*(?:\s+d[eao]s?\s+\p{L}[^\s,.;:]*)*)/gu,
+    (_, pre, nome) => pre + nome.split(' ').map(p => ['de','da','do','das','dos'].includes(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)).join(' '));
+}
 /** "· N itens" no fim do eyebrow do card quando o pagamento é um conjunto. */
 export function olhoComItens(olho, desc){
   const n = nItensDaDesc(desc);

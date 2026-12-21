@@ -12,12 +12,21 @@ import re
 from pathlib import Path
 
 from .alertas import CAMADA_ROTULO
+from .descricao import (
+    AVISO_TRUNCADO,
+    ROTULO_OBJETO_PNCP,
+    fechar_com_reticencias,
+    item_truncado,
+    itens_da_descricao,
+    objeto_legivel,
+)
 from .lai import PRAZO, data_br, pedido, reais, resumo_og
 from .numeros import formatar_doc
 from .status_alertas import ROTULOS, caminho_municipio, gravar_site, ler
 from .tipogasto import tipo_gasto
 from .titulos import (
     fonte_cadastro,
+    n_itens_da_desc,
     olho_com_itens,
     paragrafos_porque,
     titulo_do_gasto,
@@ -141,24 +150,60 @@ def descricao_portal(pag, alerta, pncp=None):
     return base if len(base) >= len(completa) else completa
 
 
-def html_descricao_portal(desc):
-    """Prévia de ~3 linhas; o botão abre o texto inteiro ou volta a 'Ver menos'."""
+def html_descricao_portal(desc, do_pncp=False):
+    """Descrição do portal: lista limpa quando reúne itens, 'Ver descrição completa' só em texto longo.
+
+    Item cortado na fonte fecha com '…' e ganha um aviso; do_pncp diz que o texto já é o do PNCP.
+    """
     if not desc:
         return '<p class="small muted">Descrição no portal: sem descrição.</p>'
-    if len(desc) <= _LIMITE_DESC_CURTA:
-        return (
-            '<div class="desc-portal">'
-            '<p class="small muted">Descrição no portal</p>'
-            f'<p class="small desc-texto">{_e(desc)}</p>'
-            "</div>"
+    cabeca = '<div class="desc-portal"><p class="small muted">Descrição no portal</p>'
+    aviso = f'<p class="small muted desc-aviso">{_e(AVISO_TRUNCADO)}</p>'
+    if n_itens_da_desc(desc) > 1:
+        itens, extra = itens_da_descricao(desc)
+        cortou = False
+        lis = []
+        for item in itens:
+            corte = not do_pncp and item_truncado(item)
+            cortou = cortou or corte
+            lis.append(f"<li>{_e(fechar_com_reticencias(item) if corte else item)}</li>")
+        mais = (
+            f'<p class="small muted desc-mais">e mais {extra} itens</p>' if extra else ""
         )
-    return (
-        '<div class="desc-portal">'
-        '<p class="small muted">Descrição no portal</p>'
-        f'<p class="small desc-texto">{_e(desc)}</p>'
+        return (
+            f'{cabeca}<ul class="small desc-itens">{"".join(lis)}</ul>{mais}'
+            f'{aviso if cortou else ""}</div>'
+        )
+    cortou = not do_pncp and item_truncado(desc)
+    texto = fechar_com_reticencias(desc) if cortou else desc
+    botao = (
         '<button type="button" class="desc-toggle" aria-expanded="false">'
         "Ver descrição completa"
         "</button>"
+        if len(texto) > _LIMITE_DESC_CURTA
+        else ""
+    )
+    return (
+        f'{cabeca}<p class="small desc-texto">{_e(texto)}</p>'
+        f'{aviso if cortou else ""}{botao}</div>'
+    )
+
+
+def objeto_pncp_do_pagamento(pag, alerta, pncp):
+    """Objeto do processo ligado no PNCP para este pagamento, ou vazio."""
+    pid = str((alerta or {}).get("pagamento_id") or (pag or {}).get("id") or "")
+    return (pncp or {}).get(pid) or ""
+
+
+def html_objeto_pncp(objeto, desc_mostrada):
+    """Bloco 'Objeto completo no contrato (PNCP)'; vazio se não há objeto ou já é o texto da descrição."""
+    objeto = re.sub(r"\s+", " ", objeto or "").strip()
+    if not objeto or objeto == re.sub(r"\s+", " ", desc_mostrada or "").strip():
+        return ""
+    return (
+        '<div class="objeto-pncp">'
+        f'<p class="small muted">{_e(ROTULO_OBJETO_PNCP)}</p>'
+        f'<p class="objeto-texto">{_e(objeto_legivel(objeto))}</p>'
         "</div>"
     )
 
@@ -618,7 +663,10 @@ def render_alerta(alerta, ctx):
 
     porques = paragrafos_porque(alerta, pag, titulo, grupo)
     porque_html = "".join(f"<p>{_e(p)}</p>" for p in porques)
-    desc_html = html_descricao_portal(desc_original)
+    objeto_pncp = objeto_pncp_do_pagamento(pag, alerta, ctx.get("pncp"))
+    desc_html = html_descricao_portal(
+        desc_original, do_pncp=bool(objeto_pncp) and objeto_pncp == desc_original
+    ) + html_objeto_pncp(objeto_pncp, desc_original)
 
     status_bloco = ""
     if mostra_status:
