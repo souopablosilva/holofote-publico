@@ -10,7 +10,8 @@
 .hero h1{font-size:clamp(var(--fs-md),7.2vw,var(--fs-lg));line-height:1.1}
 .hero .tot{font-family:var(--display);font-weight:700;letter-spacing:-.03em;color:var(--brand)}
 .hero p{margin:var(--s-1) 0 0;color:var(--ink2)}
-.hero .acts{display:flex;gap:var(--s-2);flex-wrap:nowrap;margin-top:var(--s-3)}
+.hero #lead{margin-top:var(--s-3)}
+.hero .acts{display:flex;gap:var(--s-2);flex-wrap:nowrap;margin-top:var(--s-5)}
 .hero .acts .btn{min-height:44px;padding:0 var(--s-3);font-size:var(--fs-sm);white-space:nowrap}
 @media(min-width:481px){.hero .acts{flex-wrap:wrap}.hero .acts .btn{padding:0 var(--s-4)}}
 .dest{padding:var(--s-3)}
@@ -75,7 +76,10 @@ section.blk{padding:var(--s-6) 0 var(--s-1)}
 .mrow b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .steps ol{margin:var(--s-2) 0 var(--s-3);padding-left:var(--s-4);color:var(--ink2)}
 .steps li{margin:var(--s-1) 0}
+#novosLinha{margin-top:var(--s-5);padding-top:var(--s-4);border-top:1px solid var(--line);display:grid;gap:var(--s-2);justify-items:start}
 #novosLinha .nl{display:block}
+#novosLinha .meta{font-size:var(--fs-xs);line-height:1.4;color:var(--ink3)}
+#novosLinha .meta b{font-weight:600;color:var(--ink2)}
 </style></head><body>
 <main id="main" class="wrap">
  <div class="top1">
@@ -150,8 +154,8 @@ const iaOn = ((mun.ia && mun.ia.habilitada !== false) && (titulosDoc.habilitada 
 const mapaTitulos = titulosDoc.por_pagamento || titulosDoc;
 const nNovos = (novosDoc.ids || []).length;
 const quandoNovos = novosDoc.rotulo || mun.sinc || '';
-const linha = (html) => '<span class="nl">'+html+'</span>';
-const atualizadoEm = linha('Atualizado em <b>'+esc(quandoNovos)+'</b>');
+const linha = (html, cls) => '<span class="nl'+(cls ? ' '+cls : '')+'">'+html+'</span>';
+const atualizadoEm = linha('Atualizado em <b>'+esc(quandoNovos)+'</b>', 'meta');
 document.getElementById('novosLinha').innerHTML = anoVista === exercicioAtual
   ? atualizadoEm + linha(nNovos === 0
     ? 'Nenhum gasto novo no holofote esta semana.'
