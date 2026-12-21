@@ -15,6 +15,7 @@ PAGINAS = [
     "busca.html",
     "atencao.html",
     "tendencia.html",
+    "glossario.html",
 ]
 
 

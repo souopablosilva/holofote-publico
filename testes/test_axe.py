@@ -59,6 +59,7 @@ class AxeWcagAa(unittest.TestCase):
             ("/gastos/163153.html", "gasto"),
             ("/busca.html", "busca"),
             ("/tendencia.html", "tendencia"),
+            ("/glossario.html", "glossario"),
         ]
 
     def _rodar_axe(self, page):

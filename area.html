@@ -43,7 +43,7 @@
 <div class="sheet-bg" id="sbg"></div><aside class="sheet" id="sheet" aria-label="Pagamentos"><div class="grab"></div><button class="chip" id="fecha" style="float:right">Fechar</button><div id="sheetBody"></div></aside>
 <script src="vendor/echarts.min.js"></script>
 <script type="module">
-import { boot, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, tituloIa, olhoComItens, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, municipio, anoVista, exercicioAtual, montarAnosSegs, notaAnoParcial, comAno, comDe, resolverOrigem, montarCrumbs } from './assets/lib.js';
+import { boot, termoGlossario, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, frase, tituloIa, olhoComItens, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, municipio, anoVista, exercicioAtual, montarAnosSegs, notaAnoParcial, comAno, comDe, resolverOrigem, montarCrumbs } from './assets/lib.js';
 const origem = resolverOrigem();
 await boot(origem.nav);
 montarCrumbs(document.querySelector('.crumbs'), origem, '', 'cNome');
@@ -71,7 +71,7 @@ const ra = RG && RG.habilitada && RG.porArea ? RG.porArea[slug] : null;
 if(ra && ra.n && anoVista === exercicioAtual){
   document.getElementById('regiaoCard').hidden = false;
   document.getElementById('regiaoTit').textContent = 'Como '+RG.municipio+' se compara';
-  document.getElementById('regiaoTxt').textContent = ra.n+' pagamentos desta área têm um objeto parecido na '+RG.rotulo+' (TCE, até '+RG.ate+'). '+(ra.acima?ra.acima+' ficam acima da faixa das vizinhas.':'Nenhum ficou acima da faixa das vizinhas.')+(ra.acimaUnidade?' '+ra.acimaUnidade+' têm preço por unidade acima da região.':'')+' '+(RG.avisoComparacao||'');
+  document.getElementById('regiaoTxt').innerHTML = int(ra.n)+' pagamentos desta área têm um objeto parecido na '+esc(RG.rotulo)+' ('+termoGlossario('tce','TCE-SP')+', até '+esc(RG.ate)+'). '+(ra.acima?int(ra.acima)+' ficam acima da faixa das vizinhas.':'Nenhum ficou acima da faixa das vizinhas.')+(ra.acimaUnidade?' '+int(ra.acimaUnidade)+' têm preço por unidade acima da região.':'')+' '+esc(RG.avisoComparacao||'');
 }
 const rows0=P.filter(p=>p.areaSlug===slug&&p.bucket!=='extra');
 document.getElementById('cNome').textContent=A.nome; document.getElementById('nome').textContent=A.nome; document.getElementById('desc').textContent=DESC[slug]||'';
