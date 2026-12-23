@@ -35,6 +35,7 @@
   </div>
   <div class="card" id="mesesCard" style="margin-top:var(--s-4)"><h3>Mês a mês</h3><p class="small muted" style="margin:var(--s-1) 0 0">Toque num mês para filtrar o mapa. Dezembro vai até o dia 10.</p><div id="meses"></div></div>
 </div>
+<p class="atalho-assumidos" id="atalhoAssumidos" style="margin:var(--s-4) 0 0;display:flex;flex-direction:column;align-items:flex-start"><a class="go" href="assumidos.html?de=explorar">Ver gastos assumidos</a><span class="small muted atalho-nota">Quanto do que foi pago já estava assumido por lei ou contrato</span></p>
 <div id="v-sankey" hidden>
   <div class="card"><h3>De onde veio → em que área → para quem</h3><p class="small muted">Fonte do recurso informada em cada pagamento. Passe o dedo ou o mouse nas faixas.</p><div id="sankey"></div></div>
 </div>
@@ -44,6 +45,7 @@
 <script type="module">
 import { textoSobre, boot, tituloPagina, load, pagamentos, qs, brlExtenso, brl, brlShort, brlInt, int, pct, corArea, DESC, TIPO, MESES, MESES_LONGO, esc, titulo, tituloIa, olhoComItens, carregarTitulosIa, cartao, metaCard, tipoGasto, dataNum, montarAnosSegs, atualizarHrefsAnos, comAno, comDe, goLabel, municipio } from './assets/lib.js';
 const mun = await boot('explorar');
+document.querySelector('#atalhoAssumidos a').href = comAno('assumidos.html?de=explorar');
 tituloPagina('Explorar');
 montarAnosSegs('#anosHost', mun, { clearMes: false });
 const [b, P, titulos] = await Promise.all([load('base'), pagamentos(), carregarTitulosIa()]);

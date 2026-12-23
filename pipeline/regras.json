@@ -39,5 +39,129 @@
       ["Obras", ["demoli", "construc", "reforma", "manutenc", "conserva", "revitaliz"]],
       ["Transporte", ["transporte coletivo", "transporte escolar"]]
     ]
+  },
+  "assumidos": {
+    "schemaVersion": 1,
+    "faixas": [
+      {
+        "id": "obrigatorio",
+        "rotulo": "Obrigatório por lei",
+        "grupos": [
+          {
+            "id": "pessoal",
+            "rotulo": "Pessoal e encargos",
+            "prefixos": [
+              "3.1"
+            ]
+          },
+          {
+            "id": "divida",
+            "rotulo": "Dívida pública (juros e principal)",
+            "prefixos": [
+              "3.2",
+              "4.6"
+            ]
+          },
+          {
+            "id": "sentencas",
+            "rotulo": "Sentenças judiciais fora da folha",
+            "codigos": [
+              "3.3.71.91",
+              "3.3.90.91",
+              "4.4.90.91"
+            ]
+          },
+          {
+            "id": "tributos",
+            "rotulo": "Obrigações tributárias e contributivas",
+            "codigos": [
+              "3.3.90.47"
+            ]
+          },
+          {
+            "id": "deficit",
+            "rotulo": "Aporte ao déficit atuarial da previdência",
+            "codigos": [
+              "3.3.91.97"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "servicos",
+        "rotulo": "Serviços, compras e manutenção",
+        "resto": "3.3",
+        "grupos": [
+          {
+            "id": "alimentacao",
+            "rotulo": "Auxílio-alimentação",
+            "codigos": [
+              "3.3.90.46"
+            ],
+            "opcional": true
+          },
+          {
+            "id": "terceirizada",
+            "rotulo": "Mão de obra terceirizada",
+            "codigos": [
+              "3.3.90.34"
+            ],
+            "opcional": true
+          }
+        ]
+      },
+      {
+        "id": "investimentos",
+        "rotulo": "Investimentos",
+        "prefixos": [
+          "4.4"
+        ]
+      }
+    ],
+    "semNatureza": "servicos",
+    "duodecimo": {
+      "padroesDescricao": [
+        "duodecimo"
+      ]
+    },
+    "carimbadas": [
+      {
+        "id": "educacao",
+        "rotulo": "Educação",
+        "tipo": "area",
+        "slug": "educacao"
+      },
+      {
+        "id": "saude",
+        "rotulo": "Saúde",
+        "tipo": "area",
+        "slug": "saude"
+      },
+      {
+        "id": "fundeb",
+        "rotulo": "Fundeb",
+        "tipo": "fonte",
+        "contem": [
+          "fundeb"
+        ]
+      },
+      {
+        "id": "royalties",
+        "rotulo": "Royalties de petróleo e gás",
+        "tipo": "fonte",
+        "contem": [
+          "royalties"
+        ]
+      },
+      {
+        "id": "cip",
+        "rotulo": "CIP, iluminação pública",
+        "tipo": "fonte",
+        "comecaCom": [
+          "cip ",
+          "cip-"
+        ]
+      }
+    ]
   }
 }

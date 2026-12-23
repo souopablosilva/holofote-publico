@@ -86,7 +86,7 @@ class GlossarioEPopovers(unittest.TestCase):
 
             # Filtro por grupo
             page.locator("#chipsGloss button[data-grupo='fontes']").click()
-            self.assertEqual(page.locator(".gloss-card").count(), 4)
+            self.assertEqual(page.locator(".gloss-card").count(), 7)  # 4 originais + Fundeb, CIP e royalties
 
             # Volta para Todos e busca por PNCP
             page.locator("#chipsGloss button[data-grupo='todos']").click()
