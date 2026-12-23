@@ -99,13 +99,11 @@ class SeriePublicada(unittest.TestCase):
         self.assertEqual([r["ano"] for r in serie["receitas"]], cfg["exercicios"])
         esperado = cfg["esperado"]["receitas"]
         gastos = {t["ano"]: t for t in serie["totais"]}
+        erros = erros_receitas(serie["receitas"], cfg)
+        self.assertEqual(erros, [], "\n".join(erros))
         for rec in serie["receitas"]:
             bloco = esperado[str(rec["ano"])]
             self.assertTrue(rec["disponivel"])
-            self.assertEqual(rec["arrecadado"], bloco["arrecadado_centavos"])
-            self.assertEqual(rec["previsto"], bloco["previsto_centavos"])
-            self.assertEqual(rec["inicio"], bloco["inicio"])
-            self.assertEqual(rec["fim"], bloco["fim"])
             self.assertEqual(rec["fonte"], bloco["fonte"])
         linha_2026 = next(c for c in serie["comparativo"] if c["ano"] == 2026)
         self.assertTrue(linha_2026["parcial"])
@@ -239,3 +237,44 @@ class TelaComparativo(unittest.TestCase):
             self.assertLessEqual(overflow, 1)
         finally:
             page.close()
+
+
+class ReceitaAnoAberto(unittest.TestCase):
+    CFG = {
+        "exercicio": 2026,
+        "esperado": {"receitas": {
+            "2025": {"arrecadado_centavos": 1000, "previsto_centavos": 1200, "inicio": 20250101, "fim": 20251231},
+            "2026": {"arrecadado_centavos": 800, "previsto_centavos": 1500, "inicio": 20260102, "fim": 20261217},
+        }},
+    }
+
+    @staticmethod
+    def _rec(ano, arrecadado, previsto, inicio, fim):
+        return {"ano": ano, "disponivel": True, "arrecadado": arrecadado, "previsto": previsto,
+                "inicio": inicio, "fim": fim}
+
+    def _base(self):
+        return [self._rec(2025, 1000, 1200, 20250101, 20251231), self._rec(2026, 800, 1500, 20260102, 20261217)]
+
+    def test_aberto_igual_e_crescimento_passam(self):
+        self.assertEqual(erros_receitas(self._base(), self.CFG), [])
+        cresceu = self._base()
+        cresceu[1].update(arrecadado=900, fim=20261223)
+        self.assertEqual(erros_receitas(cresceu, self.CFG), [])
+
+    def test_aberto_regressao_falha(self):
+        caiu = self._base()
+        caiu[1].update(arrecadado=700, fim=20261210)
+        erros = erros_receitas(caiu, self.CFG)
+        self.assertIn("2026 arrecadado: 700 (mínimo 800)", erros)
+        self.assertIn("2026 receita fim: 20261210 (mínimo 20261217)", erros)
+
+    def test_aberto_previsto_continua_exato(self):
+        mudou = self._base()
+        mudou[1]["previsto"] = 1600
+        self.assertEqual(erros_receitas(mudou, self.CFG), ["2026 previsto: 1600 (esperado 1500)"])
+
+    def test_fechado_continua_exato(self):
+        mudou = self._base()
+        mudou[0]["arrecadado"] = 1100
+        self.assertEqual(erros_receitas(mudou, self.CFG), ["2025 arrecadado: 1100 (esperado 1000)"])

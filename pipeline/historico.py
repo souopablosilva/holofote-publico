@@ -109,29 +109,61 @@ def _parcial(fim, ano, exercicio):
     return dia.month < 12 or dia.day < ultimo
 
 
+def ano_aberto(cfg, ano):
+    """Ano ainda aberto: o `exercicio` da config, que a atualização semanal rebusca.
+
+    Continua aberto mesmo depois de 31/12, até alguém fechar o ano na config
+    (mover o bloco para `esperado.anos` e avançar `exercicio`). Os outros anos
+    são fechados e conferem exato.
+    """
+    if cfg.get("exercicio") is None:
+        return False
+    return int(ano) == int(cfg["exercicio"])
+
+
+# (campo no esperado, chave em totais_de, nome na frase, regra no ano aberto)
+_CAMPOS = (
+    ("pagamentos", "n", "pagamentos", ">="),
+    ("orcamentario_centavos", "orc", "orçamentário", ">="),
+    ("extraorcamentario_centavos", "extra", "extraorçamentário", ">="),
+    ("inicio", "inicio", "início", "<="),
+    ("fim", "fim", "fim", ">="),
+    ("seguranca_centavos", "seguranca", "segurança pública", ">="),
+)
+
+
+def conferir(rotulo, nome, atual, esperado, regra="=="):
+    """Frase quando o valor não confere, ou None. "==" exato; ">=" não pode cair; "<=" não pode subir."""
+    if regra == ">=" and atual is not None and atual >= esperado:
+        return None
+    if regra == "<=" and atual is not None and 0 < atual <= esperado:
+        return None
+    if regra == "==" and atual == esperado:
+        return None
+    palavra = {"==": "esperado", ">=": "mínimo", "<=": "máximo"}[regra]
+    return f"{rotulo} {nome}: {atual} ({palavra} {esperado})"
+
+
 def erros_do_ano(pagamentos, cfg, ano):
-    """Frases. Lista vazia: o ano bate com o esperado, ou o ano não tem esperado."""
+    """Frases. Lista vazia: o ano bate com o esperado, ou o ano não tem esperado.
+
+    Ano fechado confere exato. O ano aberto aceita crescer: contagem, valores e
+    data final iguais ou maiores que o declarado; data inicial igual ou anterior.
+    Rodar de novo com os mesmos dados passa.
+    """
     esp = _bloco_esperado(cfg, ano)
     if not esp:
         return []
     tot = totais_de(pagamentos)
-    rotulo = str(ano)
+    tot["seguranca"] = tot["areas"].get("seguranca-publica")
+    aberto = ano_aberto(cfg, ano)
     erros = []
-    if "pagamentos" in esp and tot["n"] != esp["pagamentos"]:
-        erros.append(f"{rotulo} pagamentos: {tot['n']} (esperado {esp['pagamentos']})")
-    if "orcamentario_centavos" in esp and tot["orc"] != esp["orcamentario_centavos"]:
-        erros.append(f"{rotulo} orçamentário: {tot['orc']} (esperado {esp['orcamentario_centavos']})")
-    if "extraorcamentario_centavos" in esp and tot["extra"] != esp["extraorcamentario_centavos"]:
-        erros.append(f"{rotulo} extraorçamentário: {tot['extra']} (esperado {esp['extraorcamentario_centavos']})")
-    if "inicio" in esp and tot["inicio"] != esp["inicio"]:
-        erros.append(f"{rotulo} início: {tot['inicio']} (esperado {esp['inicio']})")
-    if "fim" in esp and tot["fim"] != esp["fim"]:
-        erros.append(f"{rotulo} fim: {tot['fim']} (esperado {esp['fim']})")
-    if "seguranca_centavos" in esp and tot["areas"].get("seguranca-publica") != esp["seguranca_centavos"]:
-        erros.append(
-            f"{rotulo} segurança pública: {tot['areas'].get('seguranca-publica')} "
-            f"(esperado {esp['seguranca_centavos']})"
-        )
+    for campo, chave, nome, regra in _CAMPOS:
+        if campo not in esp:
+            continue
+        erro = conferir(str(ano), nome, tot[chave], esp[campo], regra if aberto else "==")
+        if erro:
+            erros.append(erro)
     return erros
 
 
