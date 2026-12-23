@@ -113,10 +113,17 @@ def comparativo_de(totais, receitas):
 
 
 def erros_receitas(receitas, cfg):
-    """Frases. Lista vazia: bate com esperado.receitas, ou a config não pede conferência."""
+    """Frases. Lista vazia: bate com esperado.receitas, ou a config não pede conferência.
+
+    Mesma regra dos pagamentos: ano fechado exato; ano aberto (`exercicio`) pode
+    crescer no arrecadado e na data final, e a data inicial pode só ficar igual
+    ou anterior. O previsto confere exato em todos os anos.
+    """
     esperado = ((cfg.get("esperado") or {}).get("receitas") or {})
     if not esperado:
         return []
+    from .historico import ano_aberto, conferir
+
     por = {int(r["ano"]): r for r in receitas or []}
     erros = []
     for chave, bloco in esperado.items():
@@ -125,18 +132,19 @@ def erros_receitas(receitas, cfg):
         if not rec or not rec.get("disponivel"):
             erros.append(f"{ano} receita: visão ausente (esperado arrecadação)")
             continue
-        if "arrecadado_centavos" in bloco and rec["arrecadado"] != bloco["arrecadado_centavos"]:
-            erros.append(
-                f"{ano} arrecadado: {rec['arrecadado']} (esperado {bloco['arrecadado_centavos']})"
-            )
-        if "previsto_centavos" in bloco and rec["previsto"] != bloco["previsto_centavos"]:
-            erros.append(
-                f"{ano} previsto: {rec['previsto']} (esperado {bloco['previsto_centavos']})"
-            )
-        if "inicio" in bloco and rec["inicio"] != bloco["inicio"]:
-            erros.append(f"{ano} receita início: {rec['inicio']} (esperado {bloco['inicio']})")
-        if "fim" in bloco and rec["fim"] != bloco["fim"]:
-            erros.append(f"{ano} receita fim: {rec['fim']} (esperado {bloco['fim']})")
+        aberto = ano_aberto(cfg, ano)
+        regras = (
+            ("arrecadado_centavos", "arrecadado", "arrecadado", ">=" if aberto else "=="),
+            ("previsto_centavos", "previsto", "previsto", "=="),
+            ("inicio", "inicio", "receita início", "<=" if aberto else "=="),
+            ("fim", "fim", "receita fim", ">=" if aberto else "=="),
+        )
+        for campo, chave_rec, nome, regra in regras:
+            if campo not in bloco:
+                continue
+            erro = conferir(str(ano), nome, rec[chave_rec], bloco[campo], regra)
+            if erro:
+                erros.append(erro)
     return erros
 
 

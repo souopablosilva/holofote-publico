@@ -198,3 +198,148 @@ class Semana(unittest.TestCase):
         self.assertIn("ONDEFOI_SO_EXERCICIO", texto)
         self.assertIn('ONDEFOI_SO_EXERCICIO: "1"', texto)
         self.assertNotIn("git push origin main", texto)
+
+
+def _pag(ano, data, bruto, bucket="fornecedor", area_slug="administracao"):
+    return pagamento(ano=ano, data=data, bruto=bruto, bucket=bucket, area_slug=area_slug)
+
+
+# Ano aberto 2026 congelado em 10/12; anos fechados 2025.
+CFG_ANOS = {
+    "exercicio": 2026,
+    "esperado": {
+        "pagamentos": 3,
+        "orcamentario_centavos": 2000,
+        "extraorcamentario_centavos": 500,
+        "inicio": 20260102,
+        "fim": 20261210,
+        "seguranca_centavos": 1000,
+        "anos": {
+            "2025": {
+                "pagamentos": 2,
+                "orcamentario_centavos": 2000,
+                "extraorcamentario_centavos": 0,
+                "inicio": 20250102,
+                "fim": 20251231,
+                "seguranca_centavos": 700,
+            }
+        },
+    },
+}
+
+ABERTO_IGUAL = [
+    _pag(2026, 20260102, 1000),
+    _pag(2026, 20260601, 1000, area_slug="seguranca-publica"),
+    _pag(2026, 20261210, 500, bucket="extra"),
+]
+ABERTO_CRESCEU = ABERTO_IGUAL + [
+    _pag(2026, 20261217, 800),
+    _pag(2026, 20261215, 300, area_slug="seguranca-publica"),
+]
+FECHADO_IGUAL = [
+    _pag(2025, 20250102, 1300),
+    _pag(2025, 20251231, 700, area_slug="seguranca-publica"),
+]
+
+
+class AnoAbertoEFechado(unittest.TestCase):
+    def test_ano_fechado_igual_passa(self):
+        self.assertEqual(erros_do_ano(FECHADO_IGUAL, CFG_ANOS, 2025), [])
+
+    def test_ano_fechado_com_divergencia_falha(self):
+        cresceu = FECHADO_IGUAL + [_pag(2025, 20251231, 10)]
+        erros = erros_do_ano(cresceu, CFG_ANOS, 2025)
+        self.assertIn("2025 pagamentos: 3 (esperado 2)", erros)
+        self.assertIn("2025 orçamentário: 2010 (esperado 2000)", erros)
+        menor = FECHADO_IGUAL[:1]
+        self.assertTrue(any("2025 pagamentos: 1 (esperado 2)" == e for e in erros_do_ano(menor, CFG_ANOS, 2025)))
+
+    def test_ano_aberto_igual_reexecucao_passa(self):
+        self.assertEqual(erros_do_ano(ABERTO_IGUAL, CFG_ANOS, 2026), [])
+
+    def test_ano_aberto_com_crescimento_passa(self):
+        self.assertEqual(erros_do_ano(ABERTO_CRESCEU, CFG_ANOS, 2026), [])
+
+    def test_ano_aberto_ate_31_12_continua_aberto(self):
+        fim_do_ano = ABERTO_CRESCEU + [_pag(2026, 20261231, 50)]
+        self.assertEqual(erros_do_ano(fim_do_ano, CFG_ANOS, 2026), [])
+
+    def test_ano_aberto_com_inicio_anterior_passa(self):
+        antes = [_pag(2026, 20260101, 10)] + ABERTO_IGUAL
+        self.assertEqual(erros_do_ano(antes, CFG_ANOS, 2026), [])
+
+    def test_ano_aberto_sem_pagamento_novo_na_semana_passa(self):
+        # Semana sem pagamento novo: mesmos totais e mesma data final.
+        self.assertEqual(erros_do_ano(list(ABERTO_IGUAL), CFG_ANOS, 2026), [])
+
+    def test_ano_aberto_com_menos_pagamentos_falha(self):
+        erros = erros_do_ano(ABERTO_IGUAL[:2], CFG_ANOS, 2026)
+        self.assertIn("2026 pagamentos: 2 (mínimo 3)", erros)
+
+    def test_ano_aberto_com_orcamentario_menor_falha(self):
+        menor = [_pag(2026, 20260102, 900), ABERTO_IGUAL[1], ABERTO_IGUAL[2]]
+        self.assertIn("2026 orçamentário: 1900 (mínimo 2000)", erros_do_ano(menor, CFG_ANOS, 2026))
+
+    def test_ano_aberto_com_extra_menor_falha(self):
+        menor = [ABERTO_IGUAL[0], ABERTO_IGUAL[1], _pag(2026, 20261210, 400, bucket="extra")]
+        self.assertIn("2026 extraorçamentário: 400 (mínimo 500)", erros_do_ano(menor, CFG_ANOS, 2026))
+
+    def test_ano_aberto_com_fim_anterior_falha(self):
+        antes = [ABERTO_IGUAL[0], ABERTO_IGUAL[1], _pag(2026, 20261205, 500, bucket="extra")]
+        self.assertIn("2026 fim: 20261205 (mínimo 20261210)", erros_do_ano(antes, CFG_ANOS, 2026))
+
+    def test_ano_aberto_com_inicio_posterior_falha(self):
+        depois = [_pag(2026, 20260105, 1000), ABERTO_IGUAL[1], ABERTO_IGUAL[2]]
+        self.assertIn("2026 início: 20260105 (máximo 20260102)", erros_do_ano(depois, CFG_ANOS, 2026))
+
+    def test_ano_aberto_com_seguranca_menor_falha(self):
+        menor = [ABERTO_IGUAL[0], _pag(2026, 20260601, 900, area_slug="seguranca-publica"), ABERTO_IGUAL[2]]
+        self.assertIn("2026 segurança pública: 900 (mínimo 1000)", erros_do_ano(menor, CFG_ANOS, 2026))
+
+    def test_ano_aberto_vazio_falha(self):
+        erros = erros_do_ano([], CFG_ANOS, 2026)
+        self.assertTrue(any("2026 pagamentos: 0" in e for e in erros))
+        self.assertTrue(any("2026 início: 0" in e for e in erros))
+        self.assertTrue(any("2026 fim: 0" in e for e in erros))
+
+    def test_virada_de_ano_fecha_o_anterior(self):
+        # Config avançou para 2027: 2026 passa a ser fechado e volta a conferir exato.
+        cfg = json.loads(json.dumps(CFG_ANOS))
+        cfg["exercicio"] = 2027
+        cfg["esperado"]["anos"]["2026"] = {
+            k: v for k, v in cfg["esperado"].items() if k != "anos"
+        }
+        for k in ("pagamentos", "orcamentario_centavos", "extraorcamentario_centavos",
+                  "inicio", "fim", "seguranca_centavos"):
+            cfg["esperado"].pop(k)
+        self.assertEqual(erros_do_ano(ABERTO_IGUAL, cfg, 2026), [])
+        erros = erros_do_ano(ABERTO_CRESCEU, cfg, 2026)
+        self.assertIn("2026 pagamentos: 5 (esperado 3)", erros)
+
+    def test_ano_sem_esperado_nao_confere(self):
+        self.assertEqual(erros_do_ano([_pag(2024, 20240102, 1)], CFG_ANOS, 2024), [])
+
+    def test_campo_ausente_no_esperado_nao_confere(self):
+        cfg = json.loads(json.dumps(CFG_ANOS))
+        del cfg["esperado"]["seguranca_centavos"]
+        sem_seguranca = [ABERTO_IGUAL[0], _pag(2026, 20260601, 1000), ABERTO_IGUAL[2]]
+        self.assertEqual(erros_do_ano(sem_seguranca, cfg, 2026), [])
+
+    def test_caso_da_issue_40(self):
+        """Log de 21/12: 2026 foi de 28093 para 29198 pagamentos e a data final de 10/12 para 17/12."""
+        cfg = json.loads((RAIZ / "municipios" / "paulinia.json").read_text(encoding="utf-8"))
+        esp = cfg["esperado"]
+        itens = [
+            _pag(2026, esp["inicio"], esp["orcamentario_centavos"] - esp["seguranca_centavos"]),
+            _pag(2026, 20260601, esp["seguranca_centavos"], area_slug="seguranca-publica"),
+            _pag(2026, esp["fim"], esp["extraorcamentario_centavos"], bucket="extra"),
+        ]
+        itens += [_pag(2026, esp["fim"], 0) for _ in range(esp["pagamentos"] - 3)]
+        self.assertEqual(erros_do_ano(itens, cfg, 2026), [])
+        semana = [dict(p) for p in itens]
+        semana[0]["bruto"] += (266221135237 - esp["orcamentario_centavos"]) - (13189151767 - esp["seguranca_centavos"])
+        semana[1]["bruto"] = 13189151767
+        semana[2]["bruto"] = 33245109496
+        semana += [_pag(2026, 20261217, 0) for _ in range(29198 - esp["pagamentos"])]
+        self.assertEqual(len(semana), 29198)
+        self.assertEqual(erros_do_ano(semana, cfg, 2026), [])
