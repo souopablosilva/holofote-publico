@@ -684,15 +684,15 @@ class DescricaoCompletaToggle(unittest.TestCase):
             page.close()
 
     def test_descricao_longa_abre_e_fecha_no_celular(self):
-        page = self._abrir("170700", 360)
+        page = self._abrir("188518", 360)
         try:
             self._ciclo(page)
         finally:
             page.close()
 
     def test_botao_some_quando_texto_inteiro_ja_aparece(self):
-        # Consórcio LVF: em 1280 px a descrição cabe nas 3 linhas da prévia.
-        page = self._abrir("170700", 1280)
+        # Texto único de ~230 caracteres: em 1280 px cabe nas 3 linhas da prévia.
+        page = self._abrir("188518", 1280)
         try:
             m = self._medida(page)
             self.assertFalse(m["cortado"])
@@ -701,7 +701,7 @@ class DescricaoCompletaToggle(unittest.TestCase):
             page.close()
 
     def test_botao_acompanha_a_largura_da_tela(self):
-        page = self._abrir("170700", 1280)
+        page = self._abrir("188518", 1280)
         try:
             self.assertFalse(self._medida(page)["botaoVisivel"])
             page.set_viewport_size({"width": 360, "height": 800})
