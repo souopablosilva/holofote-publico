@@ -208,7 +208,17 @@ def validar_alertas(doc, arquivo="alertas.json"):
     return True
 
 
+def validar_assumidos_arquivo(doc, arquivo="assumidos.json"):
+    from .assumidos import AssumidosErro, validar_assumidos
+    try:
+        validar_assumidos(doc, arquivo)
+    except AssumidosErro as exc:
+        raise ContratoJsonErro(str(exc))
+    return True
+
+
 VALIDADORES = {
+    "assumidos.json": validar_assumidos_arquivo,
     "pag.json": validar_pag,
     "municipio.json": validar_municipio,
     "base.json": validar_base,
@@ -227,6 +237,13 @@ def validar_pasta(pasta):
             fn(_ler(caminho), str(caminho))
         except ContratoJsonErro as exc:
             erros.append(str(exc))
+    atual = pasta / "assumidos.json"
+    if atual.is_file() and (pasta / "base.json").is_file():
+        from .assumidos import AssumidosErro, validar_assumidos
+        try:
+            validar_assumidos(_ler(atual), str(atual), _ler(pasta / "base.json")["orc"]["bruto"])
+        except AssumidosErro as exc:
+            erros.append(str(exc))
     anos = pasta / "anos"
     if anos.is_dir():
         for pag in sorted(anos.glob("*/pag.json")):
@@ -237,6 +254,18 @@ def validar_pasta(pasta):
         for emp in sorted(anos.glob("*/emp.json")):
             try:
                 validar_emp(_ler(emp), str(emp))
+            except ContratoJsonErro as exc:
+                erros.append(str(exc))
+        for doc_ano in sorted(anos.glob("*/assumidos.json")):
+            try:
+                validar_assumidos_arquivo(_ler(doc_ano), str(doc_ano))
+                base_ano = doc_ano.parent / "base.json"
+                if base_ano.is_file():
+                    from .assumidos import AssumidosErro, validar_assumidos
+                    try:
+                        validar_assumidos(_ler(doc_ano), str(doc_ano), _ler(base_ano)["orc"]["bruto"])
+                    except AssumidosErro as exc:
+                        raise ContratoJsonErro(str(exc))
             except ContratoJsonErro as exc:
                 erros.append(str(exc))
     return erros

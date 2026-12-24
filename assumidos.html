@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="icon" href="assets/icone.svg" type="image/svg+xml"><link rel="icon" href="assets/icone-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/icone-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gastos assumidos</title>
+<meta name="description" content="Quanto do que foi pago no ano já estava assumido por lei ou contrato, separado em três faixas, com o valor de cada R$ 100 do orçamento.">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+@layer pages {
+  .ga-cab{padding:var(--s-2) 0 0}
+  .ga-cab h1{margin:var(--s-2) 0 var(--s-2)}
+  .ga-cab .lead{margin:0}
+  .ga-sec{padding:var(--s-6) 0 0}
+  .ga-sec h2{margin:0 0 var(--s-2)}
+  .ga-sec .sub{margin:0 0 var(--s-4);color:var(--ink2);font-size:var(--fs-sm);max-width:68ch}
+  .ga-destaque{margin:var(--s-5) 0 0;padding:var(--s-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  .ga-destaque .olho{margin:0 0 var(--s-2)}
+  .ga-num{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-1) var(--s-3);margin:0}
+  .ga-num b{font-family:var(--display);font-size:clamp(var(--fs-lg),9vw,var(--fs-xl));line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+  .ga-num span{font-size:var(--fs-sm);color:var(--ink2);font-weight:600}
+  .ga-frase{margin:var(--s-2) 0 0;font-size:var(--fs-sm);color:var(--ink)}
+  .ga-valor{margin:var(--s-1) 0 0;font-size:var(--fs-sm);color:var(--ink2);font-variant-numeric:tabular-nums}
+  .ga-barra{display:flex;width:100%;height:24px;border-radius:var(--r-sm);overflow:hidden;background:#ECEAE3;margin:var(--s-4) 0 var(--s-3)}
+  .ga-barra span{display:block;height:100%}
+  .ga-f1{background:#A13A2E}
+  .ga-f2{background:#34445A}
+  .ga-f3{background:#B7791F}
+  .ga-legenda{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
+  .ga-legenda li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:0 var(--s-2);align-items:baseline;font-size:var(--fs-sm)}
+  .ga-legenda .v{grid-column:2}
+  .ga-ponto{width:12px;height:12px;border-radius:3px;align-self:center}
+  .ga-legenda .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ga-legenda .s{grid-column:2;color:var(--ink2);font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
+  .ga-opcao{display:flex;align-items:flex-start;gap:var(--s-3);width:100%;min-height:44px;margin:var(--s-4) 0 0;padding:var(--s-3) var(--s-4);border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);font:inherit;font-size:var(--fs-sm);text-align:left;cursor:pointer}
+  .ga-opcao:hover{border-color:rgba(52,68,90,.4)}
+  .ga-chave{flex:none;position:relative;width:44px;height:24px;margin-top:1px;border-radius:var(--r-pill);background:#8A8E96;transition:background-color .15s}
+  .ga-chave::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+  .ga-opcao[aria-pressed="true"] .ga-chave{background:#34445A}
+  .ga-opcao[aria-pressed="true"] .ga-chave::after{transform:translateX(20px)}
+  .ga-opcao-txt{display:grid;gap:2px;min-width:0}
+  .ga-opcao-txt small{color:var(--ink2);font-size:var(--fs-xs);line-height:1.35}
+  .ga-faixas{display:grid;grid-template-columns:1fr;gap:var(--s-3)}
+  .ga-faixa{margin:0;min-width:0}
+  .ga-faixa-cab{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-2)}
+  .ga-faixa h3{font-size:18px;line-height:1.25;margin:0}
+  .ga-faixa .v{margin:0;font-family:var(--display);font-size:var(--fs-md);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ga-faixa .cem{margin:0 0 var(--s-2);font-size:var(--fs-sm);color:var(--ink2);font-variant-numeric:tabular-nums}
+  .ga-faixa ul{list-style:none;margin:var(--s-2) 0 0;padding:var(--s-2) 0 0;border-top:1px solid var(--line);display:grid;gap:var(--s-2)}
+  .ga-faixa li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-1) var(--s-3);font-size:var(--fs-sm)}
+  /* Termo de glossário que quebra linha: o sublinhado acompanha só o texto. */
+  .gloss-term{border-bottom:0;text-decoration:underline dotted var(--brand) 1.5px;text-underline-offset:3px}
+  .gloss-term:hover,.gloss-term[aria-expanded="true"]{text-decoration-style:solid}
+  .ga-faixa li .gv{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ga-faixa li small{grid-column:1/-1;color:var(--ink2);font-size:var(--fs-xs)}
+  .ga-aviso{margin:var(--s-2) 0 0;font-size:var(--fs-xs);color:var(--ink2);line-height:1.45}
+  .ga-filtros{display:grid;gap:var(--s-3);margin:0 0 var(--s-3)}
+  .ga-ordem{max-width:100%}
+  .ga-contagem{margin:0 0 var(--s-2);font-size:var(--fs-xs);font-weight:600;color:var(--ink3)}
+  .ga-lista{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
+  .ga-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-1) var(--s-3);padding:var(--s-3) var(--s-4);background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+  .ga-item .n{min-width:0;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+  .ga-item .n .cod{display:block;font-weight:500;font-size:var(--fs-xs);color:var(--ink3);font-variant-numeric:tabular-nums}
+  .ga-item .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+  .ga-item .m{grid-column:1/-1;font-size:var(--fs-xs);color:var(--ink2);font-variant-numeric:tabular-nums}
+  .ga-tabela{display:none;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .ga-tabela th,.ga-tabela td{padding:var(--s-2) var(--s-3);border-bottom:1px solid var(--line);text-align:right;font-size:var(--fs-sm);vertical-align:top}
+  .ga-tabela th:first-child,.ga-tabela td:first-child,.ga-tabela th:nth-child(2),.ga-tabela td:nth-child(2){text-align:left}
+  .ga-tabela th{font-size:var(--fs-xs);color:var(--ink3);font-weight:600;padding-left:0}
+  .ga-tabela td:first-child{padding-left:0}
+  .ga-tabela td.dinheiro{white-space:nowrap}
+  .ga-tabela td{white-space:nowrap}
+  .ga-tabela td:first-child,.ga-tabela td:nth-child(2){white-space:normal}
+  .ga-tabela tfoot td{font-weight:700;border-top:2px solid var(--line)}
+  .ga-tabela .cod{display:block;font-size:var(--fs-xs);color:var(--ink3)}
+  .ga-linhas{list-style:none;margin:0;padding:0}
+  .ga-linhas li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-1) var(--s-3);padding:var(--s-3) 0;border-bottom:1px solid var(--line)}
+  .ga-linhas .t{min-width:0;font-weight:600;overflow-wrap:anywhere}
+  .ga-linhas .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+  .ga-linhas .s{grid-column:1/-1;margin:0;font-size:var(--fs-xs);color:var(--ink2);font-variant-numeric:tabular-nums}
+  .ga-linhas li.total .t,.ga-linhas li.total .v{font-weight:800}
+  .ga-nota{margin:var(--s-3) 0 0}
+  .ga-metodo p{margin:0 0 var(--s-2);color:var(--ink2);font-size:var(--fs-sm);max-width:72ch}
+  .ga-estado{margin-top:var(--s-5)}
+  .ga-estado .btn{margin-top:var(--s-3)}
+  .ga-esqueleto{display:grid;gap:var(--s-3);margin-top:var(--s-5)}
+  .ga-esqueleto i{display:block;height:24px;border-radius:var(--r-sm)}
+  .ga-esqueleto i.alto{height:120px;border-radius:var(--r)}
+  @media(min-width:760px){
+    .ga-filtros{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+    .ga-lista{display:none}
+    .ga-tabela{display:table}
+    .ga-opcao{width:auto;max-width:640px}
+    .ga-legenda li{grid-template-columns:12px minmax(0,1fr) auto}
+    .ga-legenda .v{grid-column:3;grid-row:1}
+    .ga-legenda .s{grid-column:2/4}
+  }
+  @media(min-width:1024px){
+    .ga-duas{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-6);align-items:start}
+    .ga-faixas{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4);align-items:start}
+  }
+}
+</style></head>
+<body>
+<main id="main" class="wrap">
+  <nav class="crumbs" aria-label="Caminho"></nav>
+  <header class="ga-cab">
+    <div id="anosHost"></div>
+    <h1 class="display" id="gaTitulo">Gastos assumidos</h1>
+    <p class="lead" id="gaApoio">Quanto do que foi pago já estava assumido por lei ou contrato, separado em três faixas.</p>
+  </header>
+
+  <div class="ga-esqueleto ficha esqueleto" id="gaCarregando" role="status" aria-live="polite" hidden>
+    <span class="skip" id="gaCarregandoTxt">Carregando os gastos assumidos...</span>
+    <i class="alto"></i><i></i><i></i>
+  </div>
+
+  <div class="estado ga-estado" id="gaErro" role="alert" hidden>
+    <h2>Não foi possível carregar os gastos assumidos</h2>
+    <p>Os dados desta página não chegaram. Confira a conexão e tente de novo.</p>
+    <button type="button" class="btn" id="gaTentar">Tentar de novo</button>
+  </div>
+
+  <div class="estado ga-estado" id="gaVazio" hidden>
+    <h2>Ainda não há pagamentos publicados para este ano</h2>
+    <p>Quando os pagamentos do ano forem publicados, as três faixas aparecem aqui.</p>
+  </div>
+
+  <div id="gaConteudo" hidden>
+    <section class="ga-destaque" aria-labelledby="gaDestOlho">
+      <p class="olho" id="gaDestOlho">Obrigatório por lei</p>
+      <p class="ga-num"><b id="gaCem">…</b><span>de cada R$ 100 pagos no orçamento</span></p>
+      <p class="ga-frase" id="gaFrase"></p>
+      <p class="ga-valor" id="gaValor"></p>
+      <div class="ga-barra" id="gaBarra" role="img" aria-label="Divisão do orçamento pago entre as três faixas"></div>
+      <ul class="ga-legenda" id="gaLegenda"></ul>
+      <button type="button" class="ga-opcao" id="gaOpcao" aria-pressed="false">
+        <span class="ga-chave" aria-hidden="true"></span>
+        <span class="ga-opcao-txt"><span>Incluir auxílio-alimentação e mão de obra terceirizada</span><small id="gaOpcaoNota"></small></span>
+      </button>
+      <p class="skip" id="gaStatus" aria-live="polite"></p>
+    </section>
+
+    <section class="ga-sec" aria-labelledby="gaFaixasTit">
+      <h2 id="gaFaixasTit">As três faixas</h2>
+      <p class="sub" id="gaFaixasSub"></p>
+      <div class="ga-faixas" id="gaFaixas"></div>
+    </section>
+
+    <section class="ga-sec" aria-labelledby="gaNatTit">
+      <h2 id="gaNatTit">Cada natureza da despesa</h2>
+      <p class="sub">A natureza da despesa é o código oficial que diz em que o dinheiro foi gasto. A soma de todas é igual ao total pago no orçamento do ano.</p>
+      <div class="ga-filtros">
+        <div class="chips" id="gaFiltros" role="group" aria-label="Filtrar por faixa"></div>
+        <label class="campo-filtro ga-ordem"><span>Ordenar por</span>
+          <select id="gaOrdem"><option value="valor">Maior valor</option><option value="nome">Nome (A a Z)</option><option value="pagamentos">Mais pagamentos</option></select>
+        </label>
+      </div>
+      <p class="ga-contagem" id="gaContagem" aria-live="polite"></p>
+      <ul class="ga-lista" id="gaLista"></ul>
+      <table class="ga-tabela" id="gaTabela">
+        <thead><tr><th scope="col">Natureza da despesa</th><th scope="col">Faixa</th><th scope="col">Pagamentos</th><th scope="col">Valor pago</th><th scope="col">De cada R$ 100</th></tr></thead>
+        <tbody id="gaCorpo"></tbody>
+        <tfoot id="gaPe"></tfoot>
+      </table>
+      <div class="estado" id="gaNatVazio" hidden>
+        <h3>Nenhuma natureza nesta faixa</h3>
+        <p>Escolha outra faixa ou volte para todas.</p>
+        <button type="button" class="chip" id="gaVerTodas">Ver todas</button>
+      </div>
+    </section>
+
+    <div class="ga-duas">
+      <section class="ga-sec" aria-labelledby="gaForaTit" id="gaFora"></section>
+      <section class="ga-sec" aria-labelledby="gaCarbTit" id="gaCarb"></section>
+    </div>
+
+    <section class="ga-sec ga-metodo" aria-labelledby="gaMetTit">
+      <h2 id="gaMetTit">Como ler estes números</h2>
+      <p>Os valores mostram o que já foi pago, pelo valor bruto de cada pagamento. Estornos, que são correções de pagamentos, já estão descontados.</p>
+      <p>Obrigatório por lei junta pessoal e encargos, dívida pública, sentenças judiciais, obrigações tributárias e o aporte ao déficit da previdência dos servidores.</p>
+      <p>Serviços, compras e manutenção inclui contratos contínuos, como limpeza, transporte e coleta, e gastos pontuais. O pagamento sozinho não separa os dois.</p>
+      <p>Estes números não mostram o que ainda falta pagar até o fim do ano.</p>
+      <p>Os mínimos legais de 15% para Saúde e 25% para Educação são calculados sobre a receita de impostos, e não sobre o total pago. Por isso a verba por área e fonte não diz se esses mínimos foram cumpridos.</p>
+      <p>O que está fora do orçamento fica separado, porque boa parte repassa valores já descontados da folha.</p>
+    </section>
+  </div>
+</main>
+<script type="module">
+import {
+  boot, tituloPagina, anoVista, exercicioAtual, comAno, brl, int, esc,
+  termoGlossario, montarAnosSegs, montarCrumbs, resolverOrigem, titulo,
+} from './assets/lib.js';
+
+const mun = await boot(null);
+tituloPagina('Gastos assumidos');
+montarCrumbs(document.querySelector('.crumbs'), resolverOrigem(), 'Gastos assumidos');
+montarAnosSegs('#anosHost', mun);
+
+const $ = (id) => document.getElementById(id);
+const nf1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2c = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const cem = (v, base) => {
+  const x = base ? (v / base) * 100 : 0;
+  if (v !== 0 && Math.abs(x) < 0.005) return '< R$ 0,01';
+  return 'R$ ' + (v !== 0 && Math.abs(x) < 1 ? nf2c : nf1).format(x);
+};
+const SCHEMA = 1;
+const FAIXAS = ['obrigatorio', 'servicos', 'investimentos'];
+const CLASSE = { obrigatorio: 'ga-f1', servicos: 'ga-f2', investimentos: 'ga-f3' };
+const FILTROS = [
+  ['todas', 'Todas'], ['obrigatorio', 'Obrigatório'], ['opcionais', 'Opcionais'],
+  ['servicos', 'Serviços'], ['investimentos', 'Investimentos'],
+];
+
+let doc = null;
+let incluir = false;
+let filtro = 'todas';
+let ordem = 'valor';
+
+function lerEstado() {
+  const p = new URLSearchParams(location.search);
+  incluir = p.get('incluir') === '1';
+  const f = p.get('faixa');
+  filtro = FILTROS.some(([id]) => id === f) ? f : 'todas';
+  const o = p.get('ordem');
+  ordem = ['valor', 'nome', 'pagamentos'].includes(o) ? o : 'valor';
+}
+
+function gravarEstado() {
+  const url = new URL(location.href);
+  if (incluir) url.searchParams.set('incluir', '1'); else url.searchParams.delete('incluir');
+  if (filtro !== 'todas') url.searchParams.set('faixa', filtro); else url.searchParams.delete('faixa');
+  if (ordem !== 'valor') url.searchParams.set('ordem', ordem); else url.searchParams.delete('ordem');
+  history.replaceState(null, '', url.pathname.replace(/^\//, '') + url.search + url.hash);
+}
+
+function mostrar(id) {
+  for (const k of ['gaCarregando', 'gaErro', 'gaVazio', 'gaConteudo']) $(k).hidden = k !== id;
+}
+
+function contratoOk(d) {
+  return d && typeof d === 'object' && d.schemaVersion === SCHEMA && d.orc && Array.isArray(d.faixas)
+    && Array.isArray(d.naturezas) && d.foraDoOrcamento && Array.isArray(d.carimbadas)
+    && FAIXAS.every((id) => d.faixas.some((f) => f.id === id));
+}
+
+async function carregar() {
+  mostrar('gaCarregando');
+  const pasta = anoVista && anoVista !== exercicioAtual ? 'anos/' + anoVista + '/' : '';
+  try {
+    const r = await fetch('data/' + pasta + 'assumidos.json', { cache: 'no-cache' });
+    if (r.status === 404) { mostrar('gaVazio'); return; }
+    if (!r.ok) throw new Error('http ' + r.status);
+    const d = await r.json();
+    if (!contratoOk(d)) throw new Error('contrato');
+    doc = d;
+  } catch (e) {
+    mostrar('gaErro');
+    return;
+  }
+  if (!doc.orc.bruto || !doc.naturezas.length) { mostrar('gaVazio'); return; }
+  lerEstado();
+  mostrar('gaConteudo');
+  pintarTudo();
+}
+
+const faixa = (id) => doc.faixas.find((f) => f.id === id);
+const opcionais = () => faixa('servicos').grupos.filter((g) => g.opcional);
+const somaOpcionais = () => opcionais().reduce((s, g) => s + g.bruto, 0);
+
+function valores() {
+  const opc = incluir ? somaOpcionais() : 0;
+  return {
+    obrigatorio: faixa('obrigatorio').bruto + opc,
+    servicos: faixa('servicos').bruto - opc,
+    investimentos: faixa('investimentos').bruto,
+  };
+}
+
+function faixaDaNatureza(n) {
+  if (n.opcional) return incluir ? 'obrigatorio' : 'servicos';
+  return n.faixa;
+}
+
+function comDe100(t) {
+  return t + ' de cada R$ 100';
+}
+
+function rotuloFaixa(id) {
+  return faixa(id).rotulo;
+}
+
+function gloss(id, texto) {
+  return termoGlossario(id, texto);
+}
+
+function pintarDestaque() {
+  const v = valores();
+  const orc = doc.orc.bruto;
+  $('gaCem').textContent = cem(v.obrigatorio, orc);
+  $('gaFrase').textContent = incluir
+    ? 'Foram para gastos obrigatórios, somando auxílio-alimentação e mão de obra terceirizada.'
+    : 'Foram para gastos obrigatórios por lei ou contrato.';
+  $('gaValor').textContent = brl(v.obrigatorio) + ' de ' + brl(orc) + ' pagos no orçamento de ' + doc.ano + '.';
+  $('gaBarra').innerHTML = FAIXAS.map((id) => '<span class="' + CLASSE[id] + '" style="width:' + ((v[id] / orc) * 100).toFixed(2) + '%"></span>').join('');
+  $('gaBarra').setAttribute('aria-label', FAIXAS.map((id) => rotuloFaixa(id) + ': ' + cem(v[id], orc) + ' de cada R$ 100').join('. '));
+  $('gaLegenda').innerHTML = FAIXAS.map((id) => '<li><span class="ga-ponto ' + CLASSE[id] + '" aria-hidden="true"></span><span>' + esc(rotuloFaixa(id)) + '</span><span class="v">' + comDe100(cem(v[id], orc)) + '</span><span class="s">' + brl(v[id]) + '</span></li>').join('');
+  const opc = opcionais();
+  const temOpc = opc.some((g) => g.bruto !== 0 || g.n > 0);
+  $('gaOpcao').hidden = !temOpc;
+  $('gaOpcao').setAttribute('aria-pressed', incluir ? 'true' : 'false');
+  $('gaOpcaoNota').textContent = opc.filter((g) => g.n > 0).map((g) => g.rotulo + ': ' + brl(g.bruto)).join(' · ');
+}
+
+function pintarFaixas() {
+  const v = valores();
+  const orc = doc.orc.bruto;
+  $('gaFaixasSub').textContent = 'Pagamentos de ' + (doc.periodo && doc.periodo.rotulo ? doc.periodo.rotulo.replace(/^(\d+)\/(\d+)/, (m, a, b) => a.padStart(2, '0') + '/' + b.padStart(2, '0')) : doc.ano) + '. As três faixas somam ' + brl(orc) + '.';
+  const opc = opcionais();
+  $('gaFaixas').innerHTML = FAIXAS.map((id) => {
+    const f = faixa(id);
+    let grupos = f.grupos.filter((g) => g.n > 0 || g.bruto !== 0);
+    let nota = '';
+    if (id === 'obrigatorio') {
+      const base = grupos.map((g) => '<li><span>' + (g.id === 'deficit' ? gloss('deficit-atuarial', g.rotulo) : esc(g.rotulo)) + '</span><span class="gv">' + brl(g.bruto) + '</span></li>');
+      if (incluir) opc.filter((g) => g.n > 0).forEach((g) => base.push('<li><span>' + esc(g.rotulo) + '</span><span class="gv">' + brl(g.bruto) + '</span><small>Incluído pela opção acima</small></li>'));
+      grupos = base;
+    } else if (id === 'servicos') {
+      const itens = grupos.filter((g) => !(incluir && g.opcional));
+      grupos = itens.map((g) => '<li><span>' + esc(g.rotulo === 'Demais serviços, compras e manutenção' ? 'Demais serviços, compras e manutenção' : g.rotulo) + '</span><span class="gv">' + brl(g.bruto) + '</span>' + (g.opcional ? '<small>Entra no obrigatório se você ligar a opção acima</small>' : '') + '</li>');
+      nota = '<p class="ga-aviso">Inclui contratos contínuos, como limpeza e transporte, e gastos pontuais.</p>';
+    } else {
+      grupos = grupos.map((g) => '<li><span>' + esc(g.id === 'demais' ? 'Obras, equipamentos e imóveis' : g.rotulo) + '</span><span class="gv">' + brl(g.bruto) + '</span></li>');
+    }
+    return '<article class="card ga-faixa" data-faixa="' + id + '"><p class="ga-faixa-cab"><span class="ga-ponto ' + CLASSE[id] + '" aria-hidden="true"></span><h3>' + esc(f.rotulo) + '</h3></p>'
+      + '<p class="v">' + brl(v[id]) + '</p><p class="cem">' + comDe100(cem(v[id], orc)) + '</p>'
+      + (grupos.length ? '<ul>' + grupos.join('') + '</ul>' : '') + nota + '</article>';
+  }).join('');
+}
+
+function listaFiltrada() {
+  let lista = doc.naturezas.filter((n) => {
+    if (filtro === 'todas') return true;
+    if (filtro === 'opcionais') return n.opcional;
+    if (filtro === 'servicos') return n.faixa === 'servicos' && !(incluir && n.opcional);
+    if (filtro === 'obrigatorio') return n.faixa === 'obrigatorio' || (incluir && n.opcional);
+    return n.faixa === filtro;
+  });
+  const porNome = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
+  if (ordem === 'nome') lista = [...lista].sort(porNome);
+  else if (ordem === 'pagamentos') lista = [...lista].sort((a, b) => b.n - a.n || b.bruto - a.bruto);
+  else lista = [...lista].sort((a, b) => b.bruto - a.bruto || porNome(a, b));
+  return lista;
+}
+
+function nomeFaixaNatureza(n) {
+  const id = faixaDaNatureza(n);
+  return rotuloFaixa(id) + (n.opcional ? ' (opcional)' : '');
+}
+
+function pintarNaturezas() {
+  const orc = doc.orc.bruto;
+  $('gaFiltros').innerHTML = FILTROS.filter(([id]) => id !== 'opcionais' || doc.naturezas.some((n) => n.opcional)).map(([id, rot]) => {
+    const n = id === 'todas' ? doc.naturezas.length
+      : id === 'opcionais' ? doc.naturezas.filter((x) => x.opcional).length
+      : listaContagem(id);
+    return '<button type="button" class="chip" data-filtro="' + id + '" aria-pressed="' + (filtro === id) + '">' + rot + ' <span class="chip-valor">' + int(n) + '</span></button>';
+  }).join('');
+  $('gaOrdem').value = ordem;
+  const lista = listaFiltrada();
+  const soma = lista.reduce((s, n) => s + n.bruto, 0);
+  const somaN = lista.reduce((s, n) => s + n.n, 0);
+  $('gaContagem').textContent = lista.length === 1 ? '1 natureza · ' + brl(soma) : int(lista.length) + ' naturezas · ' + brl(soma);
+  $('gaNatVazio').hidden = lista.length > 0;
+  $('gaLista').hidden = lista.length === 0;
+  $('gaTabela').hidden = lista.length === 0;
+  $('gaLista').innerHTML = lista.map((n) => '<li class="ga-item"><span class="n">' + esc(titulo(n.nome)) + '<span class="cod">' + esc(n.codigo || 'Sem código') + '</span></span><span class="v">' + brl(n.bruto) + '</span><span class="m">' + esc(nomeFaixaNatureza(n)) + ' · ' + int(n.n) + (n.n === 1 ? ' pagamento' : ' pagamentos') + ' · ' + comDe100(cem(n.bruto, orc)) + '</span></li>').join('')
+    + (lista.length ? '<li class="ga-item total"><span class="n">Soma da seleção</span><span class="v">' + brl(soma) + '</span><span class="m">' + int(somaN) + ' pagamentos · ' + comDe100(cem(soma, orc)) + '</span></li>' : '');
+  $('gaCorpo').innerHTML = lista.map((n) => '<tr><td>' + esc(titulo(n.nome)) + '<span class="cod">' + esc(n.codigo || 'Sem código') + '</span></td><td>' + esc(nomeFaixaNatureza(n)) + '</td><td>' + int(n.n) + '</td><td class="dinheiro">' + brl(n.bruto) + '</td><td>' + cem(n.bruto, orc) + '</td></tr>').join('');
+  $('gaPe').innerHTML = lista.length ? '<tr><td>Soma da seleção</td><td></td><td>' + int(somaN) + '</td><td class="dinheiro">' + brl(soma) + '</td><td>' + cem(soma, orc) + '</td></tr>' : '';
+}
+
+function listaContagem(id) {
+  if (id === 'obrigatorio') return doc.naturezas.filter((n) => n.faixa === 'obrigatorio' || (incluir && n.opcional)).length;
+  if (id === 'servicos') return doc.naturezas.filter((n) => n.faixa === 'servicos' && !(incluir && n.opcional)).length;
+  return doc.naturezas.filter((n) => n.faixa === id).length;
+}
+
+function nomeRecebedor(x) {
+  if (x.outros) return 'Outros ' + int(x.outros) + ' recebedores';
+  const nome = String(x.nome || '').trim();
+  if (!nome || /^\d+$/.test(nome)) return 'Recebedor sem nome publicado';
+  return titulo(nome);
+}
+
+function pintarFora() {
+  const f = doc.foraDoOrcamento;
+  const duo = f.duodecimo || { bruto: 0, n: 0 };
+  const linhas = [];
+  if (duo.n > 0) {
+    linhas.push('<li><span class="t">' + gloss('duodecimo', 'Duodécimo da Câmara') + ', pago fora do orçamento</span><span class="v">' + brl(duo.bruto) + '</span><p class="s">' + int(duo.n) + (duo.n === 1 ? ' repasse' : ' repasses') + ' · transferência obrigatória por lei</p></li>');
+  } else {
+    linhas.push('<li><span class="t">' + gloss('duodecimo', 'Duodécimo da Câmara') + '</span><span class="v">—</span><p class="s">Nenhum repasse do duodécimo identificado neste ano.</p></li>');
+  }
+  (f.demais || []).forEach((x) => {
+    linhas.push('<li><span class="t">' + esc(nomeRecebedor(x)) + '</span><span class="v">' + brl(x.bruto) + '</span><p class="s">' + int(x.n) + (x.n === 1 ? ' pagamento' : ' pagamentos') + '</p></li>');
+  });
+  linhas.push('<li class="total"><span class="t">Total fora do orçamento</span><span class="v">' + brl(f.bruto) + '</span><p class="s">' + int(f.n) + ' pagamentos</p></li>');
+  $('gaFora').innerHTML = '<h2 id="gaForaTit">Fora do orçamento</h2><p class="sub">Pagamentos que não fazem parte do orçamento do ano. Eles ficam separados das três faixas.</p>'
+    + (f.n ? '<ul class="ga-linhas">' + linhas.join('') + '</ul>' : '<p class="note ga-nota">Não há pagamentos fora do orçamento neste ano.</p>');
+}
+
+function pintarCarimbadas() {
+  const orc = doc.orc.bruto;
+  const GLOSS = { fundeb: 'fundeb', cip: 'cip', royalties: 'royalties' };
+  const itens = doc.carimbadas.map((c) => '<li><span class="t">' + (GLOSS[c.id] ? gloss(GLOSS[c.id], c.rotulo) : esc(c.rotulo)) + '</span><span class="v">' + brl(c.bruto) + '</span><p class="s">' + (c.tipo === 'area' ? 'Área de governo' : 'Fonte do recurso') + ' · ' + comDe100(cem(c.bruto, orc)) + ' do orçamento</p></li>').join('');
+  $('gaCarb').innerHTML = '<h2 id="gaCarbTit">Verba com destino definido</h2><p class="sub">Quanto foi pago em áreas e fontes com destino definido. Estes valores se cruzam com as faixas e entre si, por isso não se somam.</p>'
+    + (itens ? '<ul class="ga-linhas">' + itens + '</ul>' : '<p class="note ga-nota">Não há verba com destino definido identificada neste ano.</p>')
+    + '<p class="note ga-nota">Os mínimos de Saúde e Educação dependem da receita de impostos, que não entra nesta conta.</p>';
+}
+
+function pintarTudo() {
+  pintarDestaque();
+  pintarFaixas();
+  pintarNaturezas();
+  pintarFora();
+  pintarCarimbadas();
+}
+
+$('gaOpcao').addEventListener('click', () => {
+  incluir = !incluir;
+  gravarEstado();
+  pintarDestaque();
+  pintarFaixas();
+  pintarNaturezas();
+  const v = valores();
+  $('gaStatus').textContent = (incluir ? 'Opção ligada. ' : 'Opção desligada. ') + 'Obrigatório por lei: ' + cem(v.obrigatorio, doc.orc.bruto) + ' de cada R$ 100.';
+});
+$('gaFiltros').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-filtro]');
+  if (!b) return;
+  filtro = b.dataset.filtro;
+  gravarEstado();
+  pintarNaturezas();
+  const novo = $('gaFiltros').querySelector('[data-filtro="' + filtro + '"]');
+  if (novo) novo.focus();
+});
+$('gaVerTodas').addEventListener('click', () => {
+  filtro = 'todas';
+  gravarEstado();
+  pintarNaturezas();
+});
+$('gaOrdem').addEventListener('change', (e) => {
+  ordem = e.target.value;
+  gravarEstado();
+  pintarNaturezas();
+});
+$('gaTentar').addEventListener('click', () => carregar());
+
+carregar();
+</script>
+</body></html>

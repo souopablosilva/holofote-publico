@@ -230,6 +230,12 @@ def executar(cfg, raiz=None):
     mapa_tempo, arquivos_tempo = gravar_tempo(raiz, cfg)
     print(f"  tempo em {len(arquivos_tempo)} emp.json · {len(mapa_tempo)} documentos", flush=True)
     validar(pagamentos, cfg, totais)
+    from .assumidos import AssumidosErro, gerar_assumidos
+    try:
+        for caminho in gerar_assumidos(dados, cfg):
+            print(f"  {caminho.relative_to(dados.parent)} {caminho.stat().st_size}", flush=True)
+    except AssumidosErro as exc:
+        raise SystemExit(f"Gastos assumidos: {exc}")
     validar_ou_sair(dados)
     try:
         from .marca import gerar as gerar_marca

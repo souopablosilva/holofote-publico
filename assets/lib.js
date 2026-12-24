@@ -8,7 +8,7 @@ import {
 } from './estado-url.js';
 
 const cache = {};
-const POR_ANO = new Set(['pag', 'base', 'emp', 'alertas']);
+const POR_ANO = new Set(['pag', 'base', 'emp', 'alertas', 'assumidos']);
 export const SCHEMA_PAG = 1;
 export let exercicioAtual = '';
 export let anoVista = '';
@@ -211,6 +211,46 @@ export const GLOSSARIO = [
     grupo: 'valores',
     curto: 'Indica um pagamento que chamou atenção nos dados e pede uma explicação da prefeitura — não significa irregularidade confirmada.',
     detalhe: 'Os sinais levam em conta afastamento do histórico, valor acima das cidades vizinhas, concentração sem licitação ou cruzamentos com bases públicas. Cada caso precisa ser checado no processo original.',
+  },
+  {
+    id: 'duodecimo',
+    termo: 'Duodécimo da Câmara',
+    sigla: '',
+    grupo: 'valores',
+    curto: 'Parte do orçamento que a prefeitura repassa todo mês à Câmara Municipal para ela funcionar.',
+    detalhe: 'A Constituição limita quanto a Câmara pode receber. O repasse aparece fora do orçamento da prefeitura e é uma transferência obrigatória.',
+  },
+  {
+    id: 'deficit-atuarial',
+    termo: 'Déficit atuarial da previdência',
+    sigla: '',
+    grupo: 'valores',
+    curto: 'Quando o dinheiro guardado para aposentadorias e pensões dos servidores não cobre o que será pago no futuro, a prefeitura faz aportes para cobrir a diferença.',
+    detalhe: 'O aporte para cobertura do déficit atuarial é uma obrigação do município com o regime próprio de previdência dos servidores.',
+  },
+  {
+    id: 'fundeb',
+    termo: 'Fundeb',
+    sigla: 'Fundeb',
+    grupo: 'fontes',
+    curto: 'Fundo com dinheiro da União, dos estados e dos municípios que só pode ser usado na educação básica.',
+    detalhe: 'Parte do Fundeb deve pagar os profissionais da educação. O dinheiro do Fundeb já está dentro do gasto da área de Educação.',
+  },
+  {
+    id: 'cip',
+    termo: 'CIP, iluminação pública',
+    sigla: 'CIP',
+    grupo: 'fontes',
+    curto: 'Contribuição cobrada na conta de luz para pagar a iluminação pública.',
+    detalhe: 'A CIP tem destino definido: custear a iluminação das ruas e praças.',
+  },
+  {
+    id: 'royalties',
+    termo: 'Royalties de petróleo e gás',
+    sigla: '',
+    grupo: 'fontes',
+    curto: 'Parte do dinheiro da exploração de petróleo e gás que a União repassa a estados e municípios.',
+    detalhe: 'A lei limita em que os royalties podem ser gastos.',
   },
 ];
 
