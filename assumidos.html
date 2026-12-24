@@ -47,6 +47,9 @@
   .ga-faixa .cem{margin:0 0 var(--s-2);font-size:var(--fs-sm);color:var(--ink2);font-variant-numeric:tabular-nums}
   .ga-faixa ul{list-style:none;margin:var(--s-2) 0 0;padding:var(--s-2) 0 0;border-top:1px solid var(--line);display:grid;gap:var(--s-2)}
   .ga-faixa li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-1) var(--s-3);font-size:var(--fs-sm)}
+  /* Termo de glossário que quebra linha: o sublinhado acompanha só o texto. */
+  .gloss-term{border-bottom:0;text-decoration:underline dotted var(--brand) 1.5px;text-underline-offset:3px}
+  .gloss-term:hover,.gloss-term[aria-expanded="true"]{text-decoration-style:solid}
   .ga-faixa li .gv{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
   .ga-faixa li small{grid-column:1/-1;color:var(--ink2);font-size:var(--fs-xs)}
   .ga-aviso{margin:var(--s-2) 0 0;font-size:var(--fs-xs);color:var(--ink2);line-height:1.45}
@@ -83,7 +86,6 @@
   .ga-esqueleto i{display:block;height:24px;border-radius:var(--r-sm)}
   .ga-esqueleto i.alto{height:120px;border-radius:var(--r)}
   @media(min-width:760px){
-    .ga-faixas{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4);align-items:start}
     .ga-filtros{grid-template-columns:minmax(0,1fr) auto;align-items:end}
     .ga-lista{display:none}
     .ga-tabela{display:table}
@@ -94,6 +96,7 @@
   }
   @media(min-width:1024px){
     .ga-duas{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-6);align-items:start}
+    .ga-faixas{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4);align-items:start}
   }
 }
 </style></head>
